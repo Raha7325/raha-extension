@@ -10,7 +10,7 @@ A working list for future sessions. Nothing here is promised; any item must resp
 - [ ] **Run `pnpm zip` once** and record the artifact path/size in `DEVELOPMENT.md`; confirm WXT zip excludes `src/**/*.md`-like extras if needed (currently default WXT zip).
 - [ ] **Smoke `pnpm dev`** on a normal desktop and note any WXT/browser caveats in `DEVELOPMENT.md`.
 - [ ] **Localize default shortcut titles:** default links are Latin brands in fa UI; either map `default:*` ids to catalog labels or keep as brand names and document the choice. Ensure user-edited titles remain data.
-- [ ] **Docs drift check:** grep for outdated test counts (`128`, `15 Playwright`), line references and screenshots after changes; consider a script that asserts counts in README/CONTEXT match `vitest`/`playwright` output.
+- [ ] **Docs drift check:** grep for outdated test counts (`128`, `15 Playwright`), line references and screenshots after changes; consider a script that asserts counts in CONTEXT/TESTING/AGENTS match `vitest`/`playwright` output.
 - [ ] **Watch file sizes:** `src` is ~10k lines of TS/TSX + ~4k lines CSS; keep an eye on files growing unwieldy (`BentoGrid.tsx`, `widgets.css`, `dialogs.css`, message catalogs). Splitting message catalogs by feature (still imported into the same typed object) could help.
 - [ ] **Accessibility audit:** run axe/Lighthouse once, fix findings; add a lightweight automated a11y smoke test if feasible without adding heavy deps.
 
@@ -78,13 +78,13 @@ A working list for future sessions. Nothing here is promised; any item must resp
 1. Backup wallpaper edge case + migration kit note + CI workflow (small, reduces risk).
 2. One UX polish item with visible benefit: calendar keyboard roving, localized default link titles, or push animation (pick with the user).
 3. Ask the user which bigger capability matters most: **Toman/gold manual rates**, **tasks/notes**, **store publication**, or **Firefox support**. Each is a small project of its own; write a plan/design delta before building.
-4. Re-run `pnpm check && pnpm e2e`, regenerate screenshots, update `README.md`/`CONTEXT.md`/`CHANGELOG.md`, commit.
+4. Re-run `pnpm check && pnpm e2e`, regenerate screenshots, update `CONTEXT.md`/`CHANGELOG.md` (and the README overview if needed), commit.
 
 ## 6. Definition of done for any roadmap item
 
 - [ ] Behaviour implemented following the recipes and non-negotiables.
 - [ ] Unit tests for pure logic and/or E2E tests for the flow; zero-network invariant still tested if online-related.
 - [ ] `pnpm format`, `pnpm check`, `pnpm e2e` green; zero lint diagnostics.
-- [ ] Docs updated in the same commit (`README.md`, `WIDGETS.md`, `DATA-MODEL.md`, `ARCHITECTURE.md`, `DESIGN-SYSTEM.md`, `TESTING.md`, `CONTEXT.md`, `CHANGELOG.md`, plus `DECISIONS.md` if a decision changed) and test counts synced.
+- [ ] Docs updated in the same commit (`WIDGETS.md`, `DATA-MODEL.md`, `ARCHITECTURE.md`, `DESIGN-SYSTEM.md`, `TESTING.md`, `CONTEXT.md`, `CHANGELOG.md`, plus `DECISIONS.md` if a decision changed) and test counts synced.
 - [ ] Screenshots regenerated if visuals changed; new manual checks added to `TESTING.md`/`CONTEXT.md` if the change cannot be automated.
 - [ ] `docs/CONTEXT.md` snapshot date, state, and ready-to-paste prompt still make sense for the next session.

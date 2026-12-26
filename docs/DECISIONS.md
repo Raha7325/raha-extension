@@ -27,7 +27,7 @@ Chronological-ish record of the choices that shape Raha, with context and conseq
 ### D-05 · Zero telemetry, zero accounts, no ads/promos/push
 **Decision:** No analytics, event logging, crash reporting, accounts, backend, ads, partner widgets, mini-apps, gift/reward prompts, tooltips/tours, release notes dialogs, sounds or push notifications. All copy is static and local.
 **Why:** The reference extension’s growth machinery (GA4, Firebase push, ad/gift cards, mobile promo, partner catalog/sync, onboarding dialogs) was exactly what made it annoying. Raha’s value is quietness.
-**Consequence:** The privacy panel lists every outbound request; `README.md` has the canonical table. Do not add a “help us improve” or optional analytics switch. Any future server-backed feature would be a major scope change and needs explicit user approval.
+**Consequence:** The privacy panel lists every outbound request and `docs/WIDGETS.md` documents them in detail; the README stays a user-facing overview pointing to Settings › Privacy & network. Do not add a “help us improve” or optional analytics switch. Any future server-backed feature would be a major scope change and needs explicit user approval.
 
 ### D-06 · Local-only data with JSON export/import
 **Decision:** `chrome.storage.local` for settings/layout/links/feeds/companion/caches, IndexedDB (`raha` → `wallpapers` → `custom`) for one custom wallpaper blob. No `chrome.storage.sync`. Backup is a single JSON file containing settings, layout, links, feeds, companion state and custom wallpaper base64 (caches excluded), validated strictly and replace-all on import after confirmation + reload. Reset wipes all `raha.*` keys + IDB.

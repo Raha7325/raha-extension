@@ -17,7 +17,7 @@ Start here when you pick the project up again, or jump straight to the document 
 | Add or change a widget | [`ARCHITECTURE.md` §Recipes](ARCHITECTURE.md#recipes) | [`WIDGETS.md`](WIDGETS.md), [`DATA-MODEL.md`](DATA-MODEL.md) |
 | Change colours, fonts, spacing, scenes, dark/light | [`DESIGN-SYSTEM.md`](DESIGN-SYSTEM.md) | [`src/styles/README.md`](../src/styles/README.md), contrast test |
 | Add/adjust storage, settings, caches or backups | [`DATA-MODEL.md`](DATA-MODEL.md) | [`ARCHITECTURE.md`](ARCHITECTURE.md), [`TESTING.md`](TESTING.md) |
-| Add an online data source or permission | [`WIDGETS.md`](WIDGETS.md) + [`ARCHITECTURE.md` §Online data](ARCHITECTURE.md#online-data-pipeline) | Privacy panel rows, README outbound table, tests |
+| Add an online data source or permission | [`WIDGETS.md`](WIDGETS.md) + [`ARCHITECTURE.md` §Online data](ARCHITECTURE.md#online-data-pipeline) | Privacy panel rows, tests |
 | Add a language, search engine, bang, palette, scene | [`ARCHITECTURE.md` §Recipes](ARCHITECTURE.md#recipes) | [`DEVELOPMENT.md`](DEVELOPMENT.md) |
 | Set up tooling, preview mode, Playwright, icons | [`DEVELOPMENT.md`](DEVELOPMENT.md) | [`TESTING.md`](TESTING.md) |
 | Write or fix tests | [`TESTING.md`](TESTING.md) | [`tests/README.md`](../tests/README.md) |
@@ -29,7 +29,7 @@ Start here when you pick the project up again, or jump straight to the document 
 
 | File | Purpose | Status |
 | --- | --- | --- |
-| [`../README.md`](../README.md) | User-facing overview, install, usage, privacy table, verification summary | Living |
+| [`../README.md`](../README.md) | Clean user-facing overview, highlights, Chrome install and development quickstart | Living |
 | [`../AGENTS.md`](../AGENTS.md) | Coding-session rules, commands, gotchas, doc-update map | Living |
 | [`CONTEXT.md`](CONTEXT.md) | Handoff snapshot: current state, verified vs manual, open threads | Update each session |
 | [`ARCHITECTURE.md`](ARCHITECTURE.md) | Runtime architecture, data flow, modules, recipes | Living |
@@ -54,9 +54,9 @@ Start here when you pick the project up again, or jump straight to the document 
 
 Docs live in the same repo as the code and are expected to change in the same commit when behaviour changes. Use this checklist:
 
-- New or changed outbound request → `PrivacyPanel.tsx` + `README.md` table + `WIDGETS.md` + `CONTEXT.md`.
+- New or changed outbound request → `PrivacyPanel.tsx` + `WIDGETS.md` + `CONTEXT.md`.
 - New setting, cache key, store or backup field → `DATA-MODEL.md`; update the Settings snippet in `design.md` only when adding a post-build note.
 - New widget, size rule or default rect → `WIDGETS.md`, `ARCHITECTURE.md` (default table + recipes), `DATA-MODEL.md` (layout limits).
 - New palette, scene, font, CSS breakpoint → `DESIGN-SYSTEM.md`, contrast test, screenshots.
-- Test counts or scripts in `README.md`, `AGENTS.md`, `TESTING.md`, `CONTEXT.md` must match the actual run. If you add tests, update the counts in the same commit.
+- Test counts or scripts in `AGENTS.md`, `TESTING.md`, `CONTEXT.md` must match the actual run. If you add tests, update the counts in the same commit. `README.md` stays a high-level overview and does not list test counts.
 - Never document a manual check as automated; list it under "Only you can verify" in `CONTEXT.md` and `TESTING.md`.

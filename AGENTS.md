@@ -39,7 +39,7 @@ Playwright's browser must be installed once: `pnpm exec playwright install chrom
 - **Zero telemetry**: no analytics, ads, accounts, crash reporting, remote logging, remote fonts/scripts, cookies or fingerprinting. Never add a request without a direct user benefit and explicit opt-in.
 - **All non-favicon network calls go through `src/lib/online.ts`** (`fetchText`/`fetchJson`: HTTPS only, `credentials: 'omit'`, `cache: 'no-store'`, timeout, abort). The only other outbound mechanism is Chrome's `_favicon` endpoint via `faviconUrl()`.
 - **Nothing fetches at rest.** Online features (weather, markets, reading, network) are off or empty by default. Mount effects fetch only when the feature is enabled, cache is stale/missing, and a tab is open. City geocoding runs only while the weather dialog is open and the person types. No background timers. Manual refresh is explicit. The Network widget (`https://api.ipmyp.ir/`) requests an optional host permission for that single origin from the enabling click (no CORS on the endpoint) and releases it when turned off.
-- **Every new outbound request must be documented** in `PrivacyPanel.tsx` (`REQUEST_ROWS`), `README.md` (outbound table), `docs/WIDGETS.md` and `docs/CONTEXT.md`; tests must cover that it does not fire while disabled.
+- **Every new outbound request must be documented** in `PrivacyPanel.tsx` (`REQUEST_ROWS`), `docs/WIDGETS.md` and `docs/CONTEXT.md`; tests must cover that it does not fire while disabled.
 - Treat all stored, imported, bookmarked and feed data as untrusted: pass every read/import through a `normalize*` function; validate URLs (`http`/`https` only); strip HTML with `stripHtml` (no `dangerouslySetInnerHTML`, no `eval`).
 - Chrome APIs are accessed only via `src/lib/browser.ts` (`getChrome()`, `isExtension()`) and `src/lib/permissions.ts`; both have safe preview fallbacks used by tests.
 
@@ -70,7 +70,7 @@ Playwright's browser must be installed once: `pnpm exec playwright install chrom
 
 1. `pnpm format` then `pnpm check` (typecheck, lint with zero diagnostics, 128+ unit tests, production build).
 2. `pnpm e2e` if UI, storage, permissions, manifest, network, layout or locales changed (15 tests, including the real unpacked-extension test).
-3. If the manifest, permissions, network calls, stored schema, widgets, scripts, test count or file structure changed: update the matching docs in the same commit (`AGENTS.md`, `README.md`, `docs/CONTEXT.md`, `DATA-MODEL.md`, `WIDGETS.md`, `ARCHITECTURE.md`, `TESTING.md`, `DEVELOPMENT.md`, `CHANGELOG.md`).
+3. If the manifest, permissions, network calls, stored schema, widgets, scripts, test count or file structure changed: update the matching docs in the same commit (`AGENTS.md`, `docs/CONTEXT.md`, `DATA-MODEL.md`, `WIDGETS.md`, `ARCHITECTURE.md`, `TESTING.md`, `DEVELOPMENT.md`, `CHANGELOG.md`; update `README.md` when the user-facing overview, setup or highlights change).
 4. If visuals changed: regenerate screenshots (`pnpm screenshots`, needs the preview server) and look at the affected shots.
 5. Report what was verified automatically vs what still needs an eyeball check in a real Chrome profile (real permission prompts, real favicons, look on the actual display).
 
@@ -89,10 +89,10 @@ Playwright's browser must be installed once: `pnpm exec playwright install chrom
 
 | Change | Update |
 | --- | --- |
-| New widget or widget size/behaviour | `docs/WIDGETS.md`, `docs/DATA-MODEL.md` (if stored), `docs/ARCHITECTURE.md` recipes/defaults, `README.md`, `docs/CONTEXT.md` |
+| New widget or widget size/behaviour | `docs/WIDGETS.md`, `docs/DATA-MODEL.md` (if stored), `docs/ARCHITECTURE.md` recipes/defaults, `docs/CONTEXT.md` |
 | New palette, scene or theme token | `docs/DESIGN-SYSTEM.md`, `docs/DATA-MODEL.md` enums, contrast test, screenshots |
 | New setting / storage key / cache / backup field | `docs/DATA-MODEL.md`, `docs/ARCHITECTURE.md`, backup tests, `docs/WIDGETS.md` if user-visible |
-| New outbound request / permission | `PrivacyPanel.tsx` rows, `README.md`, `docs/WIDGETS.md`, `docs/CONTEXT.md`, tests proving no fetch while off |
+| New outbound request / permission | `PrivacyPanel.tsx` rows, `docs/WIDGETS.md`, `docs/CONTEXT.md`, tests proving no fetch while off |
 | New locale / formatting helper | `docs/ARCHITECTURE.md` i18n section, `docs/DEVELOPMENT.md` recipe, tests |
 | New script, test or tooling requirement | `package.json`, `README.md`, `docs/DEVELOPMENT.md`, `docs/TESTING.md` |
 | Release/version bump | `package.json`, `CHANGELOG.md`, `docs/CONTEXT.md` |

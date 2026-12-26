@@ -15,6 +15,7 @@ All notable changes to Raha are recorded here. Format loosely follows [Keep a Ch
 
 ### Changed
 
+- README rewritten as a clean project overview with Chrome installation and development instructions; technical specs now live in `docs/`; added MIT `LICENSE` (`package.json` license set to MIT) and a “Made with 🩷” footer.
 - Persian bookmark wording in the Quick links description, bookmarks dialog, lock note and design board now consistently uses **بوک‌مارک**.
 - Default layout now packs 8 widgets (including Network) into 10 rows: clock/links/markets, weather/calendar/network, reading/companion in three 4-column stacks. Calendar defaults to 4×5 and Reading to 4×6; existing saved layouts are repaired by normalization (reset layout adopts the new defaults).
 - Tests: 128 unit tests (13 files) and 15 Playwright tests; docs, screenshots and Privacy panel updated.

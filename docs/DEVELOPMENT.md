@@ -119,7 +119,7 @@ See `TESTING.md` for what each test covers, patterns for mocking routes (must ad
 - **`chrome` API wrapper:** never use `window.chrome` directly; `getChrome()` returns a narrowed typed object or `undefined`. This is what keeps preview tests working and type safety honest. Events in `BookmarkEventsLike` include optional `removeListener`.
 - **CSS container units:** `.widget-shell` is the container. Styles on the container itself cannot use its own `cqw/cqh` values — target descendants (`.widget-card` and below) instead; rules inside `@container (...)` can target any descendant including the card. `transition: all` is banned on sized elements.
 - **Images/icons:** favicon URLs come from `chrome.runtime.getURL('/_favicon/')` in extension mode; in preview they are `null` (letter tiles). Do not add remote image URLs.
-- **Version and docs:** keep `README.md`/`CONTEXT.md` counts in sync with tests. `CHANGELOG.md` is updated per release. Design spec is historical; post-build deltas live in `docs/design.md` §11.
+- **Version and docs:** keep `CONTEXT.md`/`TESTING.md`/`AGENTS.md` test counts in sync with tests; `README.md` stays a high-level overview. `CHANGELOG.md` is updated per release. Design spec is historical; post-build deltas live in `docs/design.md` §11.
 
 ## 6. Common recipes (quick steps; full details in ARCHITECTURE §11)
 
@@ -130,7 +130,7 @@ See `TESTING.md` for what each test covers, patterns for mocking routes (must ad
 3. Add a lucide icon in `WidgetsPanel.tsx` `WIDGET_ICONS`.
 4. Add `widget.<id>.title`/`.desc` + all UI keys to both catalogs.
 5. Styling in `src/styles/widgets.css` using tokens and container queries; check min/default/max sizes, light/dark, en/fa.
-6. Add unit tests for pure logic, E2E for the user flow, update `DATA-MODEL.md`/`WIDGETS.md`/`ARCHITECTURE.md` defaults/`README.md` feature list/`CONTEXT.md`, regenerate screenshots.
+6. Add unit tests for pure logic, E2E for the user flow, update `DATA-MODEL.md`/`WIDGETS.md`/`ARCHITECTURE.md` defaults/`CONTEXT.md` (and the README highlights if the user-facing summary changes), regenerate screenshots.
 
 ### Add an online data feature / provider
 
@@ -138,7 +138,7 @@ See `TESTING.md` for what each test covers, patterns for mocking routes (must ad
 2. Cache slice + normalizer + key + TTL following `DATA-MODEL.md`; keep the feature default **off** in settings.
 3. Card effect following the cache-first pattern in `ARCHITECTURE.md` §6; add a manual refresh; keep stale data on failure.
 4. Permission: only if CORS is unavailable, add optional host permission and request it from the enabling click; never at install.
-5. Privacy: add a row to `PrivacyPanel.REQUEST_ROWS`, README table, `WIDGETS.md`, `CONTEXT.md`; add tests that prove no fetch while off and correct URLs while on.
+5. Privacy: add a row to `PrivacyPanel.REQUEST_ROWS`, `WIDGETS.md`, `CONTEXT.md`; add tests that prove no fetch while off and correct URLs while on.
 
 ### Add a palette or wallpaper scene
 
@@ -151,7 +151,7 @@ See `TESTING.md` for what each test covers, patterns for mocking routes (must ad
 
 ### Update docs and release
 
-- For a version bump: edit `package.json` `version`, add a `CHANGELOG.md` entry, update `CONTEXT.md` snapshot date/version/state and any test counts in `README.md`/`AGENTS.md`/`TESTING.md`. Rebuild (`pnpm check`), run `pnpm e2e`, regenerate screenshots if visuals changed. Manifest version follows `package.json` automatically.
+- For a version bump: edit `package.json` `version`, add a `CHANGELOG.md` entry, update `CONTEXT.md` snapshot date/version/state and any test counts in `AGENTS.md`/`TESTING.md`. Rebuild (`pnpm check`), run `pnpm e2e`, regenerate screenshots if visuals changed. Manifest version follows `package.json` automatically.
 
 ## 7. Icons
 

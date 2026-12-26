@@ -28,7 +28,7 @@ This file is for whoever picks the project up next (human or agent). It says wha
 | Shared libs | `src/lib/` | storage + preview fallback, browser typings, online fetch, permissions, i18n, time/zones, cache, IndexedDB, url/text helpers |
 | Styles | `src/styles/` | `index.css` imports Tailwind + fonts + theme + base + wallpaper + layout + widgets + dialogs |
 | Tests | `tests/unit/*.test.ts` (13 files), `tests/e2e/{app,extension}.spec.ts`, `serve.mjs`, `visual.mjs` | 128 unit + 15 E2E at this snapshot |
-| Docs & design | `README.md`, `AGENTS.md`, `CHANGELOG.md`, `docs/*`, `docs/design.md`, `docs/superpowers/plans/*`, `design/boards/*`, `docs/screenshots/*` | Start at `docs/README.md` |
+| Docs & design | `README.md` (clean overview + install), `LICENSE` (MIT), `AGENTS.md`, `CHANGELOG.md`, `docs/*`, `docs/design.md`, `docs/superpowers/plans/*`, `design/boards/*`, `docs/screenshots/*` | Start at `docs/README.md` |
 
 ## What is verified automatically
 
@@ -72,7 +72,7 @@ This file is for whoever picks the project up next (human or agent). It says wha
 - **Market scope:** ECB fiat reference rates only. Toman/IRR, gold and crypto were intentionally left out (no trustworthy keyless source). Gold/Toman are the most likely next feature request.
 - **Default shortcut labels** are Latin brand names in both languages (Gmail, GitHub, YouTube, Wikipedia, DuckDuckGo). The Quick links UI is translated; default titles are data, editable by the user.
 - **Screenshots** are generated from preview mode with seeded demo data and no network requests; times/counts in them are illustrative, not real API responses.
-- **Test counts in docs** (128 unit / 15 E2E) must be updated when tests are added; grep for `128` and `15 Playwright` across `README.md`, `AGENTS.md`, `docs/` when changing them.
+- **Test counts in docs** (128 unit / 15 E2E) must be updated when tests are added; grep for `128` and `15 Playwright` across `AGENTS.md` and `docs/` when changing them. `README.md` deliberately stays a high-level overview without technical test counts.
 - **Network widget:** the endpoint returns plain text IP with rate limit 7 requests/minute and no CORS header; the extension therefore requests an optional host permission for `https://api.ipmyp.ir/*` from the enable click (or Privacy toggle). Latency is the fetch round-trip, not ICMP ping. It requires a real Chrome permission prompt check (see manual checklist).
 - **Docs design snapshot:** `docs/design.md` is the approved spec; `§11` lists the post-build deltas (e.g., `settings.links.showBookmarks`, the Network widget, the 10-row default layout and RTL drag fixes). Treat code + `DATA-MODEL.md`/`ARCHITECTURE.md` as current truth if they ever diverge.
 

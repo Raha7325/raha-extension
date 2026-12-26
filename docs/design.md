@@ -548,7 +548,7 @@ Defaults chosen; flag any you want changed before or during the build:
 
 ## 11. Implementation notes (post-build)
 
-Status: implemented and verified against Revision 2. Automated checks: 128 unit tests and 15 Playwright tests (see README › Verification for the exact coverage).
+Status: implemented and verified against Revision 2. Automated checks: 128 unit tests and 15 Playwright tests (see `docs/TESTING.md` for the exact coverage).
 
 Small deltas made while building:
 

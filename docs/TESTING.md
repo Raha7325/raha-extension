@@ -134,7 +134,7 @@ All preview tests run against `http://127.0.0.1:4173/newtab.html` in a fresh bro
 
 ### When changing tests
 
-- Update counts in `README.md`, `AGENTS.md`, `docs/CONTEXT.md` and this file. The docs currently say **128 unit / 15 E2E**.
+- Update counts in `AGENTS.md`, `docs/CONTEXT.md` and this file (the README is intentionally a high-level overview). The docs currently say **128 unit / 15 E2E**.
 - Keep `AGENTS.md` gotchas in sync if you discover a new pitfall (selectors, browser behaviour, timers, etc.).
 - The i18n scan test (`no Persian outside src/lib/i18n`) applies to everything under `src/`; data files with Persian literals must live in `src/lib/i18n/` or in tests/fixtures (tests are excluded from the scan). E2E demo data lives in `tests/e2e/visual.mjs` so it is fine.
 

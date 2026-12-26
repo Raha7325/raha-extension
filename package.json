@@ -1,6 +1,7 @@
 {
   "name": "raha-newtab",
   "private": true,
+  "license": "MIT",
   "version": "0.1.0",
   "type": "module",
   "description": "Raha \u2014 a calm, customizable, bilingual new tab. No ads, no telemetry, no accounts.",

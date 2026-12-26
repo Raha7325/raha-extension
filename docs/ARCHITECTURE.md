@@ -219,7 +219,7 @@ class RequestAbortedError extends Error
 
 **Server/browser facts** (verified in extension origin and recorded in DECISIONS): Open-Meteo (both hosts) and Frankfurter return `Access-Control-Allow-Origin: *`; no host permissions are needed. `api.ipmyp.ir` returns `text/plain` IP text with **no** CORS header (and a 7/minute rate limit), so the Network widget requires the optional host permission for `https://api.ipmyp.ir/*` before fetching. Chrome's `_favicon` endpoint is used only for shortcut icons (`links/favicon.ts` returns a URL like `chrome-extension://<id>/_favicon/?pageUrl=<encoded>&size=64`; in preview it returns `null`, so letter tiles show).
 
-**Adding a new online provider:** create `api.ts` with pure URL builders/parsers + one thin `fetch…` function using `lib/online`; add a normalizer + cache key + TTL; make the widget's settings default OFF; follow the cache-first effect pattern above; add the request to `PrivacyPanel`'s `REQUEST_ROWS`, README table, WIDGETS/CONTEXT docs; if the host lacks CORS, request an optional host permission when the person enables the feature (never at install) and add it to `optional_host_permissions` only if it is not already covered; add unit fixtures + an E2E test that asserts zero calls while off and only expected URLs when on.
+**Adding a new online provider:** create `api.ts` with pure URL builders/parsers + one thin `fetch…` function using `lib/online`; add a normalizer + cache key + TTL; make the widget's settings default OFF; follow the cache-first effect pattern above; add the request to `PrivacyPanel`'s `REQUEST_ROWS` plus WIDGETS/CONTEXT docs; if the host lacks CORS, request an optional host permission when the person enables the feature (never at install) and add it to `optional_host_permissions` only if it is not already covered; add unit fixtures + an E2E test that asserts zero calls while off and only expected URLs when on.
 
 ## 9. Backup and reset
 
@@ -248,7 +248,7 @@ class RequestAbortedError extends Error
 5. Add `widget.<id>.title` and `widget.<id>.desc` to both `messages.en.ts` and `messages.fa.ts` plus any UI keys (test enforces parity).
 6. If it has stored data: add types/normalizer/constants in the feature (see `DATA-MODEL.md`), register in backup schema/IO if it should be backed up, and extend `tests/unit/backup.test.ts`.
 7. Add pure logic in `<name>-logic.ts`/`<name>-api.ts` with unit tests under `tests/unit/`; add an E2E test if it has a user flow or network/caches. Regenerate screenshots.
-8. If it needs network: follow §8 and update PrivacyPanel/README/WIDGETS/CONTEXT. If it needs a Chrome permission: add to `optional_permissions`, request only from a click, handle denial, update manifest tests/docs.
+8. If it needs network: follow §8 and update PrivacyPanel/WIDGETS/CONTEXT. If it needs a Chrome permission: add to `optional_permissions`, request only from a click, handle denial, update manifest tests/docs.
 
 ### 11.2 Add a palette
 
