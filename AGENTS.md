@@ -24,7 +24,7 @@ pnpm lint                    # Biome check, must report no errors or warnings
 pnpm format                  # Biome write (run before finishing)
 pnpm test                    # Vitest unit tests (jsdom)
 pnpm e2e                     # Playwright tests; needs pnpm build + Playwright Chromium
-pnpm screenshots             # regenerate docs/screenshots (needs preview server, see docs/DEVELOPMENT.md)
+pnpm screenshots             # refresh docs/screenshots only when explicitly requested (needs preview server)
 pnpm icons                   # re-render public/icon/{16,32,48,128}.png from icon.svg (ImageMagick)
 pnpm check                   # typecheck + lint + unit tests + build
 ```
@@ -53,7 +53,7 @@ Playwright's browser must be installed once: `pnpm exec playwright install chrom
 - **Theme rule:** colours come from CSS variables in `src/styles/theme.css`. No raw hex values in components/CSS beyond `PALETTES[].preview` swatches and the icon SVG. A new token must be defined for both themes and all palettes that need it.
 - **Container queries:** `.widget-shell` is the size container (`container-type: size`). Use `cqw`/`cqh` only on its descendants (not on `.widget-shell` itself). Never use `transition-all` on a container-query-sized element. Widgets must work at their min and max rects and scroll internally rather than clip critical controls.
 - **Dialogs:** use `src/components/ui/Dialog.tsx` (native `<dialog>`, `showModal`, focus restore) and `ConfirmDialog` for destructive confirmations. No `alert`/`confirm`/`prompt`, no toast library — feedback is inline text or immediate UI change. Settings panels contain closed `ConfirmDialog`s in the DOM, so Playwright selectors should use `getByRole('dialog', { name })` or `dialog[open] > .settings-dialog …`.
-- Visual changes should be checked at 1440×900 and at narrow/stacked widths, in light and dark, English and Persian. Regenerate `docs/screenshots/` when the look changes.
+- Visual changes should be checked at 1440×900 and at narrow/stacked widths, in light and dark, English and Persian. Do not regenerate committed `docs/screenshots/` for routine UI tweaks; use temporary preview captures for visual checks. Refresh them only when the user explicitly asks.
 - Respect `prefers-reduced-motion`; no entrance animations on new-tab open; no automatic popups, tours, notifications or sounds.
 
 ### Code conventions
@@ -71,7 +71,7 @@ Playwright's browser must be installed once: `pnpm exec playwright install chrom
 1. `pnpm format` then `pnpm check` (typecheck, lint with zero diagnostics, 138+ unit tests, production build).
 2. `pnpm e2e` if UI, storage, permissions, manifest, network, layout or locales changed (15 tests, including the real unpacked-extension test).
 3. If the manifest, permissions, network calls, stored schema, widgets, scripts, test count or file structure changed: update the matching docs in the same commit (`AGENTS.md`, `docs/CONTEXT.md`, `DATA-MODEL.md`, `WIDGETS.md`, `ARCHITECTURE.md`, `TESTING.md`, `DEVELOPMENT.md`, `CHANGELOG.md`; update `README.md` when the user-facing overview, setup or highlights change).
-4. If visuals changed: regenerate screenshots (`pnpm screenshots`, needs the preview server) and look at the affected shots.
+4. If visuals changed: verify in preview or temporary screenshots; do not regenerate committed `docs/screenshots/` unless the user explicitly asks.
 5. Report what was verified automatically vs what still needs an eyeball check in a real Chrome profile (real permission prompts, real favicons, look on the actual display).
 
 ## Known gotchas
@@ -90,7 +90,7 @@ Playwright's browser must be installed once: `pnpm exec playwright install chrom
 | Change | Update |
 | --- | --- |
 | New widget or widget size/behaviour | `docs/WIDGETS.md`, `docs/DATA-MODEL.md` (if stored), `docs/ARCHITECTURE.md` recipes/defaults, `docs/CONTEXT.md` |
-| New palette, scene or theme token | `docs/DESIGN-SYSTEM.md`, `docs/DATA-MODEL.md` enums, contrast test, screenshots |
+| New palette, scene or theme token | `docs/DESIGN-SYSTEM.md`, `docs/DATA-MODEL.md` enums, contrast test |
 | New setting / storage key / cache / backup field | `docs/DATA-MODEL.md`, `docs/ARCHITECTURE.md`, backup tests, `docs/WIDGETS.md` if user-visible |
 | New outbound request / permission | `PrivacyPanel.tsx` rows, `docs/WIDGETS.md`, `docs/CONTEXT.md`, tests proving no fetch while off |
 | New locale / formatting helper | `docs/ARCHITECTURE.md` i18n section, `docs/DEVELOPMENT.md` recipe, tests |

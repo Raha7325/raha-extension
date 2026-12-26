@@ -42,7 +42,7 @@ Start here when you pick the project up again, or jump straight to the document 
 | [`ROADMAP.md`](ROADMAP.md) | Candidate features, known gaps, suggested order | Living |
 | [`design.md`](design.md) | Approved Revision 2 design specification + post-build notes (§11) | Historical + notes |
 | [`superpowers/plans/2026-12-26-raha-newtab.md`](superpowers/plans/2026-12-26-raha-newtab.md) | Original implementation plan (task list used to build 0.1.0) | Historical |
-| [`screenshots/`](screenshots/) | 24 generated screenshots covering themes, palettes, locales, edit mode, dialogs | Regenerate with `pnpm screenshots` |
+| [`screenshots/`](screenshots/) | 24 curated screenshots covering themes, palettes, locales, edit mode, dialogs | Refresh with `pnpm screenshots` only when explicitly requested |
 | [`../CHANGELOG.md`](../CHANGELOG.md) | Version history | Update per release |
 | [`../src/README.md`](../src/README.md) | Source tree conventions and module map | Living |
 | [`../src/features/README.md`](../src/features/README.md) | Feature folder pattern, feature map, dependency rules | Living |
@@ -57,6 +57,6 @@ Docs live in the same repo as the code and are expected to change in the same co
 - New or changed outbound request → `PrivacyPanel.tsx` + `WIDGETS.md` + `CONTEXT.md`.
 - New setting, cache key, store or backup field → `DATA-MODEL.md`; update the Settings snippet in `design.md` only when adding a post-build note.
 - New widget, size rule or default rect → `WIDGETS.md`, `ARCHITECTURE.md` (default table + recipes), `DATA-MODEL.md` (layout limits).
-- New palette, scene, font, CSS breakpoint → `DESIGN-SYSTEM.md`, contrast test, screenshots.
+- New palette, scene, font, CSS breakpoint → `DESIGN-SYSTEM.md`, contrast test. Do not regenerate committed `docs/screenshots/` for routine UI tweaks; refresh only when explicitly requested.
 - Test counts or scripts in `AGENTS.md`, `TESTING.md`, `CONTEXT.md` must match the actual run. If you add tests, update the counts in the same commit. `README.md` stays a high-level overview and does not list test counts.
 - Never document a manual check as automated; list it under "Only you can verify" in `CONTEXT.md` and `TESTING.md`.

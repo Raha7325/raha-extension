@@ -18,7 +18,7 @@ pnpm exec playwright test tests/e2e/app.spec.ts -g "weather"
 pnpm exec playwright test tests/e2e/extension.spec.ts
 pnpm exec playwright show-report    # only if HTML reporter is enabled in the future
 
-pnpm screenshots          # regenerate docs/screenshots (needs preview server; see §5)
+pnpm screenshots          # refresh docs/screenshots only when explicitly requested (needs preview server; see §5)
 pnpm check                # typecheck + lint + unit tests + build (does NOT run E2E)
 ```
 
@@ -151,7 +151,7 @@ All preview tests run against `http://127.0.0.1:4173/newtab.html` in a fresh bro
 
 - Seeds each scenario via `addInitScript` (`demoSeed('en' | 'fa')` builds weather/Iran-market/network/feeds/companion demo data with `Date.now()`-relative timestamps; English demo shots use the dog pet, Persian shots the cat; settings vary per shot). Uses a fresh browser context per shot (1440×900, plus one 1280×800 view) and records console/page errors; it prints `ERRORS []` at the end and writes 24 PNGs to `docs/screenshots/`:
   `01-first-run-light`, `02-first-run-dark`, `03-lapis-dark-en`, `04-dusk-dark-en`, `05-porcelain-light-en`, `06-golestan-dark-fa`, `07-fa-light-first-run`, `08-edit-mode-dark`, `09-settings-general`, `10-settings-appearance`, `11-settings-widgets`, `12-settings-privacy`, `13-settings-data`, `14-dialog-clock`, `15-dialog-weather`, `16-dialog-links`, `17-dialog-feeds`, `18-dialog-markets`, `19-dialog-companion`, `20-lapis-dark-1280`, `21-sakura-dark-en`, `22-emerald-light-en`, `23-violet-dark-fa`, `24-crimson-light-en`.
-- Screenshots are not pixel-diffed against baselines; review them by eye after visual changes and commit the regenerated files. They are deterministic in layout/content except for the live clock time and relative times.
+- Screenshots are not pixel-diffed against baselines. Do not regenerate committed `docs/screenshots/` for routine UI tweaks; use temporary captures for visual review and leave the committed files untouched. Refresh them only when explicitly requested, reviewing the affected shots by eye before committing. They are deterministic in layout/content except for the live clock time and relative times.
 - The demo screenshots are **not** evidence that live APIs work; they use seeded cache entries. Live API behaviour is covered separately by unit fixtures and (for CORS) a manual check.
 
 ## 6. Manual verification checklist

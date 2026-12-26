@@ -1,6 +1,6 @@
 # `src/styles/` — CSS guide
 
-All styling lives here as plain CSS imported through `src/styles/index.css` (which is imported once from `src/entrypoints/newtab/main.tsx`). Biome does **not** lint or format CSS; verify changes by building (`pnpm build`) and reviewing screenshots/E2E.
+All styling lives here as plain CSS imported through `src/styles/index.css` (which is imported once from `src/entrypoints/newtab/main.tsx`). Biome does **not** lint or format CSS; verify changes by building (`pnpm build`) and checking in preview or temporary screenshots plus E2E.
 
 ```css
 @import "tailwindcss";
@@ -59,9 +59,9 @@ Never declare these variables on the card element itself: dialogs are rendered i
 
 - New widget: add a section in `widgets.css` with `.widget-head` etc. inherited from the shared rules; choose a plate role and scope its tokens on `> :not(dialog)`; scope every class with the widget prefix; add container queries for its compact sizes; avoid touching other sections.
 - New dialog content: put shared form pieces in `base.css`, dialog-specific lists/rows in `dialogs.css`. Use `.dialog-foot-split` + `.dialog-foot-actions` only when there is a destructive action opposite the primary/cancel pair.
-- New palette/scene: edit `theme.css` (tokens) and `palettes.ts`/`scenes.tsx` (metadata/components); run `pnpm test` (contrast test) and regenerate screenshots.
+- New palette/scene: edit `theme.css` (tokens) and `palettes.ts`/`scenes.tsx` (metadata/components); run `pnpm test` (contrast test).
 - New font option: bundle and license the woff2 in `src/assets/fonts/`, add a `FontFamilyId` and meta in `appearance/fonts.ts`, a catalog label key, and a `html[data-font="…"]` variable block in `base.css`.
 - Copy: widget empty/off states use an icon plus a direct action button; avoid explanatory captions, hints or marketing lines. Keep only labels, errors, permission denials, data readouts and the short Network source line.
-- After visual edits: `pnpm build`, regenerate screenshots with `pnpm screenshots` (preview server required, see `docs/DEVELOPMENT.md`), and inspect light/dark + en/fa. `pnpm e2e` covers many DOM/class assumptions; run it before finishing.
+- After visual edits: `pnpm build` and inspect light/dark + en/fa in preview or temporary screenshots; do not regenerate committed `docs/screenshots/` for routine tweaks (refresh only when explicitly requested). `pnpm e2e` covers many DOM/class assumptions; run it before finishing.
 
 See `docs/DESIGN-SYSTEM.md` for the complete visual system reference and `docs/TESTING.md` for contrast/screenshot verification.

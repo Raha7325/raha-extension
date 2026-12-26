@@ -248,20 +248,20 @@ class RequestAbortedError extends Error
 4. Add icons to `WIDGET_ICONS` in `src/features/settings/WidgetsPanel.tsx` (lucide icon).
 5. Add `widget.<id>.title` and `widget.<id>.desc` to both `messages.en.ts` and `messages.fa.ts` plus any UI keys (test enforces parity).
 6. If it has stored data: add types/normalizer/constants in the feature (see `DATA-MODEL.md`), register in backup schema/IO if it should be backed up, and extend `tests/unit/backup.test.ts`.
-7. Add pure logic in `<name>-logic.ts`/`<name>-api.ts` with unit tests under `tests/unit/`; add an E2E test if it has a user flow or network/caches. Regenerate screenshots.
+7. Add pure logic in `<name>-logic.ts`/`<name>-api.ts` with unit tests under `tests/unit/`; add an E2E test if it has a user flow or network/caches. Verify visuals in preview or temporary screenshots; do not regenerate committed `docs/screenshots/` unless explicitly requested.
 8. If it needs network: follow §8 and update PrivacyPanel/WIDGETS/CONTEXT. If it needs a Chrome permission: add to `optional_permissions`, request only from a click, handle denial, update manifest tests/docs.
 
 ### 11.2 Add a palette
 
 1. `PALETTES` in `src/features/appearance/palettes.ts`: add id to `PALETTE_IDS` and a `PaletteMeta` with label/desc keys + `preview.dark`/`preview.light` swatches.
 2. `src/styles/theme.css`: add two blocks `:root[data-palette="<id>"][data-theme="dark"]` and `...light` defining at least `--accent`, `--accent-rgb`, `--accent-strong`, `--on-accent`, and all `--wp-*` scene tokens (copy an existing block and adjust). Ensure `--line` derivation stays (it uses `--accent-rgb`).
-3. Add `palette.<id>` and `palette.<id>.desc` to both catalogs. Update `theme-contrast.test.ts` palette list and fix any contrast failures (≥4.5). Regenerate screenshots. Update `DESIGN-SYSTEM.md` / `DATA-MODEL.md` enums.
+3. Add `palette.<id>` and `palette.<id>.desc` to both catalogs. Update `theme-contrast.test.ts` palette list and fix any contrast failures (≥4.5). Update `DESIGN-SYSTEM.md` / `DATA-MODEL.md` enums.
 
 ### 11.3 Add a wallpaper scene
 
 1. `SCENE_IDS` / `SCENES` in `palettes.ts` with id, `labelKey`, `supportsPattern`; update `WALLPAPER_IDS`.
 2. Implement `XxxScene({ pattern })` in `scenes.tsx` using only `--wp-*` tokens (no raw colours); CSS in `wallpaper.css` scoped under `.wp-<id>`. Keep it responsive with percentage/aspect-ratio sizing so thumbnails work. Add it to the `WallpaperScene` switch and both catalog entries `scene.<id>`.
-3. If it supports the girih pattern, render `<GirihPattern />` conditionally and set `supportsPattern: true`. Update settings normalization enum (automatic via `WALLPAPER_IDS`), docs, tests (scene metadata), screenshots.
+3. If it supports the girih pattern, render `<GirihPattern />` conditionally and set `supportsPattern: true`. Update settings normalization enum (automatic via `WALLPAPER_IDS`), docs and tests (scene metadata).
 
 ### 11.4 Add a locale
 

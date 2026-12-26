@@ -67,7 +67,7 @@ Browser setup: `pnpm exec playwright install chromium`. If the default Playwrigh
 
 ## Screenshots (`tests/e2e/visual.mjs`)
 
-- Run with `pnpm screenshots` while `serve.mjs` is running on port 4173 with a fresh build. It uses Playwright Chromium headless (`chromium.launch({ headless: true })`) and a new context per scenario.
+- Run with `pnpm screenshots` only when explicitly refreshing `docs/screenshots/` (not for routine UI tweaks), while `serve.mjs` is running on port 4173 with a fresh build. It uses Playwright Chromium headless (`chromium.launch({ headless: true })`) and a new context per scenario.
 - `demoSeed('en' | 'fa')` builds seeded settings + weather/Iran-market/global-market/network/feeds cache entries + companion mood history using `Date.now()`-relative times, so shots look populated without any network. English demo shots use the dog pet and Persian shots the cat. Each shot sets localStorage through `addInitScript`, navigates to `/newtab.html`, optionally clicks controls (Layout, Settings tabs, dialogs), then captures `docs/screenshots/NN-name.png`.
 - Current output: 24 PNGs (`01`…`24`); see `docs/TESTING.md` §5 for names and the README for a few highlights. It prints `ERRORS []` if no console/page errors occurred. Screenshots are artifacts for human review; there are no pixel baselines.
 - If you add/rename a screenshot, update `docs/TESTING.md` §5 (and README/CONTEXT if the count changes).

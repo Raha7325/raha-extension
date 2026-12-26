@@ -67,7 +67,7 @@ Follow `docs/ARCHITECTURE.md` §11.1 (widgets), §11.4 (locale), §11.6 (backup 
 4. Add CSS using tokens and container queries; verify min/max sizes and both directions.
 5. Online features: `lib/online.ts` only, cache-first effect, off by default, PrivacyPanel row, README/docs updates, tests proving no fetch while off.
 6. Backup-relevant data: extend schema/IO/DataPanel summary/tests/docs.
-7. Run `pnpm format && pnpm check && pnpm e2e`; regenerate screenshots; update `WIDGETS.md`, `DATA-MODEL.md`, `ARCHITECTURE.md`, `README.md`, `CONTEXT.md`, `CHANGELOG.md`.
+7. Run `pnpm format && pnpm check && pnpm e2e`; verify visuals in preview or temporary screenshots (do not regenerate committed `docs/screenshots/` unless explicitly requested); update `WIDGETS.md`, `DATA-MODEL.md`, `ARCHITECTURE.md`, `README.md`, `CONTEXT.md`, `CHANGELOG.md`.
 
 ## Where the details live
 

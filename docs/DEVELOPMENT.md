@@ -130,7 +130,7 @@ See `TESTING.md` for what each test covers, patterns for mocking routes (must ad
 3. Add a lucide icon in `WidgetsPanel.tsx` `WIDGET_ICONS`.
 4. Add `widget.<id>.title`/`.desc` + all UI keys to both catalogs.
 5. Styling in `src/styles/widgets.css` using tokens and container queries; check min/default/max sizes, light/dark, en/fa.
-6. Add unit tests for pure logic, E2E for the user flow, update `DATA-MODEL.md`/`WIDGETS.md`/`ARCHITECTURE.md` defaults/`CONTEXT.md` (and the README highlights if the user-facing summary changes), regenerate screenshots.
+6. Add unit tests for pure logic, E2E for the user flow, update `DATA-MODEL.md`/`WIDGETS.md`/`ARCHITECTURE.md` defaults/`CONTEXT.md` (and the README highlights if the user-facing summary changes). Verify visuals in preview or temporary screenshots; do not regenerate committed `docs/screenshots/` unless explicitly requested.
 
 ### Add an online data feature / provider
 
@@ -142,8 +142,8 @@ See `TESTING.md` for what each test covers, patterns for mocking routes (must ad
 
 ### Add a palette or wallpaper scene
 
-- Palette: `PALETTES` + `PALETTE_IDS` in `palettes.ts`, two `theme.css` blocks (`:root[data-palette="<id>"][data-theme="dark"|"light"]`) with accent + `--wp-*` tokens, both catalogs, contrast test list, screenshots.
-- Scene: `SCENE_IDS`/`SCENES` + component in `scenes.tsx` + `.wp-<id>` CSS using only `--wp-*`, switch entry, catalog keys, optional `<GirihPattern />` when pattern supported, screenshots.
+- Palette: `PALETTES` + `PALETTE_IDS` in `palettes.ts`, two `theme.css` blocks (`:root[data-palette="<id>"][data-theme="dark"|"light"]`) with accent + `--wp-*` tokens, both catalogs, contrast test list.
+- Scene: `SCENE_IDS`/`SCENES` + component in `scenes.tsx` + `.wp-<id>` CSS using only `--wp-*`, switch entry, catalog keys, optional `<GirihPattern />` when pattern supported.
 
 ### Add a locale
 
@@ -151,7 +151,7 @@ See `TESTING.md` for what each test covers, patterns for mocking routes (must ad
 
 ### Update docs and release
 
-- For a version bump: edit `package.json` `version`, add a `CHANGELOG.md` entry, update `CONTEXT.md` snapshot date/version/state and any test counts in `AGENTS.md`/`TESTING.md`. Rebuild (`pnpm check`), run `pnpm e2e`, regenerate screenshots if visuals changed. Manifest version follows `package.json` automatically.
+- For a version bump: edit `package.json` `version`, add a `CHANGELOG.md` entry, update `CONTEXT.md` snapshot date/version/state and any test counts in `AGENTS.md`/`TESTING.md`. Rebuild (`pnpm check`), run `pnpm e2e`, and verify visuals in preview/temporary screenshots; refresh committed `docs/screenshots/` only if explicitly requested. Manifest version follows `package.json` automatically.
 
 ## 7. Icons
 

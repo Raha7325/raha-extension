@@ -78,7 +78,7 @@ A working list for future sessions. Nothing here is promised; any item must resp
 1. Backup wallpaper edge case + migration kit note + CI workflow (small, reduces risk).
 2. One UX polish item with visible benefit: calendar keyboard roving, localized default link titles, or push animation (pick with the user).
 3. Ask the user which bigger capability matters most: **Iran-market history/sparkline**, **tasks/notes**, **store publication**, or **Firefox support**. Each is a small project of its own; write a plan/design delta before building.
-4. Re-run `pnpm check && pnpm e2e`, regenerate screenshots, update `CONTEXT.md`/`CHANGELOG.md` (and the README overview if needed), commit.
+4. Re-run `pnpm check && pnpm e2e`, verify visuals in preview/temporary screenshots, update `CONTEXT.md`/`CHANGELOG.md` (and the README overview if needed), commit. Refresh committed `docs/screenshots/` only if explicitly requested.
 
 ## 6. Definition of done for any roadmap item
 
@@ -86,5 +86,5 @@ A working list for future sessions. Nothing here is promised; any item must resp
 - [ ] Unit tests for pure logic and/or E2E tests for the flow; zero-network invariant still tested if online-related.
 - [ ] `pnpm format`, `pnpm check`, `pnpm e2e` green; zero lint diagnostics.
 - [ ] Docs updated in the same commit (`WIDGETS.md`, `DATA-MODEL.md`, `ARCHITECTURE.md`, `DESIGN-SYSTEM.md`, `TESTING.md`, `CONTEXT.md`, `CHANGELOG.md`, plus `DECISIONS.md` if a decision changed) and test counts synced.
-- [ ] Screenshots regenerated if visuals changed; new manual checks added to `TESTING.md`/`CONTEXT.md` if the change cannot be automated.
+- [ ] Visual checks done in preview/temporary screenshots; committed `docs/screenshots/` left untouched unless a refresh was explicitly requested; new manual checks added to `TESTING.md`/`CONTEXT.md` if the change cannot be automated.
 - [ ] `docs/CONTEXT.md` snapshot date, state, and ready-to-paste prompt still make sense for the next session.
