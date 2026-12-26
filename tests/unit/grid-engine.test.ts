@@ -42,10 +42,11 @@ describe('default layout', () => {
     expect(layout.widgets.weather).toEqual({ x: 4, y: 0, w: 4, h: 3, visible: true })
     expect(layout.widgets.calendar).toEqual({ x: 4, y: 3, w: 4, h: 5, visible: true })
     expect(layout.widgets.links).toEqual({ x: 0, y: 3, w: 4, h: 3, visible: true })
-    expect(layout.widgets.reading).toEqual({ x: 8, y: 0, w: 4, h: 6, visible: true })
+    expect(layout.widgets.reading).toEqual({ x: 8, y: 0, w: 4, h: 4, visible: true })
     expect(layout.widgets.markets).toEqual({ x: 0, y: 6, w: 4, h: 4, visible: true })
-    expect(layout.widgets.companion).toEqual({ x: 8, y: 6, w: 4, h: 4, visible: true })
+    expect(layout.widgets.companion).toEqual({ x: 8, y: 4, w: 4, h: 3, visible: true })
     expect(layout.widgets.network).toEqual({ x: 4, y: 8, w: 4, h: 2, visible: true })
+    expect(layout.widgets.notes).toEqual({ x: 8, y: 7, w: 4, h: 3, visible: true })
     expect(visibleBottom(layout)).toBe(10)
     expectNoOverlaps(layout)
   })
@@ -113,7 +114,7 @@ describe('resolveLayout / move / resize', () => {
     expect(resizeWidget(layout, 'calendar', 7, 6)).toEqual({ ok: false, reason: 'bounds' })
     expect(moveWidget(layout, 'clock', 9, 0)).toEqual({ ok: false, reason: 'bounds' })
     expect(moveWidget(layout, 'clock', 0, 23)).toEqual({ ok: false, reason: 'bounds' })
-    const lowered = moveWidget(layout, 'reading', 0, 14)
+    const lowered = moveWidget(layout, 'reading', 0, 16)
     expect(lowered.ok).toBe(true)
     if (!lowered.ok) return
     expect(moveWidget({ ...layout, widgets: lowered.widgets }, 'clock', 0, 18)).toEqual({

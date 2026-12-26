@@ -28,7 +28,7 @@ test('unpacked extension overrides new tab, keeps minimal permissions and makes 
     await page.goto('chrome://newtab/')
     await expect(page).toHaveURL(/^chrome-extension:\/\/[a-p]{32}\/newtab\.html$/)
     await expect(page).toHaveTitle('Raha')
-    await expect(page.locator('.widget-shell')).toHaveCount(8)
+    await expect(page.locator('.widget-shell')).toHaveCount(9)
     await expect(
       page.locator('.weather-card').getByRole('button', { name: 'Set up city' }),
     ).toBeVisible()
@@ -56,6 +56,17 @@ test('unpacked extension overrides new tab, keeps minimal permissions and makes 
     expect(externalRequests).toEqual([])
     expect(errors).toEqual([])
 
+    // Notes persist in chrome.storage.local across reloads too.
+    await page.locator('.notes-card #notes-textarea').fill('Remember the milk')
+    await expect
+      .poll(async () => {
+        const storedNotes = (await page.evaluate('chrome.storage.local.get("raha.notes")')) as {
+          'raha.notes'?: { note?: string }
+        }
+        return storedNotes['raha.notes']?.note
+      })
+      .toBe('Remember the milk')
+
     // Settings persist in chrome.storage.local across reloads.
     await page.getByRole('button', { name: 'Open settings' }).click()
     await page.selectOption('#settings-language', 'fa')
@@ -66,6 +77,7 @@ test('unpacked extension overrides new tab, keeps minimal permissions and makes 
     await expect(page.locator('html')).toHaveAttribute('lang', 'fa')
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
     await expect(page.locator('.weather-card')).toContainText('انتخاب شهر')
+    await expect(page.locator('.notes-card #notes-textarea')).toHaveValue('Remember the milk')
 
     const stored = (await page.evaluate('chrome.storage.local.get("raha.settings")')) as {
       'raha.settings'?: { language?: string }

@@ -207,6 +207,24 @@ function demoSeed(lang = 'en') {
     moodHistory,
     pets: 23,
   }
+  const notes = {
+    version: 1,
+    activeTab: 'notes',
+    note: fa
+      ? 'یادآوری: شنبه با مینا تماس بگیرم.\nخرید هفتگی:\n- نان تازه\n- میوه و سبزیجات\n- چای'
+      : 'Call the plumber on Monday.\nWeekly errands:\n- Fresh bread from the bakery\n- Fruit and vegetables\n- Pick up the dry cleaning',
+    todos: fa
+      ? [
+          { id: 'demo-t1', text: 'پرداخت قبض برق', done: false },
+          { id: 'demo-t2', text: 'پاسخ به پیام سارا', done: true },
+          { id: 'demo-t3', text: 'رزرو وقت دندان‌پزشکی', done: false },
+        ]
+      : [
+          { id: 'demo-t1', text: 'Pay the electricity bill', done: false },
+          { id: 'demo-t2', text: 'Reply to Sara about the trip', done: true },
+          { id: 'demo-t3', text: 'Book a dentist appointment', done: false },
+        ],
+  }
   return {
     settings,
     extra: {
@@ -217,6 +235,7 @@ function demoSeed(lang = 'en') {
       'raha.feeds': { version: 1, items: feeds },
       'raha.cache.feeds': feedCache,
       'raha.companion': companion,
+      'raha.notes': notes,
     },
   }
 }

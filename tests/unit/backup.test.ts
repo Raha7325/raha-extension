@@ -20,6 +20,7 @@ import {
 import { defaultLayout } from '@/features/layout/grid-engine'
 import { LAYOUT_KEY, normalizeLayout } from '@/features/layout/layout-store'
 import { defaultLinks, LINKS_KEY, normalizeLinks } from '@/features/links/links-store'
+import { NOTES_KEY, normalizeNotes } from '@/features/notes/notes-store'
 import { FEEDS_KEY, normalizeFeeds } from '@/features/reading/feeds-store'
 import { defaultSettings, normalizeSettings, SETTINGS_KEY } from '@/features/settings/settings'
 import { readRaw, writeStored } from '@/lib/storage'
@@ -70,6 +71,12 @@ function makeValidBackup(overrides: Record<string, unknown> = {}) {
         moodHistory: { '2026-12-25': 4, '2026-12-26': 5, bad: 3 },
         pets: 9,
       },
+      notes: {
+        version: 1,
+        activeTab: 'todos',
+        note: 'Remember this',
+        todos: [{ id: 't1', text: 'Buy milk', done: false }],
+      },
       wallpaper: {
         mime: 'image/webp',
         dataBase64: bytesToBase64(new Uint8Array([1, 2, 3, 4, 5, 6, 7, 8])),
@@ -90,7 +97,9 @@ describe('backup validation', () => {
       shortcuts: 1,
       feeds: 1,
       moodDays: 2,
-      visibleWidgets: 8,
+      todos: 1,
+      hasNote: true,
+      visibleWidgets: 9,
       hasWallpaper: true,
     })
     expect(result.data.settings.appearance.theme).toBe('dark')
@@ -98,9 +107,34 @@ describe('backup validation', () => {
     expect(result.data.links.items).toHaveLength(1)
     expect(result.data.feeds.items[0]?.origin).toBe('https://example.com')
     expect(result.data.companion.moodHistory).toEqual({ '2026-12-25': 4, '2026-12-26': 5 })
+    expect(result.data.notes).toEqual({
+      version: 1,
+      activeTab: 'todos',
+      note: 'Remember this',
+      todos: [{ id: 't1', text: 'Buy milk', done: false }],
+    })
     expect(result.wallpaperBlob).not.toBeNull()
     expect(result.wallpaperBlob?.type).toBe('image/webp')
     expect(result.wallpaperBlob?.size).toBe(8)
+  })
+
+  it('accepts older backups without a notes slice and rejects malformed notes', () => {
+    const oldBackup = makeValidBackup()
+    delete (oldBackup.data as Record<string, unknown>).notes
+    const result = validateBackup(oldBackup, TODAY)
+    expect(result.ok).toBe(true)
+    if (!result.ok) return
+    expect(result.data.notes).toEqual({
+      version: 1,
+      activeTab: 'notes',
+      note: '',
+      todos: [],
+    })
+    expect(result.summary.todos).toBe(0)
+    expect(result.summary.hasNote).toBe(false)
+
+    const badNotes = makeValidBackup({ notes: 'not a notes object' })
+    expect(validateBackup(badNotes, TODAY)).toEqual({ ok: false, errors: ['invalidData'] })
   })
 
   it('downgrades custom wallpaper when the backup has none', () => {
@@ -168,7 +202,7 @@ describe('backup IO in preview storage', () => {
     localStorage.clear()
   })
 
-  it('round-trips settings, layout, links, feeds and companion', async () => {
+  it('round-trips settings, layout, links, feeds, companion and notes', async () => {
     const settings = { ...defaultSettings('fa'), userName: 'سارا', language: 'fa' as const }
     const links = {
       version: 1 as const,
@@ -177,16 +211,25 @@ describe('backup IO in preview storage', () => {
     await writeStored(SETTINGS_KEY, settings)
     await writeStored(LINKS_KEY, links)
     await writeStored(COMPANION_KEY, { ...defaultCompanion('2026-12-20'), pets: 4 })
+    await writeStored(NOTES_KEY, {
+      version: 1,
+      activeTab: 'todos',
+      note: 'Keep me',
+      todos: [{ id: 't1', text: 'Buy milk', done: true }],
+    })
 
     const backup = await createBackup(new Date('2026-12-26T10:00:00Z'))
     expect(backup.app).toBe('raha')
     expect(backup.data.settings.userName).toBe('سارا')
     expect(backup.data.links.items).toHaveLength(1)
     expect(backup.data.companion.pets).toBe(4)
+    expect(backup.data.notes.note).toBe('Keep me')
+    expect(backup.data.notes.todos).toHaveLength(1)
     expect(backup.data.wallpaper).toBeNull()
 
     await writeStored(SETTINGS_KEY, defaultSettings('en'))
     await writeStored(LINKS_KEY, defaultLinks())
+    await writeStored(NOTES_KEY, { version: 1, activeTab: 'notes', note: '', todos: [] })
     const imported = importBackupText(JSON.stringify(backup), new Date('2026-12-26T10:00:00Z'))
     expect(imported.ok).toBe(true)
     if (!imported.ok) return
@@ -197,6 +240,12 @@ describe('backup IO in preview storage', () => {
     expect(normalizeLayout(await readRaw(LAYOUT_KEY)).widgets.clock.visible).toBe(true)
     expect(normalizeFeeds(await readRaw(FEEDS_KEY)).items).toEqual([])
     expect(normalizeCompanion(await readRaw(COMPANION_KEY), TODAY).pets).toBe(4)
+    expect(normalizeNotes(await readRaw(NOTES_KEY))).toEqual({
+      version: 1,
+      activeTab: 'todos',
+      note: 'Keep me',
+      todos: [{ id: 't1', text: 'Buy milk', done: true }],
+    })
   })
 
   it('resetAllData removes every Raha storage key', async () => {

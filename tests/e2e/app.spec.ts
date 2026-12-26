@@ -69,7 +69,7 @@ test('fresh load renders all widgets with zero external requests and no errors',
 
   await page.goto('/newtab.html')
 
-  await expect(page.locator('.widget-shell')).toHaveCount(8)
+  await expect(page.locator('.widget-shell')).toHaveCount(9)
   await expect(
     page.locator('.weather-card').getByRole('button', { name: 'Set up city' }),
   ).toBeVisible()
@@ -82,6 +82,7 @@ test('fresh load renders all widgets with zero external requests and no errors',
   await expect(
     page.locator('.network-card').getByRole('button', { name: 'Turn on network' }),
   ).toBeVisible()
+  await expect(page.locator('.notes-card #notes-textarea')).toBeVisible()
   await expect(page.locator('.calendar-card, .cal-card')).toBeVisible()
   await expect(page.locator('.clock-card .clock-time')).not.toBeEmpty()
   const linkRows = await page
@@ -211,7 +212,7 @@ test('layout edit mode moves, resizes, hides and persists', async ({ page }) => 
 
   await page.locator('.top-ctrl').first().click()
   await expect(page.locator('.edit-helper')).toBeVisible()
-  await expect(page.locator('.widget-shell.is-editing')).toHaveCount(8)
+  await expect(page.locator('.widget-shell.is-editing')).toHaveCount(9)
 
   const clock = page.locator('[data-widget="clock"]')
   const clockBox = await clock.boundingBox()
@@ -250,7 +251,7 @@ test('layout edit mode moves, resizes, hides and persists', async ({ page }) => 
 
   // Hide the companion widget with its overlay button.
   await page.locator('[data-widget="companion"] .edit-hide').click()
-  await expect(page.locator('.widget-shell')).toHaveCount(7)
+  await expect(page.locator('.widget-shell')).toHaveCount(8)
   const hidden = await readLayout()
   expect(hidden.widgets.companion.visible).toBe(false)
 
@@ -258,7 +259,7 @@ test('layout edit mode moves, resizes, hides and persists', async ({ page }) => 
   await expect(page.locator('.edit-helper')).toHaveCount(0)
 
   await page.reload()
-  await expect(page.locator('.widget-shell')).toHaveCount(7)
+  await expect(page.locator('.widget-shell')).toHaveCount(8)
   await expect(page.locator('[data-widget="clock"]')).toHaveAttribute(
     'style',
     /grid-area:\s*4\s*\/\s*2\s*\/\s*span\s*3\s*\/\s*span\s*4/,
@@ -273,7 +274,7 @@ test('layout edit mode moves, resizes, hides and persists', async ({ page }) => 
   const companionRow = page.locator('.widget-toggle-row', { hasText: 'Pet & mood' })
   await companionRow.getByRole('switch').click()
   await closeSettings(page)
-  await expect(page.locator('.widget-shell')).toHaveCount(8)
+  await expect(page.locator('.widget-shell')).toHaveCount(9)
   await expect(page.locator('[data-widget="companion"]')).toBeVisible()
 })
 
@@ -363,13 +364,14 @@ test('movement that would pass the 24-row cap is rejected', async ({ page }) => 
   await page.locator('.top-ctrl').first().click()
   const reading = page.locator('[data-widget="reading"]')
   await reading.focus()
-  // Reading pushes companion down column 8-11 until the 4-row companion reaches row 24.
+  // Reading pushes companion and notes down column 8-11 until notes reaches row 24.
   for (let i = 0; i < 30; i += 1) await page.keyboard.press('ArrowDown')
   const layout = await page.evaluate(() =>
     JSON.parse(localStorage.getItem('raha.preview.raha.layout') ?? 'null'),
   )
-  expect(layout.widgets.reading).toMatchObject({ x: 8, y: 14, w: 4, h: 6 })
-  expect(layout.widgets.companion.y + layout.widgets.companion.h).toBe(24)
+  expect(layout.widgets.reading).toMatchObject({ x: 8, y: 14, w: 4, h: 4 })
+  expect(layout.widgets.companion.y + layout.widgets.companion.h).toBeLessThanOrEqual(24)
+  expect(layout.widgets.notes.y + layout.widgets.notes.h).toBe(24)
   expect(layout.widgets.reading.y + layout.widgets.reading.h).toBeLessThanOrEqual(24)
 })
 
@@ -410,7 +412,7 @@ test('weather opt-in: geocoding only in dialog, forecast once, cached on reload'
   })
 
   await page.goto('/newtab.html')
-  await expect(page.locator('.widget-shell')).toHaveCount(8)
+  await expect(page.locator('.widget-shell')).toHaveCount(9)
   expect(geocodeCalls).toBe(0)
   expect(forecastCalls).toBe(0)
 
@@ -692,6 +694,64 @@ test('weekend day selection updates settings and highlights calendar days', asyn
 
   await expect(page.locator('.cal-week span[data-weekend="true"]')).toHaveText(['Mon', 'Fri'])
   await expect(page.locator('.cal-cell[data-weekend="true"]')).not.toHaveCount(0)
+})
+
+test('notes and tasks persist across tabs, edits and reload', async ({ page }) => {
+  await page.goto('/newtab.html')
+  const card = page.locator('.notes-card')
+  await expect(card).toBeVisible()
+  await expect(card.getByRole('tab', { name: 'Notes' })).toHaveAttribute('aria-selected', 'true')
+  await card.locator('#notes-textarea').fill('First line\nSecond line')
+
+  await card.getByRole('tab', { name: 'Tasks' }).click()
+  await expect(card.getByRole('tab', { name: 'Tasks' })).toHaveAttribute('aria-selected', 'true')
+  await expect(card.getByRole('tabpanel')).toContainText('No tasks yet.')
+
+  const input = card.locator('#notes-todo-input')
+  await input.fill('Buy milk')
+  await card.getByRole('button', { name: 'Add task' }).click()
+  await expect(input).toHaveValue('')
+  await input.fill('Call the bank')
+  await input.press('Enter')
+  const items = card.locator('.notes-todo-item')
+  await expect(items).toHaveCount(2)
+  await expect(items.nth(0)).toContainText('Buy milk')
+  await expect(items.nth(1)).toContainText('Call the bank')
+
+  await items.nth(0).locator('.notes-todo-toggle').click()
+  await expect(items.nth(0).getByRole('checkbox')).toBeChecked()
+  await expect(items.nth(0)).toHaveAttribute('data-done', 'true')
+  await items.nth(1).getByRole('button', { name: 'Delete task: Call the bank' }).click()
+  await expect(items).toHaveCount(1)
+
+  const stored = await page.evaluate(() =>
+    JSON.parse(localStorage.getItem('raha.preview.raha.notes') ?? 'null'),
+  )
+  expect(stored.activeTab).toBe('todos')
+  expect(stored.note).toBe('First line\nSecond line')
+  expect(stored.todos).toHaveLength(1)
+  expect(stored.todos[0]).toMatchObject({ text: 'Buy milk', done: true })
+
+  await page.reload()
+  const reloaded = page.locator('.notes-card')
+  await expect(reloaded.getByRole('tab', { name: 'Tasks' })).toHaveAttribute(
+    'aria-selected',
+    'true',
+  )
+  await expect(reloaded.locator('.notes-todo-item')).toHaveCount(1)
+  await expect(reloaded.locator('.notes-todo-item').first()).toContainText('Buy milk')
+  await expect(reloaded.locator('.notes-todo-item').first()).toHaveAttribute('data-done', 'true')
+  await reloaded.getByRole('tab', { name: 'Notes' }).click()
+  await expect(reloaded.locator('#notes-textarea')).toHaveValue('First line\nSecond line')
+
+  // Arrow keys move between tabs with a roving tabindex.
+  await reloaded.getByRole('tab', { name: 'Notes' }).focus()
+  await page.keyboard.press('ArrowRight')
+  await expect(reloaded.getByRole('tab', { name: 'Tasks' })).toHaveAttribute(
+    'aria-selected',
+    'true',
+  )
+  await expect(reloaded.getByRole('tab', { name: 'Tasks' })).toBeFocused()
 })
 
 test('backup export, import and reset round-trip', async ({ page }) => {
