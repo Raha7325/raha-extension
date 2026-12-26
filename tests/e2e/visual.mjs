@@ -388,5 +388,49 @@ async function shot(page, name) {
   await context.close()
 }
 
+// L. Sakura dark EN
+{
+  const demo = demoSeed('en')
+  demo.settings.appearance.theme = 'dark'
+  demo.settings.appearance.palette = 'sakura'
+  demo.settings.appearance.wallpaperId = 'ambient'
+  const { context, page } = await open(demo, { colorScheme: 'dark' })
+  await shot(page, '21-sakura-dark-en')
+  await context.close()
+}
+
+// M. Emerald light EN
+{
+  const demo = demoSeed('en')
+  demo.settings.appearance.theme = 'light'
+  demo.settings.appearance.palette = 'emerald'
+  demo.settings.appearance.wallpaperId = 'dusk'
+  const { context, page } = await open(demo, { colorScheme: 'light' })
+  await shot(page, '22-emerald-light-en')
+  await context.close()
+}
+
+// N. Ultraviolet dark FA
+{
+  const demo = demoSeed('fa')
+  demo.settings.appearance.theme = 'dark'
+  demo.settings.appearance.palette = 'violet'
+  demo.settings.appearance.wallpaperId = 'golestan'
+  const { context, page } = await open(demo, { colorScheme: 'dark' })
+  await shot(page, '23-violet-dark-fa')
+  await context.close()
+}
+
+// O. Crimson light EN
+{
+  const demo = demoSeed('en')
+  demo.settings.appearance.theme = 'light'
+  demo.settings.appearance.palette = 'crimson'
+  demo.settings.appearance.wallpaperId = 'dawn'
+  const { context, page } = await open(demo, { colorScheme: 'light' })
+  await shot(page, '24-crimson-light-en')
+  await context.close()
+}
+
 console.log('ERRORS', JSON.stringify(allErrors, null, 1))
 await browser.close()

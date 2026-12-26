@@ -10,7 +10,7 @@ A working list for future sessions. Nothing here is promised; any item must resp
 - [ ] **Run `pnpm zip` once** and record the artifact path/size in `DEVELOPMENT.md`; confirm WXT zip excludes `src/**/*.md`-like extras if needed (currently default WXT zip).
 - [ ] **Smoke `pnpm dev`** on a normal desktop and note any WXT/browser caveats in `DEVELOPMENT.md`.
 - [ ] **Localize default shortcut titles:** default links are Latin brands in fa UI; either map `default:*` ids to catalog labels or keep as brand names and document the choice. Ensure user-edited titles remain data.
-- [ ] **Docs drift check:** grep for outdated test counts (`130`, `15 Playwright`), line references and screenshots after changes; consider a script that asserts counts in CONTEXT/TESTING/AGENTS match `vitest`/`playwright` output.
+- [ ] **Docs drift check:** grep for outdated test counts (`138`, `15 Playwright`), line references and screenshots after changes; consider a script that asserts counts in CONTEXT/TESTING/AGENTS match `vitest`/`playwright` output.
 - [ ] **Watch file sizes:** `src` is ~10k lines of TS/TSX + ~4k lines CSS; keep an eye on files growing unwieldy (`BentoGrid.tsx`, `widgets.css`, `dialogs.css`, message catalogs). Splitting message catalogs by feature (still imported into the same typed object) could help.
 - [ ] **Accessibility audit:** run axe/Lighthouse once, fix findings; add a lightweight automated a11y smoke test if feasible without adding heavy deps.
 

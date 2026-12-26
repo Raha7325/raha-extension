@@ -3,7 +3,16 @@ import type { MessageKey } from '@/lib/i18n/messages.en'
 export const THEME_MODES = ['auto', 'light', 'dark'] as const
 export type ThemeMode = (typeof THEME_MODES)[number]
 
-export const PALETTE_IDS = ['lapis', 'dusk', 'golestan', 'porcelain'] as const
+export const PALETTE_IDS = [
+  'lapis',
+  'dusk',
+  'golestan',
+  'porcelain',
+  'sakura',
+  'emerald',
+  'violet',
+  'crimson',
+] as const
 export type PaletteId = (typeof PALETTE_IDS)[number]
 
 export const SCENE_IDS = ['ambient', 'dusk', 'golestan', 'dawn', 'minimal'] as const
@@ -46,6 +55,30 @@ export const PALETTES: readonly PaletteMeta[] = [
     labelKey: 'palette.porcelain',
     descKey: 'palette.porcelain.desc',
     preview: { dark: ['#1C2A36', '#3B63E0', '#9DB7FF'], light: ['#F1F4F6', '#3B63E0', '#16232C'] },
+  },
+  {
+    id: 'sakura',
+    labelKey: 'palette.sakura',
+    descKey: 'palette.sakura.desc',
+    preview: { dark: ['#2A0B26', '#F25C9A', '#FFE4F0'], light: ['#FFF0F6', '#F25C9A', '#3B0B23'] },
+  },
+  {
+    id: 'emerald',
+    labelKey: 'palette.emerald',
+    descKey: 'palette.emerald.desc',
+    preview: { dark: ['#06241F', '#34D399', '#DAFBEF'], light: ['#E9FBF4', '#34D399', '#043D2E'] },
+  },
+  {
+    id: 'violet',
+    labelKey: 'palette.violet',
+    descKey: 'palette.violet.desc',
+    preview: { dark: ['#140A30', '#7C3AED', '#EDE9FE'], light: ['#F3EEFF', '#7C3AED', '#2E1065'] },
+  },
+  {
+    id: 'crimson',
+    labelKey: 'palette.crimson',
+    descKey: 'palette.crimson.desc',
+    preview: { dark: ['#280A13', '#E11D48', '#FFE4E8'], light: ['#FFF1F2', '#E11D48', '#5C0A1F'] },
   },
 ]
 

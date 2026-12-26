@@ -19,7 +19,7 @@ Everything a developer needs to set up, run, debug and extend Raha. For task rec
 ```bash
 pnpm install                 # runs postinstall: wxt prepare (creates .wxt/tsconfig.json + types)
 pnpm build                   # emits .output/chrome-mv3
-pnpm test                    # 130 unit tests
+pnpm test                    # 138 unit tests
 pnpm e2e                     # 15 Playwright tests (needs Playwright Chromium)
 ```
 

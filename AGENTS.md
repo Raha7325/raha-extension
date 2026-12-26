@@ -68,7 +68,7 @@ Playwright's browser must be installed once: `pnpm exec playwright install chrom
 
 ## Before you say a change is done
 
-1. `pnpm format` then `pnpm check` (typecheck, lint with zero diagnostics, 130+ unit tests, production build).
+1. `pnpm format` then `pnpm check` (typecheck, lint with zero diagnostics, 138+ unit tests, production build).
 2. `pnpm e2e` if UI, storage, permissions, manifest, network, layout or locales changed (15 tests, including the real unpacked-extension test).
 3. If the manifest, permissions, network calls, stored schema, widgets, scripts, test count or file structure changed: update the matching docs in the same commit (`AGENTS.md`, `docs/CONTEXT.md`, `DATA-MODEL.md`, `WIDGETS.md`, `ARCHITECTURE.md`, `TESTING.md`, `DEVELOPMENT.md`, `CHANGELOG.md`; update `README.md` when the user-facing overview, setup or highlights change).
 4. If visuals changed: regenerate screenshots (`pnpm screenshots`, needs the preview server) and look at the affected shots.

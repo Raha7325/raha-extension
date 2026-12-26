@@ -62,7 +62,16 @@ describe('theme tokens meet WCAG AA contrast', () => {
       }
     })
 
-    for (const palette of ['lapis', 'dusk', 'golestan', 'porcelain']) {
+    for (const palette of [
+      'lapis',
+      'dusk',
+      'golestan',
+      'porcelain',
+      'sakura',
+      'emerald',
+      'violet',
+      'crimson',
+    ]) {
       it(`${palette} / ${theme} accent pairs pass`, () => {
         const paletteTokens = tokensFor(`:root[data-palette="${palette}"][data-theme="${theme}"]`)
         const surface = tokensFor(`:root[data-theme="${theme}"]`)['surface-solid'] ?? ''

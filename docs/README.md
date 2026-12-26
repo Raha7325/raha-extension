@@ -42,7 +42,7 @@ Start here when you pick the project up again, or jump straight to the document 
 | [`ROADMAP.md`](ROADMAP.md) | Candidate features, known gaps, suggested order | Living |
 | [`design.md`](design.md) | Approved Revision 2 design specification + post-build notes (§11) | Historical + notes |
 | [`superpowers/plans/2026-12-26-raha-newtab.md`](superpowers/plans/2026-12-26-raha-newtab.md) | Original implementation plan (task list used to build 0.1.0) | Historical |
-| [`screenshots/`](screenshots/) | 20 generated screenshots covering themes, locales, edit mode, dialogs | Regenerate with `pnpm screenshots` |
+| [`screenshots/`](screenshots/) | 24 generated screenshots covering themes, palettes, locales, edit mode, dialogs | Regenerate with `pnpm screenshots` |
 | [`../CHANGELOG.md`](../CHANGELOG.md) | Version history | Update per release |
 | [`../src/README.md`](../src/README.md) | Source tree conventions and module map | Living |
 | [`../src/features/README.md`](../src/features/README.md) | Feature folder pattern, feature map, dependency rules | Living |

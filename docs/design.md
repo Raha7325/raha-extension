@@ -548,7 +548,7 @@ Defaults chosen; flag any you want changed before or during the build:
 
 ## 11. Implementation notes (post-build)
 
-Status: implemented and verified against Revision 2. Automated checks: 130 unit tests and 15 Playwright tests (see `docs/TESTING.md` for the exact coverage).
+Status: implemented and verified against Revision 2. Automated checks: 138 unit tests and 15 Playwright tests (see `docs/TESTING.md` for the exact coverage).
 
 Small deltas made while building:
 
@@ -565,3 +565,4 @@ Small deltas made while building:
 - Companion gained a cat/dog switch (`DogArt`, `settings.companion.kind`), eight randomized click replies with a no-immediate-repeat guard, hearts only after a click, and a responsive layout that scales the pet fluidly, centers wide cards and switches to a vertical stack for narrow-tall boxes.
 - Weekend days are configurable in Settings › General (`settings.weekendDays`); calendar weekday headers and day cells with `data-weekend` use accent colours.
 - Markets gained a source switch: **Iran market** (default) reads `https://nerkh.jahankhahan.shop/data/live.json` in Toman with up to four selected assets from 28 supported currencies/gold/coins/crypto and a 10-minute cache (requires optional host permission for that origin because it has no CORS headers); **Global (ECB)** keeps Frankfurter series/sparklines/currencies. This supersedes the v1 exclusion of Toman/gold/crypto in §3/§5.
+- Added four vivid palettes — **Sakura**, **Emerald**, **Ultraviolet** and **Crimson** — with dark/light token sets and contrast-checked accent pairs, bringing the built-in palette count to eight (supersedes the four-palette scope in §4.3).

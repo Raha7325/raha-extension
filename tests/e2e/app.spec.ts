@@ -102,6 +102,7 @@ test('language, theme, palette and wallpaper switch instantly and persist', asyn
   await expect(page.locator('html')).toHaveAttribute('dir', 'ltr')
 
   await page.locator('.settings-tab').nth(1).click()
+  await expect(page.locator('.palette-card')).toHaveCount(8)
   await page.locator('.settings-section .segmented-btn', { hasText: 'Dark' }).click()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
   await page.locator('.palette-card', { hasText: 'Golestan' }).click()

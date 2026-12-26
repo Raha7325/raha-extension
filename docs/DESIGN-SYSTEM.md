@@ -1,6 +1,6 @@
 # Design system — “Lapis Dusk”
 
-Raha’s visual language is the approved blend of boards **A (Dusk Glass)** and **C (Golestan Modern)**: A’s wallpaper-first frosted bento and calm spacing, C’s lapis-night / brass / ivory palette, hairlines, restrained girih pattern and RTL-first composition — extended with a daylight expression (**Porcelain Glass**, light theme) and four selectable palettes. The original boards are kept in [`../design/boards/`](../design/boards/); the approved spec is [`design.md`](design.md) §4.
+Raha’s visual language is the approved blend of boards **A (Dusk Glass)** and **C (Golestan Modern)**: A’s wallpaper-first frosted bento and calm spacing, C’s lapis-night / brass / ivory palette, hairlines, restrained girih pattern and RTL-first composition — extended with a daylight expression (**Porcelain Glass**, light theme) and eight selectable palettes. The original boards are kept in [`../design/boards/`](../design/boards/); the approved spec is [`design.md`](design.md) §4.
 
 **Source of truth:** `src/styles/theme.css` for colour/material tokens, `src/features/appearance/palettes.ts` for palette/scene metadata, `src/features/appearance/scenes.tsx` + `src/styles/wallpaper.css` for wallpaper scenes, and the component CSS files listed below. This document explains the rules; if a value here disagrees with `theme.css`, the CSS wins — and update this doc.
 
@@ -64,10 +64,14 @@ Each palette block exists for dark and light in `theme.css`; `PALETTES` in `pale
 | `dusk` **Dusk Glass** | `#f2a65a` | `#24160a` | `#f7c085` / `#8f4a12` | `#05141b→#0e333b` teal midnight, saffron/celadon glows → `#dff0ec→#b7dcd6` sea-mist (positive token overridden to `#0f7660`) |
 | `golestan` **Golestan** | `#e2b25c` | `#1d1508` | `#f0cc86` / `#805a16` | `#061716→#123b36` garden night, brass + pomegranate → `#eef2e2→#cfe0c7` cream garden |
 | `porcelain` **Porcelain Ink** | `#3b63e0` | `#ffffff` | `#9db7ff` / `#1f3fb0` | `#0c1014→#1c2a36` graphite ink, blue glow → `#f4f6f3→#d8e2ec` porcelain |
+| `sakura` **Sakura** | `#f25c9a` | `#2a0b1a` | `#f8a8ca` / `#a61e63` | `#1a0b2e→#4a1440` plum/magenta night, violet glow → `#fff0f6→#f6c9dc` blossom mist |
+| `emerald` **Emerald** | `#34d399` | `#04261b` | `#6ee7b7` / `#047857` | `#041a17→#0c3b34` forest/jade night, cyan glow → `#e9fbf4→#bcebdd` mint morning |
+| `violet` **Ultraviolet** | `#7c3aed` | `#ffffff` | `#c4b5fd` / `#5b21b6` | `#0b071c→#2b1263` indigo/violet night, magenta glow → `#f3eeff→#d7c8fa` lavender haze |
+| `crimson` **Crimson** | `#e11d48` | `#ffffff` | `#fda4af` / `#9f1239` | `#1c0910→#4a101f` ruby/ember night, amber glow → `#fff1f2→#f7c8d0` warm blush |
 
-Accent fills/on-accent are shared between themes (same contrast pair, verified ≥4.5:1); `--accent-strong` (text/icons on surfaces), scene tokens, and sometimes semantic tokens vary per theme. Scene tokens per palette × theme: `--wp-sky-a`, `--wp-sky-b`, `--wp-glow-1`, `--wp-glow-2`, `--wp-far`, `--wp-mid`, `--wp-near`, `--wp-pattern`, `--wp-disc`.
+Accent fills/on-accent are shared between themes for each palette (same contrast pair, verified ≥4.5:1); `--accent-strong` (text/icons on surfaces), scene tokens, and sometimes semantic tokens vary per theme. Scene tokens per palette × theme: `--wp-sky-a`, `--wp-sky-b`, `--wp-glow-1`, `--wp-glow-2`, `--wp-far`, `--wp-mid`, `--wp-near`, `--wp-pattern`, `--wp-disc`.
 
-`tests/unit/theme-contrast.test.ts` parses `theme.css` directly: structural `text/text-muted/text-faint/positive/negative` must reach ≥4.5:1 on `--surface-solid` for both themes, and each palette's `accent`/`on-accent` and `accent-strong`/surface pairs must reach ≥4.5:1. Current worst case is light `--text-faint` at 4.51:1. If you add or change tokens, keep this test passing rather than loosening it.
+`tests/unit/theme-contrast.test.ts` parses `theme.css` directly: structural `text/text-muted/text-faint/positive/negative` must reach ≥4.5:1 on `--surface-solid` for both themes, and each of the 8 palettes' `accent`/`on-accent` and `accent-strong`/surface pairs must reach ≥4.5:1. Current worst case is light `--text-faint` at 4.51:1. If you add or change tokens, keep this test passing rather than loosening it.
 
 ### 2.3 Wallpaper scenes
 
@@ -170,12 +174,12 @@ Rules when editing these: use `cqw`/`cqh` only on descendants of `.widget-shell`
 
 ## 8. Adding visual things
 
-- **New palette:** follow `ARCHITECTURE.md` §11.2; add both theme blocks in `theme.css`, metadata + preview in `palettes.ts`, catalog keys, palette id in the contrast test, screenshots and `DATA-MODEL.md` enum. Keep accent/on-accent ≥4.5:1 and accent-strong ≥4.5:1 on the theme’s `--surface-solid`.
+- **New palette:** follow `ARCHITECTURE.md` §11.2; add both theme blocks in `theme.css`, metadata + preview in `palettes.ts`, catalog keys, palette id in the contrast test and `DATA-MODEL.md` enum, and add/refresh screenshots. Keep accent/on-accent ≥4.5:1 and accent-strong ≥4.5:1 on the theme’s `--surface-solid`.
 - **New scene:** follow `ARCHITECTURE.md` §11.3; add component + CSS using only `--wp-*` tokens; add metadata/catalog keys; if it supports the girih pattern, render `<GirihPattern />` only when `pattern` is true and declare `supportsPattern: true`; check it inside `.wp-thumb` as well as full-screen in both themes/palettes.
 - **New widget styles:** put layout inside the existing `.widget-*` pattern in `widgets.css`, prefix classes with the widget name, add container queries near it, and verify at every allowed size class (min, default, max width and min/max height) in both themes and both directions. Do not use raw colours; use `--text*`, `--accent*`, `--surface*`, `--positive/negative`, `--line*`.
 - **Icon changes:** edit `public/icon/icon.svg` (rounded-square lapis gradient, girih corner lines, brass arched doorway, sun disc, base line) and run `pnpm icons` (ImageMagick). Manifest entries are in `wxt.config.ts`.
 
 ## 9. Visual verification
 
-- `pnpm screenshots` regenerates the 20 files in `docs/screenshots/` (needs the preview server, see `DEVELOPMENT.md`). The script seeds demo data (Tehran weather, four Iran-market assets, three feeds, a two-week companion mood history) and captures: first-run light/dark, Lapis dark, Dusk dark, Porcelain light, Golestan dark Persian, Golestan light Persian, edit mode, five settings tabs, six dialogs and a 1280×800 view. Review the affected shots after any visual change and commit the updated PNGs.
-- When reviewing, check: 1440×900 and 1280×800; light and dark; English and Persian (RTL); all four palettes; at least one non-default scene plus custom upload; edit mode at minimum widget sizes; calendar with a 6-week month; stale/loading/error states; reduced-motion (toggle OS setting) for hearts/dialog animations.
+- `pnpm screenshots` regenerates the 24 files in `docs/screenshots/` (needs the preview server, see `DEVELOPMENT.md`). The script seeds demo data (Tehran weather, four Iran-market assets, three feeds, a two-week companion mood history) and captures: first-run light/dark, Lapis dark, Dusk dark, Porcelain light, Golestan dark/light Persian, Sakura dark, Emerald light, Ultraviolet dark Persian, Crimson light, edit mode, five settings tabs, six dialogs and a 1280×800 view. Review the affected shots after any visual change and commit the updated PNGs.
+- When reviewing, check: 1440×900 and 1280×800; light and dark; English and Persian (RTL); all eight palettes; at least one non-default scene plus custom upload; edit mode at minimum widget sizes; calendar with a 6-week month; stale/loading/error states; reduced-motion (toggle OS setting) for hearts/dialog animations.

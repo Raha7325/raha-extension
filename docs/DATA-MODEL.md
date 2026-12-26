@@ -51,7 +51,7 @@ interface Settings {
   }
   appearance: {
     theme: 'auto' | 'light' | 'dark'           // default 'auto'
-    palette: 'lapis' | 'dusk' | 'golestan' | 'porcelain' // default 'lapis'
+    palette: 'lapis' | 'dusk' | 'golestan' | 'porcelain' | 'sakura' | 'emerald' | 'violet' | 'crimson' // default 'lapis'
     wallpaperId: 'ambient' | 'dusk' | 'golestan' | 'dawn' | 'minimal' | 'custom' // default 'ambient'
     dim: 'soft' | 'medium' | 'deep'            // default 'medium'
     pattern: boolean                           // default true; only has visible effect on scenes that support it

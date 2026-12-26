@@ -2,7 +2,7 @@
 
 Raha uses three layers of verification: fast pure-logic **unit tests** (Vitest), browser **E2E tests** (Playwright, including one that loads the real unpacked extension), and **generated screenshots** for visual review. This document maps what each test protects, how to write new ones, and what remains a manual check.
 
-At this snapshot: **130 unit tests in 13 files**, **15 Playwright tests in 2 spec files**, 20 screenshots.
+At this snapshot: **138 unit tests in 13 files**, **15 Playwright tests in 2 spec files**, 24 screenshots.
 
 ## 1. Commands
 
@@ -45,7 +45,7 @@ Setup notes:
 | `online-modules.test.ts` | Weather: geocode URL encoding, geocode parsing/dedupe/invalid drop/timezone fallback, metric vs imperial forecast URLs, forecast parse/rejection, WMO mapping table including unknown, cache key/normalizer/freshness. Markets: series URL with 20-day window + symbol encoding, currencies URL, parseSeries with gaps/single point/missing quote/non-positive values, empty/malformed rejection, 14-point sparkline cap, currencies parsing/rejection, fallback list size, cache normalizers/freshness, `currencyName` fallback; Iran market live.json URL/parsing/filtering/change handling, malformed rejection, cache normalizer and 10-minute freshness. |
 | `rss-parser.test.ts` | `stripHtml` drops scripts/styles and collapses text; RSS 2.0 parsing (CDATA title/description, guid id, dates, unsafe `javascript:` link skipped, fallback date field, missing link skipped); Atom parsing (alternate link preferred, id, published, summary, link fallback); RDF/RSS 1.0; 30-item cap; typed errors (`invalid-xml` vs `invalid-format`) and empty/HTML/unknown roots. |
 | `backup.test.ts` | Valid backup summary/counts and normalized pieces; wallpaper Blob decoding/type; custom→ambient downgrade when no wallpaper; wrong app / schema / malformed top-level / invalid JSON errors; missing slices / malformed list/layout rejected; wallpaper mime, dimensions, base64 and >4 MB errors; preview-storage createBackup → importBackupText → applyBackupImport round-trip; resetAllData removes every Raha key. |
-| `theme-contrast.test.ts` | Parses `src/styles/theme.css`: for each theme, `text`, `text-muted`, `text-faint`, `positive`, `negative` must be hex colours and achieve ≥4.5:1 against `--surface-solid`; for each of the 4 palettes × 2 themes, `accent` vs `on-accent` and `accent-strong` vs theme surface must be ≥4.5:1. |
+| `theme-contrast.test.ts` | Parses `src/styles/theme.css`: for each theme, `text`, `text-muted`, `text-faint`, `positive`, `negative` must be hex colours and achieve ≥4.5:1 against `--surface-solid`; for each of the 8 palettes × 2 themes, `accent` vs `on-accent` and `accent-strong` vs theme surface must be ≥4.5:1. |
 
 Unit tests only import pure modules; if a new pure module matters, put it in a separately importable file (see `clock-logic.ts`, `companion-logic.ts`, `resolve-query.ts`) and add a test file. Avoid asserting on the current wall-clock date inside unit tests: pass fixed instants or date keys.
 
@@ -134,7 +134,7 @@ All preview tests run against `http://127.0.0.1:4173/newtab.html` in a fresh bro
 
 ### When changing tests
 
-- Update counts in `AGENTS.md`, `docs/CONTEXT.md` and this file (the README is intentionally a high-level overview). The docs currently say **130 unit / 15 E2E**.
+- Update counts in `AGENTS.md`, `docs/CONTEXT.md` and this file (the README is intentionally a high-level overview). The docs currently say **138 unit / 15 E2E**.
 - Keep `AGENTS.md` gotchas in sync if you discover a new pitfall (selectors, browser behaviour, timers, etc.).
 - The i18n scan test (`no Persian outside src/lib/i18n`) applies to everything under `src/`; data files with Persian literals must live in `src/lib/i18n/` or in tests/fixtures (tests are excluded from the scan). E2E demo data lives in `tests/e2e/visual.mjs` so it is fine.
 
@@ -149,8 +149,8 @@ All preview tests run against `http://127.0.0.1:4173/newtab.html` in a fresh bro
   pnpm screenshots
   ```
 
-- Seeds each scenario via `addInitScript` (`demoSeed('en' | 'fa')` builds weather/Iran-market/network/feeds/companion demo data with `Date.now()`-relative timestamps; English demo shots use the dog pet, Persian shots the cat; settings vary per shot). Uses a fresh browser context per shot (1440×900 except the last 1280×800) and records console/page errors; it prints `ERRORS []` at the end and writes 20 PNGs to `docs/screenshots/`:
-  `01-first-run-light`, `02-first-run-dark`, `03-lapis-dark-en`, `04-dusk-dark-en`, `05-porcelain-light-en`, `06-golestan-dark-fa`, `07-fa-light-first-run`, `08-edit-mode-dark`, `09-settings-general`, `10-settings-appearance`, `11-settings-widgets`, `12-settings-privacy`, `13-settings-data`, `14-dialog-clock`, `15-dialog-weather`, `16-dialog-links`, `17-dialog-feeds`, `18-dialog-markets`, `19-dialog-companion`, `20-lapis-dark-1280`.
+- Seeds each scenario via `addInitScript` (`demoSeed('en' | 'fa')` builds weather/Iran-market/network/feeds/companion demo data with `Date.now()`-relative timestamps; English demo shots use the dog pet, Persian shots the cat; settings vary per shot). Uses a fresh browser context per shot (1440×900, plus one 1280×800 view) and records console/page errors; it prints `ERRORS []` at the end and writes 24 PNGs to `docs/screenshots/`:
+  `01-first-run-light`, `02-first-run-dark`, `03-lapis-dark-en`, `04-dusk-dark-en`, `05-porcelain-light-en`, `06-golestan-dark-fa`, `07-fa-light-first-run`, `08-edit-mode-dark`, `09-settings-general`, `10-settings-appearance`, `11-settings-widgets`, `12-settings-privacy`, `13-settings-data`, `14-dialog-clock`, `15-dialog-weather`, `16-dialog-links`, `17-dialog-feeds`, `18-dialog-markets`, `19-dialog-companion`, `20-lapis-dark-1280`, `21-sakura-dark-en`, `22-emerald-light-en`, `23-violet-dark-fa`, `24-crimson-light-en`.
 - Screenshots are not pixel-diffed against baselines; review them by eye after visual changes and commit the regenerated files. They are deterministic in layout/content except for the live clock time and relative times.
 - The demo screenshots are **not** evidence that live APIs work; they use seeded cache entries. Live API behaviour is covered separately by unit fixtures and (for CORS) a manual check.
 
@@ -165,7 +165,7 @@ Only a real browser session can confirm these. Repeat them before calling a rele
 5. Markets: enable with the default Iran source and confirm the `nerkh.jahankhahan.shop` permission prompt plus live Toman rates; edit assets, switch to Global (check currencies load lazily and global rates/sparkline), switch back, and verify turning markets off or switching to Global releases the Iran host permission. Check error/stale states by going offline.
 6. Custom wallpaper: upload a large photo (check resizing/memory), reload, export a backup and re-import it on the same/another profile (verify the image is restored from the backup, which automated tests do not cover end-to-end in the extension), then remove it.
 7. Check favicons in a profile with history (Chrome’s cache) versus the generic fallback; confirm no external image hosts are contacted.
-8. Check 1440×900, 1280×800, 1024×768, 900×700 (stacked), and a narrow window; light/dark/auto; all four palettes; a couple of wallpapers; English and Persian. Check companion cat/dog at min/default/tall/wide rects, weekend-day highlighting in both calendar systems, and reduced motion for hearts/dialog animations.
+8. Check 1440×900, 1280×800, 1024×768, 900×700 (stacked), and a narrow window; light/dark/auto; all eight palettes; a couple of wallpapers; English and Persian. Check companion cat/dog at min/default/tall/wide rects, weekend-day highlighting in both calendar systems, and reduced motion for hearts/dialog animations.
 9. Export → erase all data → import a backup in a fresh extension profile; confirm settings, layout, links, feeds, companion mood history and custom wallpaper are restored.
 10. Optional: run a screen reader pass over settings tabs, dialogs, edit mode and the companion.
 

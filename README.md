@@ -16,7 +16,7 @@ Raha replaces Chrome's default new tab with a quiet bento dashboard: the informa
 
 - **Make it yours.** Drag widgets anywhere on a 12-column grid, resize them, hide what you don't need, and keep the layout that works for you.
 - **Calm by default.** No popups, onboarding tours, notifications or clutter. The page opens instantly.
-- **Light, dark and automatic themes** with four palettes and five offline wallpaper scenes, plus a custom wallpaper slot.
+- **Light, dark and automatic themes** with eight palettes and five offline wallpaper scenes, plus a custom wallpaper slot.
 - **English and Persian** with instant switching, full RTL layout and Gregorian + Jalali calendars side by side.
 - **Useful widgets:** search, quick links with optional Chrome bookmarks, clock & date, weather, calendar with configurable weekend days, RSS/Atom reader, Iran market and global currency rates, network IP/latency, and a cat or dog companion with daily mood check-ins.
 - **Private by default.** Settings, links, feeds, mood history and layouts live in local Chrome storage. Online features are opt-in, and every outbound request is listed in the app under **Settings › Privacy & network**.
