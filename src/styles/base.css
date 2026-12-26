@@ -46,14 +46,54 @@ html[data-font="instrument"] {
   --font-temp-leading: 0.9;
 }
 
+html[data-font="lora"] {
+  --font-ui: "Lora", "Vazirmatn", serif;
+  --font-display: "Lora", "Lalezar", "Vazirmatn", serif;
+  --font-display-weight: 400;
+  --font-clock-leading: 0.92;
+  --font-temp-leading: 0.95;
+}
+
+html[data-font="fraunces"] {
+  --font-ui: "Fraunces", "Vazirmatn", serif;
+  --font-display: "Fraunces", "Lalezar", "Vazirmatn", serif;
+  --font-display-weight: 400;
+  --font-clock-leading: 0.92;
+  --font-temp-leading: 0.95;
+}
+
+html[data-font="dmsans"] {
+  --font-ui: "DM Sans", "Vazirmatn", sans-serif;
+  --font-display: "DM Sans", "Vazirmatn", sans-serif;
+  --font-display-weight: 700;
+  --font-clock-leading: 1;
+  --font-temp-leading: 1;
+}
+
+html[data-font="rubik"] {
+  --font-ui: "Rubik", "Vazirmatn", sans-serif;
+  --font-display: "Rubik", "Vazirmatn", sans-serif;
+  --font-display-weight: 700;
+  --font-clock-leading: 1;
+  --font-temp-leading: 1;
+}
+
 html[data-font="instrument"][lang="fa"] {
   --font-display-weight: 600;
   --font-clock-leading: 1;
   --font-temp-leading: 0.95;
 }
 
+html[data-font="lora"][lang="fa"],
+html[data-font="fraunces"][lang="fa"] {
+  --font-clock-leading: 0.95;
+  --font-temp-leading: 0.95;
+}
+
 html[data-font="manrope"][lang="fa"],
-html[data-font="vazirmatn"][lang="fa"] {
+html[data-font="vazirmatn"][lang="fa"],
+html[data-font="dmsans"][lang="fa"],
+html[data-font="rubik"][lang="fa"] {
   --font-clock-leading: 1.02;
   --font-temp-leading: 1;
 }

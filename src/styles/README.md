@@ -15,7 +15,7 @@ All styling lives here as plain CSS imported through `src/styles/index.css` (whi
 
 | File | What belongs here |
 | --- | --- |
-| `fonts.css` | `@font-face` rules only: Instrument Serif latin 400 (display serif), Manrope variable latin 200-800, Vazirmatn variable arabic + latin 100-900, Lalezar 400 arabic (Persian display). Relative URLs into `../assets/fonts/`. |
+| `fonts.css` | `@font-face` rules only: Instrument Serif, Fraunces and Lora latin variable serif faces, Manrope and DM Sans latin variable sans faces, Vazirmatn and Rubik arabic + latin variable faces (1000/900 ranges), and Lalezar 400 arabic (Persian display). Relative URLs into `../assets/fonts/`. |
 | `theme.css` | Design tokens only, as `:root`, `:root[data-theme="…"]` and `:root[data-palette="…"][data-theme="…"]` blocks: theme surfaces, shared `--paper*` tokens, per-theme `--plate-ink*` tokens, palette accent/`--accent-ink`/scene tokens, veils, guide lines, `--line` derivation. No component selectors. `tests/unit/theme-contrast.test.ts` parses this file; keep the selector shapes. |
 | `base.css` | Global element defaults, `--font-display` / `--font-ui` and easing variables, focus-visible, selection, utilities (`.ltr`, `.bdi`, `.sr-only`, `.scroll-thin`, `.spin`), buttons/chips/inputs/switch/segmented, native dialog shell and panel, shared dialog section/error/success patterns, `@keyframes spin/dialog-in`, mobile 44 px target rules, reduced-motion/contrast overrides. |
 | `wallpaper.css` | Background layers: `.wallpaper-layer`, `.wp-scene` and scene classes (`wp-ambient`, `wp-dusk`, `wp-golestan`, `wp-dawn`, `wp-minimal`, artwork SVG class names, `wp-stars`), `.wp-pattern*`, `.wp-custom`, `.wp-veil`/`--vignette`/`--grain`, `.wp-thumb*`. |

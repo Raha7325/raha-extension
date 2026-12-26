@@ -42,7 +42,7 @@ src/
 
 ## Assets and fonts
 
-`assets/fonts/` holds the only bundled assets: `manrope-latin-wght-normal.woff2`, `vazirmatn-{arabic,latin}-wght-normal.woff2`, `lalezar-arabic-400-normal.woff2`, and OFL license texts. They are referenced by relative URL from `styles/fonts.css`; Vite emits hashed copies at build. Icons live in `public/icon/` (see `DEVELOPMENT.md` §7). There are no raster wallpapers or remote assets.
+`assets/fonts/` holds the only bundled assets: `instrument-serif-latin-400-normal.woff2`, `fraunces-latin-wght-normal.woff2`, `lora-latin-wght-normal.woff2`, `manrope-latin-wght-normal.woff2`, `dm-sans-latin-wght-normal.woff2`, `vazirmatn-{arabic,latin}-wght-normal.woff2`, `rubik-{arabic,latin}-wght-normal.woff2`, `lalezar-arabic-400-normal.woff2`, and OFL license texts. They are referenced by relative URL from `styles/fonts.css`; Vite emits hashed copies at build. Icons live in `public/icon/` (see `DEVELOPMENT.md` §7). There are no raster wallpapers or remote assets.
 
 ## Where to read next
 

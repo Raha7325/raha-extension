@@ -55,7 +55,7 @@ interface Settings {
     wallpaperId: 'ambient' | 'dusk' | 'golestan' | 'dawn' | 'minimal' | 'custom' // default 'ambient'
     dim: 'soft' | 'medium' | 'deep'            // default 'medium'
     pattern: boolean                           // default true; only has visible effect on scenes that support it
-    fontFamily: 'editorial' | 'manrope' | 'vazirmatn' | 'instrument' // default 'editorial'; sets html[data-font]
+    fontFamily: 'editorial' | 'manrope' | 'vazirmatn' | 'instrument' | 'lora' | 'fraunces' | 'dmsans' | 'rubik' // default 'editorial'; sets html[data-font]
     fontSize: 'small' | 'default' | 'large'    // default 'default'; sets html[data-font-size] and --font-scale (0.9 / 1 / 1.1)
   }
   weather: {

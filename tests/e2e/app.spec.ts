@@ -111,6 +111,12 @@ test('language, theme, palette and wallpaper switch instantly and persist', asyn
 
   await page.locator('.settings-tab').nth(1).click()
   await expect(page.locator('.palette-card')).toHaveCount(8)
+  const fontSelect = page.locator('#settings-font-family')
+  await expect(fontSelect.locator('option')).toHaveCount(8)
+  for (const font of ['lora', 'fraunces', 'dmsans', 'rubik']) {
+    await fontSelect.selectOption(font)
+    await expect(page.locator('html')).toHaveAttribute('data-font', font)
+  }
   await page.locator('.settings-section .segmented-btn', { hasText: 'Dark' }).click()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
   await page.locator('.palette-card', { hasText: 'Golestan' }).click()
@@ -122,6 +128,7 @@ test('language, theme, palette and wallpaper switch instantly and persist', asyn
   await page.reload()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
   await expect(page.locator('html')).toHaveAttribute('data-palette', 'golestan')
+  await expect(page.locator('html')).toHaveAttribute('data-font', 'rubik')
   await expect(page.locator('.wallpaper-layer .wp-dusk')).toBeVisible()
 })
 

@@ -96,7 +96,7 @@ Rules for new state: add a key constant + `normalize*` + type in the owning feat
 
 ## 4. Appearance pipeline (theme, palettes, wallpapers)
 
-1. `Settings.appearance = { theme: 'auto' | 'light' | 'dark', palette: PaletteId, wallpaperId: SceneId | 'custom', dim: 'soft' | 'medium' | 'deep', pattern: boolean, fontFamily: 'editorial' | 'manrope' | 'vazirmatn' | 'instrument', fontSize: 'small' | 'default' | 'large' }`.
+1. `Settings.appearance = { theme: 'auto' | 'light' | 'dark', palette: PaletteId, wallpaperId: SceneId | 'custom', dim: 'soft' | 'medium' | 'deep', pattern: boolean, fontFamily: 'editorial' | 'manrope' | 'vazirmatn' | 'instrument' | 'lora' | 'fraunces' | 'dmsans' | 'rubik', fontSize: 'small' | 'default' | 'large' }`.
 2. `applyThemeToDocument(appearance)` computes the resolved theme (`auto` → `window.matchMedia('(prefers-color-scheme: light)')`) and sets `data-theme`, `data-palette`, `data-pattern`, `data-font` and `data-font-size` on `<html>`. `ThemeProvider` repeats this for live changes and subscribes to the media query while `theme === 'auto'`. `I18nProvider` separately sets `lang`/`dir`. Font presets and the `--font-scale` value are resolved in `base.css` from those data attributes.
 3. `src/styles/theme.css` holds all visual tokens:
    - structural tokens per `[data-theme]` (text, muted, faint, surfaces, lines, shadows, veil, danger, positive/negative, guide lines, edit chip background, etc.);
