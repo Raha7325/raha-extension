@@ -3,6 +3,7 @@ import type { MessageKey } from './messages.en'
 export const fa: Record<MessageKey, string> = {
   'app.crashed': 'مشکلی در صفحه پیش آمد.',
   'app.reload': 'بارگذاری دوباره',
+  'app.brandName': 'رها',
   'app.brandLine': 'یک تب جدیدِ آرام‌تر',
 
   'common.cancel': 'انصراف',
@@ -22,6 +23,9 @@ export const fa: Record<MessageKey, string> = {
   'page.openSettingsAria': 'باز کردن تنظیمات',
   'page.editHelper':
     'برای جابه‌جایی بکشید · برای تغییر اندازه گوشه را بکشید · با کلیدهای جهت‌دار جابه‌جا و با Shift+جهت‌ها اندازه را تغییر دهید · Esc برای پایان',
+  'page.moveHandle': 'جابه‌جایی',
+  'page.resizeHandle': 'تغییر اندازه',
+  'page.hideWidget': 'پنهان کردن ویجت',
   'page.emptyWidgets': 'ویجتی نمایش داده نمی‌شود. از تنظیمات › ویجت‌ها آن‌ها را روشن کنید.',
 
   'widget.clock.title': 'ساعت و تاریخ',
@@ -143,6 +147,7 @@ export const fa: Record<MessageKey, string> = {
   'links.urlLabel': 'نشانی',
   'links.urlPlaceholder': 'https://example.com',
   'links.invalidUrl': 'فقط نشانی‌های http یا https پذیرفته می‌شوند.',
+  'links.duplicateUrl': 'این نشانی قبلاً در میان‌برهایت هست.',
   'links.titleTooLong': 'عنوان حداکثر ۸۰ نویسه باشد.',
   'links.moveUp': 'انتقال به بالا',
   'links.moveDown': 'انتقال به پایین',
@@ -169,6 +174,7 @@ export const fa: Record<MessageKey, string> = {
   'reading.feedTitleLabel': 'عنوان (اختیاری)',
   'reading.feedTitlePlaceholder': 'مثلاً وبلاگ من',
   'reading.invalidUrl': 'نشانی کامل فید را با https وارد کن.',
+  'reading.duplicateFeed': 'این فید قبلاً در فهرستت هست.',
   'reading.httpsOnly': 'فقط نشانی‌های https پذیرفته می‌شوند.',
   'reading.add': 'افزودن فید',
   'reading.starterTitle': 'شروع سریع',
@@ -377,6 +383,7 @@ export const fa: Record<MessageKey, string> = {
     'تنظیمات، چیدمان، میان‌برها، فیدها، تاریخ حال و تصویر پس‌زمینهٔ سفارشی در یک فایل JSON ذخیره می‌شود. داده‌های موقت آنلاین در آن نیستند.',
   'settings.data.export': 'دریافت فایل پشتیبان',
   'settings.data.exported': 'فایل پشتیبان ساخته شد.',
+  'settings.data.exportError': 'ساخت فایل پشتیبان ممکن نشد.',
   'settings.data.lastExport': 'آخرین خروجی: {when}',
   'settings.data.importTitle': 'بازگرداندن از پشتیبان',
   'settings.data.importBody':

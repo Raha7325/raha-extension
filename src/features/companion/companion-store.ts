@@ -1,4 +1,4 @@
-import { addDaysKey, daysBetweenKeys, parseDateKey } from '@/lib/time'
+import { daysBetweenKeys, parseDateKey } from '@/lib/time'
 
 export const COMPANION_KEY = 'raha.companion'
 export const MAX_MOOD_HISTORY_DAYS = 730
@@ -69,8 +69,4 @@ export function normalizeCompanion(raw: unknown, todayKey: string): CompanionSta
   }
   if (lastPettedAt !== undefined) state.lastPettedAt = lastPettedAt
   return state
-}
-
-export function moodCutoffKey(todayKey: string, keepDays = MAX_MOOD_HISTORY_DAYS): string | null {
-  return addDaysKey(todayKey, -keepDays)
 }

@@ -215,16 +215,17 @@ describe('calendar logic', () => {
     if (!cell) return
     const enGreg = fullDateLabels(cell, 'gregorian', 'en')
     expect(enGreg.primary).toBe('Saturday, December 26, 2026')
-    expect(enGreg.secondary).toBe('Saturday, 5 Dey 1405')
+    expect(enGreg.secondary).toBe('5 Dey 1405')
     const faGreg = fullDateLabels(cell, 'gregorian', 'fa')
     expect(faGreg.primary).toContain('۲۰۲۶')
-    expect(faGreg.secondary).toBe('شنبه ۵ دی ۱۴۰۵')
+    expect(faGreg.secondary).toBe('۵ دی ۱۴۰۵')
     const faJalali = fullDateLabels(cell, 'jalali', 'fa')
     expect(faJalali.primary).toBe('شنبه ۵ دی ۱۴۰۵')
     expect(faJalali.secondary).toContain('۲۰۲۶')
+    expect(faJalali.secondary).not.toContain('شنبه')
     const enJalali = fullDateLabels(cell, 'jalali', 'en')
     expect(enJalali.primary).toBe('Saturday, 5 Dey 1405')
-    expect(enJalali.secondary).toBe('Saturday, December 26, 2026')
+    expect(enJalali.secondary).toBe('December 26, 2026')
   })
 
   it('formats compact clock date labels', () => {
@@ -235,11 +236,11 @@ describe('calendar logic', () => {
     if (!cell) throw new Error('cell missing')
     expect(clockDateLabels(cell, 'gregorian', 'en')).toEqual({
       primary: 'Saturday, December 26',
-      secondary: 'Saturday, 5 Dey 1405',
+      secondary: '5 Dey 1405',
     })
     expect(clockDateLabels(cell, 'jalali', 'fa')).toEqual({
       primary: 'شنبه ۵ دی ۱۴۰۵',
-      secondary: 'شنبه ۲۶ دسامبر',
+      secondary: '۲۶ دسامبر',
     })
   })
 })

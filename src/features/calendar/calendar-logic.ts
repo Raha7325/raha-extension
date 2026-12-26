@@ -255,16 +255,29 @@ export function fullDateLabels(
   lang: Lang,
 ): { primary: string; secondary: string } {
   const date = gregorianDateOf(cell)
-  const gregorianFull = safeIntl(date, lang, {
+  const gregorianPrimary = safeIntl(date, lang, {
     weekday: 'long',
     day: 'numeric',
     month: 'long',
     year: 'numeric',
   })
-  const jalaliFull = formatJalaliDate(cell.jy, cell.jm, cell.jd, cell.weekday, lang, true)
+  const gregorianSecondary = safeIntl(date, lang, {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  })
+  const jalaliPrimary = formatJalaliDate(cell.jy, cell.jm, cell.jd, cell.weekday, lang, true)
+  const jalaliSecondary = formatJalaliShort(cell.jy, cell.jm, cell.jd, lang)
   return system === 'gregorian'
-    ? { primary: gregorianFull, secondary: jalaliFull }
-    : { primary: jalaliFull, secondary: gregorianFull }
+    ? { primary: gregorianPrimary, secondary: jalaliSecondary }
+    : { primary: jalaliPrimary, secondary: gregorianSecondary }
+}
+
+function formatJalaliShort(jy: number, jm: number, jd: number, lang: Lang): string {
+  if (lang === 'fa') {
+    return `${toLocaleDigits(String(jd), 'fa')} ${JALALI_MONTHS_FA[jm - 1] ?? ''} ${toLocaleDigits(String(jy), 'fa')}`
+  }
+  return `${jd} ${JALALI_MONTHS_LATIN[jm - 1] ?? ''} ${jy}`
 }
 
 export function clockDateLabels(
@@ -273,13 +286,15 @@ export function clockDateLabels(
   lang: Lang,
 ): { primary: string; secondary: string } {
   const date = gregorianDateOf(cell)
-  const gregorianShort = safeIntl(date, lang, {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long',
-  })
-  const jalaliShort = formatJalaliDate(cell.jy, cell.jm, cell.jd, cell.weekday, lang, true)
-  return system === 'gregorian'
-    ? { primary: gregorianShort, secondary: jalaliShort }
-    : { primary: jalaliShort, secondary: gregorianShort }
+  if (system === 'gregorian') {
+    const primary = safeIntl(date, lang, {
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long',
+    })
+    return { primary, secondary: formatJalaliShort(cell.jy, cell.jm, cell.jd, lang) }
+  }
+  const primary = formatJalaliDate(cell.jy, cell.jm, cell.jd, cell.weekday, lang, true)
+  const secondary = safeIntl(date, lang, { day: 'numeric', month: 'long' })
+  return { primary, secondary }
 }

@@ -1,0 +1,45 @@
+import { useState } from 'react'
+import { PageControls } from '@/app/PageControls'
+import { WallpaperLayer } from '@/features/appearance/WallpaperLayer'
+import { BentoGrid } from '@/features/layout/BentoGrid'
+import { LAYOUT_KEY, normalizeLayout } from '@/features/layout/layout-store'
+import { SearchBar } from '@/features/search/SearchBar'
+import { SettingsDialog } from '@/features/settings/SettingsDialog'
+import { useI18n } from '@/lib/i18n'
+import { useStorageSlice } from '@/lib/storage'
+
+export function Page() {
+  const { t } = useI18n()
+  const layoutSlice = useStorageSlice(LAYOUT_KEY, normalizeLayout)
+  const [editing, setEditing] = useState(false)
+  const [settingsOpen, setSettingsOpen] = useState(false)
+
+  return (
+    <div className="page" data-editing={editing ? 'true' : undefined}>
+      <WallpaperLayer />
+      <div className="page-inner">
+        <div className="top-area">
+          <SearchBar />
+          <PageControls
+            editing={editing}
+            onToggleEditing={() => setEditing((value) => !value)}
+            onOpenSettings={() => setSettingsOpen(true)}
+          />
+        </div>
+        {editing ? (
+          <p className="edit-helper" id="edit-helper">
+            {t('page.editHelper')}
+          </p>
+        ) : null}
+        <BentoGrid
+          layout={layoutSlice.value}
+          onLayoutChange={(next) => layoutSlice.setValue(next)}
+          editing={editing}
+          onExitEditing={() => setEditing(false)}
+          helperId={editing ? 'edit-helper' : undefined}
+        />
+      </div>
+      <SettingsDialog open={settingsOpen} onClose={() => setSettingsOpen(false)} />
+    </div>
+  )
+}

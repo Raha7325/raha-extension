@@ -1,6 +1,7 @@
 export const en = {
   'app.crashed': 'Something went wrong on the page.',
   'app.reload': 'Reload',
+  'app.brandName': 'Raha',
   'app.brandLine': 'A quieter new tab',
 
   'common.cancel': 'Cancel',
@@ -20,6 +21,9 @@ export const en = {
   'page.openSettingsAria': 'Open settings',
   'page.editHelper':
     'Drag to move · pull the corner to resize · arrow keys nudge, Shift+arrows resize · Esc when done',
+  'page.moveHandle': 'Move',
+  'page.resizeHandle': 'Resize',
+  'page.hideWidget': 'Hide widget',
   'page.emptyWidgets': 'No widgets are shown. Turn them on in Settings › Widgets.',
 
   'widget.clock.title': 'Clock & date',
@@ -142,6 +146,7 @@ export const en = {
   'links.urlLabel': 'URL',
   'links.urlPlaceholder': 'https://example.com',
   'links.invalidUrl': 'Only http or https URLs are accepted.',
+  'links.duplicateUrl': 'This URL is already in your shortcuts.',
   'links.titleTooLong': 'Keep the title under 80 characters.',
   'links.moveUp': 'Move up',
   'links.moveDown': 'Move down',
@@ -169,6 +174,7 @@ export const en = {
   'reading.feedTitleLabel': 'Title (optional)',
   'reading.feedTitlePlaceholder': 'e.g. My blog',
   'reading.invalidUrl': 'Enter a full https feed URL.',
+  'reading.duplicateFeed': 'This feed is already in your list.',
   'reading.httpsOnly': 'Only https feeds are accepted.',
   'reading.add': 'Add feed',
   'reading.starterTitle': 'Quick starts',
@@ -377,6 +383,7 @@ export const en = {
     'Saves settings, layout, shortcuts, feeds, mood history and your custom wallpaper to one JSON file. Online caches aren’t included.',
   'settings.data.export': 'Download backup',
   'settings.data.exported': 'Backup file created.',
+  'settings.data.exportError': 'Couldn’t create the backup file.',
   'settings.data.lastExport': 'Last export: {when}',
   'settings.data.importTitle': 'Restore from a backup',
   'settings.data.importBody':

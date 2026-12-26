@@ -31,7 +31,7 @@
   --veil-deep: rgba(3, 10, 17, 0.58);
   --vignette: rgba(3, 10, 17, 0.6);
   --grain-opacity: 0.14;
-  --pattern-opacity: 0.55;
+  --pattern-opacity: 0.42;
   --dialog-backdrop: rgba(3, 8, 13, 0.62);
   --tab-active-bg: rgba(255, 255, 255, 0.09);
   --tab-active-text: #f4ecdd;
@@ -75,7 +75,7 @@
   --veil-deep: rgba(240, 242, 236, 0.56);
   --vignette: rgba(30, 48, 62, 0.18);
   --grain-opacity: 0.1;
-  --pattern-opacity: 0.32;
+  --pattern-opacity: 0.26;
   --dialog-backdrop: rgba(24, 38, 50, 0.32);
   --tab-active-bg: rgba(255, 255, 255, 0.78);
   --tab-active-text: #16232c;

@@ -20,6 +20,11 @@ const types = {
 createServer((req, res) => {
   const url = new URL(req.url ?? '/', `http://127.0.0.1:${port}`)
   const pathname = decodeURIComponent(url.pathname === '/' ? '/newtab.html' : url.pathname)
+  if (pathname === '/favicon.ico' || pathname === '/favicon.svg') {
+    res.writeHead(204)
+    res.end()
+    return
+  }
   const target = resolve(join(root, normalize(pathname)))
   if (!target.startsWith(root) || !existsSync(target) || !statSync(target).isFile()) {
     res.writeHead(404)

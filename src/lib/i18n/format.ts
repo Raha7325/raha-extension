@@ -30,6 +30,18 @@ export function formatNumber(
   }
 }
 
+export function formatPercentWhole(percentValue: number, lang: Lang): string {
+  if (!Number.isFinite(percentValue)) return '—'
+  try {
+    return new Intl.NumberFormat(lang === 'fa' ? 'fa-IR' : 'en-US', {
+      style: 'percent',
+      maximumFractionDigits: 0,
+    }).format(percentValue / 100)
+  } catch {
+    return `${Math.round(percentValue)}%`
+  }
+}
+
 export function formatPercentChange(pct: number | null, lang: Lang): string {
   if (pct === null || !Number.isFinite(pct)) return '—'
   const sign = pct > 0 ? '+' : pct < 0 ? '−' : ''

@@ -24,13 +24,19 @@ export interface BookmarkNodeLike {
   folderType?: string
 }
 
+type BookmarkListener = (...args: unknown[]) => void
+interface BookmarkEventLike {
+  addListener(listener: BookmarkListener): void
+  removeListener?(listener: BookmarkListener): void
+}
+
 export interface BookmarkEventsLike {
-  onCreated: { addListener(listener: (...args: unknown[]) => void): void }
-  onRemoved: { addListener(listener: (...args: unknown[]) => void): void }
-  onChanged: { addListener(listener: (...args: unknown[]) => void): void }
-  onMoved: { addListener(listener: (...args: unknown[]) => void): void }
-  onChildrenReordered?: { addListener(listener: (...args: unknown[]) => void): void }
-  onImportEnded?: { addListener(listener: (...args: unknown[]) => void): void }
+  onCreated: BookmarkEventLike
+  onRemoved: BookmarkEventLike
+  onChanged: BookmarkEventLike
+  onMoved: BookmarkEventLike
+  onChildrenReordered?: BookmarkEventLike
+  onImportEnded?: BookmarkEventLike
 }
 
 export interface ChromeLike {

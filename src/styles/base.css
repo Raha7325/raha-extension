@@ -564,6 +564,7 @@ html[dir="rtl"] .switch[aria-checked="true"] .switch-thumb {
   font-size: 13.5px;
   line-height: 1.65;
   color: var(--text-muted);
+  white-space: pre-line;
 }
 
 .dialog-note {

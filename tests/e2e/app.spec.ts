@@ -1,0 +1,549 @@
+import { readFile, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { expect, type Page, test } from '@playwright/test'
+
+const CORS_JSON = { 'access-control-allow-origin': '*', 'content-type': 'application/json' }
+
+async function json(route: { fulfill: (options: object) => Promise<void> }, payload: unknown) {
+  await route.fulfill({ status: 200, headers: CORS_JSON, body: JSON.stringify(payload) })
+}
+
+function marketSeriesPayload(url: URL): object {
+  const base = url.searchParams.get('base') ?? 'USD'
+  const symbols = (url.searchParams.get('symbols') ?? 'EUR,GBP,JPY').split(',').filter(Boolean)
+  const firstDay: Record<string, number> = {}
+  const latestDay: Record<string, number> = {}
+  for (const symbol of symbols) {
+    firstDay[symbol] = symbol === 'EUR' ? 0.9339 : 2.4
+    latestDay[symbol] = symbol === 'EUR' ? 0.935 : 2.5
+  }
+  const rates: Record<string, Record<string, number>> = {
+    '2026-12-23': firstDay,
+    '2026-12-24': latestDay,
+  }
+  return { amount: 1, base, start_date: '2026-12-04', end_date: '2026-12-24', rates }
+}
+
+const FEED_XML = `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel>
+  <title>Example Feed</title>
+  <item>
+    <title>The quiet comeback of RSS</title>
+    <link>https://example.com/rss-comeback</link>
+    <guid>story-1</guid>
+    <pubDate>Sat, 26 Dec 2026 08:00:00 GMT</pubDate>
+    <description><![CDATA[<p>Old formats, new readers.</p>]]></description>
+  </item>
+  <item>
+    <title>A field guide to doing less</title>
+    <link>https://example.com/doing-less</link>
+    <guid>story-2</guid>
+    <pubDate>Fri, 25 Dec 2026 08:00:00 GMT</pubDate>
+  </item>
+</channel></rss>`
+
+async function openSettings(page: Page) {
+  await page.getByRole('button', { name: 'Open settings' }).click()
+  await expect(page.locator('dialog[open] .settings-dialog')).toBeVisible()
+}
+
+async function closeSettings(page: Page) {
+  await page.locator('dialog[open] > .settings-dialog > .dialog-head .icon-btn').click()
+  await expect(page.locator('dialog[open] .settings-dialog')).toHaveCount(0)
+}
+
+test('fresh load renders all widgets with zero external requests and no errors', async ({
+  page,
+}) => {
+  const external: string[] = []
+  const errors: string[] = []
+  page.on('request', (request) => {
+    const url = request.url()
+    if (/^https?:/.test(url) && !url.startsWith('http://127.0.0.1:4173')) external.push(url)
+  })
+  page.on('pageerror', (error) => errors.push(error.message))
+  page.on('console', (message) => {
+    if (message.type() === 'error') errors.push(message.text())
+  })
+
+  await page.goto('/newtab.html')
+
+  await expect(page.locator('.widget-shell')).toHaveCount(7)
+  await expect(page.locator('.weather-card')).toContainText("Today's weather")
+  await expect(page.locator('.reading-card')).toContainText('Your feeds, without the algorithm')
+  await expect(page.locator('.market-card')).toContainText('ECB reference rates')
+  await expect(page.locator('.calendar-card, .cal-card')).toBeVisible()
+  await expect(page.locator('.clock-card .clock-time')).not.toBeEmpty()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
+  expect(external).toEqual([])
+  expect(errors).toEqual([])
+})
+
+test('language, theme, palette and wallpaper switch instantly and persist', async ({ page }) => {
+  await page.goto('/newtab.html')
+  await openSettings(page)
+
+  await page.selectOption('#settings-language', 'fa')
+  await expect(page.locator('html')).toHaveAttribute('lang', 'fa')
+  await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
+  await expect(page.locator('.search-input')).toHaveAttribute(
+    'placeholder',
+    'جستجو در وب یا وارد کردن نشانی',
+  )
+  await page.selectOption('#settings-language', 'en')
+  await expect(page.locator('html')).toHaveAttribute('dir', 'ltr')
+
+  await page.locator('.settings-tab').nth(1).click()
+  await page.locator('.settings-section .segmented-btn', { hasText: 'Dark' }).click()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+  await page.locator('.palette-card', { hasText: 'Golestan' }).click()
+  await expect(page.locator('html')).toHaveAttribute('data-palette', 'golestan')
+  await page.locator('.scene-option', { hasText: 'Dusk Glass' }).click()
+  await expect(page.locator('.wallpaper-layer .wp-dusk')).toBeVisible()
+  await closeSettings(page)
+
+  await page.reload()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+  await expect(page.locator('html')).toHaveAttribute('data-palette', 'golestan')
+  await expect(page.locator('.wallpaper-layer .wp-dusk')).toBeVisible()
+})
+
+test('custom wallpaper uploads, applies, persists and can be removed', async ({ page }) => {
+  await page.goto('/newtab.html')
+  await openSettings(page)
+  await page.locator('.settings-tab').nth(1).click()
+  await page.locator('#wallpaper-file').setInputFiles('public/icon/128.png')
+  await expect(page.locator('.scene-custom .wp-thumb-custom')).toBeVisible()
+  const stored = await page.evaluate(() =>
+    JSON.parse(localStorage.getItem('raha.preview.raha.settings') ?? '{}'),
+  )
+  expect(stored.appearance.wallpaperId).toBe('custom')
+  await closeSettings(page)
+  await expect(page.locator('.wallpaper-layer .wp-custom')).toBeVisible()
+
+  await page.reload()
+  await expect(page.locator('.wallpaper-layer .wp-custom')).toBeVisible()
+
+  await openSettings(page)
+  await page.locator('.settings-tab').nth(1).click()
+  await page.getByRole('button', { name: 'Remove' }).click()
+  await expect(page.locator('.scene-custom .wp-thumb-empty')).toBeVisible()
+  const afterRemove = await page.evaluate(() =>
+    JSON.parse(localStorage.getItem('raha.preview.raha.settings') ?? '{}'),
+  )
+  expect(afterRemove.appearance.wallpaperId).toBe('ambient')
+  await closeSettings(page)
+  await expect(page.locator('.wallpaper-layer .wp-ambient')).toBeVisible()
+})
+
+test('search resolves queries, raw URLs and bangs', async ({ page }) => {
+  const stub = { status: 200, contentType: 'text/html', body: '<html><body>stub</body></html>' }
+  await page.route('https://duckduckgo.com/**', (route) => route.fulfill(stub))
+  await page.route('https://www.google.com/**', (route) => route.fulfill(stub))
+  await page.route('https://example.com/**', (route) => route.fulfill(stub))
+  await page.route('https://en.wikipedia.org/**', (route) => route.fulfill(stub))
+  await page.route('https://www.youtube.com/**', (route) => route.fulfill(stub))
+
+  await page.goto('/newtab.html')
+  await page.locator('.engine-chip').click()
+  await page.locator('.engine-option', { hasText: 'Google' }).click()
+  const stored = await page.evaluate(() =>
+    JSON.parse(localStorage.getItem('raha.preview.raha.settings') ?? '{}'),
+  )
+  expect(stored.search.engine).toBe('google')
+
+  // Bang overrides the selected engine.
+  await page.locator('.search-input').fill('!d quiet tabs')
+  await page.locator('.search-input').press('Enter')
+  await page.waitForURL('https://duckduckgo.com/?q=quiet%20tabs')
+
+  await page.goto('/newtab.html')
+  await page.locator('.search-input').fill('example.com')
+  await page.locator('.search-input').press('Enter')
+  await page.waitForURL('https://example.com/')
+
+  await page.goto('/newtab.html')
+  await page.locator('.search-input').fill('!w Alan Turing')
+  await page.locator('.search-input').press('Enter')
+  await page.waitForURL('https://en.wikipedia.org/w/index.php?search=Alan%20Turing')
+
+  await page.goto('/newtab.html')
+  await page.locator('.search-input').fill('quiet tabs')
+  await page.locator('.search-input').press('Enter')
+  await page.waitForURL('https://www.google.com/search?q=quiet%20tabs')
+
+  await page.goto('/newtab.html')
+  await page.locator('.search-input').fill('!')
+  await expect(page.locator('.bang-chip')).toHaveCount(6)
+  await page.locator('.bang-chip', { hasText: 'YouTube' }).click()
+  await expect(page.locator('.search-input')).toHaveValue('!yt ')
+})
+
+test('layout edit mode moves, resizes, hides and persists', async ({ page }) => {
+  await page.goto('/newtab.html')
+  const readLayout = () =>
+    page.evaluate(() => JSON.parse(localStorage.getItem('raha.preview.raha.layout') ?? 'null'))
+  expect(await readLayout()).toBeNull()
+
+  await page.locator('.top-ctrl').first().click()
+  await expect(page.locator('.edit-helper')).toBeVisible()
+  await expect(page.locator('.widget-shell.is-editing')).toHaveCount(7)
+
+  const clock = page.locator('[data-widget="clock"]')
+  const clockBox = await clock.boundingBox()
+  if (!clockBox) throw new Error('clock missing')
+  const startX = clockBox.x + clockBox.width / 2
+  const startY = clockBox.y + clockBox.height / 2
+  await page.mouse.move(startX, startY)
+  await page.mouse.down()
+  await page.mouse.move(startX, startY + 3 * 78, { steps: 14 })
+  await page.mouse.up()
+
+  await expect(clock).toHaveAttribute(
+    'style',
+    /grid-area:\s*4\s*\/\s*1\s*\/\s*span\s*3\s*\/\s*span\s*4/,
+  )
+  const moved = await readLayout()
+  expect(moved.widgets.clock).toMatchObject({ x: 0, y: 3, w: 4, h: 3 })
+  expect(moved.widgets.links.y).toBeGreaterThanOrEqual(6)
+  expect(moved.widgets.markets.y).toBeGreaterThanOrEqual(moved.widgets.links.y)
+
+  // Keyboard resize: grow weather by one column and one row.
+  const weather = page.locator('[data-widget="weather"]')
+  await weather.focus()
+  await page.keyboard.press('Shift+ArrowRight')
+  await page.keyboard.press('Shift+ArrowDown')
+  const resized = await readLayout()
+  expect(resized.widgets.weather.w).toBe(5)
+  expect(resized.widgets.weather.h).toBe(4)
+  expect(resized.widgets.calendar.y).toBeGreaterThanOrEqual(4)
+
+  // Keyboard nudge: move clock right by one column.
+  await clock.focus()
+  await page.keyboard.press('ArrowRight')
+  const nudged = await readLayout()
+  expect(nudged.widgets.clock.x).toBe(1)
+
+  // Hide the companion widget with its overlay button.
+  await page.locator('[data-widget="companion"] .edit-hide').click()
+  await expect(page.locator('.widget-shell')).toHaveCount(6)
+  const hidden = await readLayout()
+  expect(hidden.widgets.companion.visible).toBe(false)
+
+  await page.keyboard.press('Escape')
+  await expect(page.locator('.edit-helper')).toHaveCount(0)
+
+  await page.reload()
+  await expect(page.locator('.widget-shell')).toHaveCount(6)
+  await expect(page.locator('[data-widget="clock"]')).toHaveAttribute(
+    'style',
+    /grid-area:\s*4\s*\/\s*2\s*\/\s*span\s*3\s*\/\s*span\s*4/,
+  )
+  const persisted = await readLayout()
+  expect(persisted.widgets.weather).toMatchObject({ w: 5, h: 4 })
+  expect(persisted.widgets.companion.visible).toBe(false)
+
+  // Re-enable through Settings › Widgets.
+  await openSettings(page)
+  await page.locator('.settings-tab').nth(2).click()
+  const companionRow = page.locator('.widget-toggle-row', { hasText: 'Pet & mood' })
+  await companionRow.getByRole('switch').click()
+  await closeSettings(page)
+  await expect(page.locator('.widget-shell')).toHaveCount(7)
+  await expect(page.locator('[data-widget="companion"]')).toBeVisible()
+})
+
+test('movement that would pass the 24-row cap is rejected', async ({ page }) => {
+  await page.goto('/newtab.html')
+  await page.locator('.top-ctrl').first().click()
+  const reading = page.locator('[data-widget="reading"]')
+  await reading.focus()
+  // Reading starts at y=3 with h=7, so y=17 is the lowest valid position.
+  for (let i = 0; i < 30; i += 1) await page.keyboard.press('ArrowDown')
+  const layout = await page.evaluate(() =>
+    JSON.parse(localStorage.getItem('raha.preview.raha.layout') ?? 'null'),
+  )
+  expect(layout.widgets.reading).toMatchObject({ x: 4, y: 17, w: 4, h: 7 })
+  expect(layout.widgets.reading.y + layout.widgets.reading.h).toBeLessThanOrEqual(24)
+})
+
+test('weather opt-in: geocoding only in dialog, forecast once, cached on reload', async ({
+  page,
+}) => {
+  let geocodeCalls = 0
+  let forecastCalls = 0
+  await page.route('https://geocoding-api.open-meteo.com/**', async (route) => {
+    geocodeCalls += 1
+    await json(route, {
+      results: [
+        {
+          name: 'Tehran',
+          latitude: 35.6892,
+          longitude: 51.389,
+          timezone: 'Asia/Tehran',
+          country: 'Iran',
+          country_code: 'IR',
+          admin1: 'Tehran',
+        },
+      ],
+    })
+  })
+  await page.route('https://api.open-meteo.com/**', async (route) => {
+    forecastCalls += 1
+    await json(route, {
+      current: {
+        temperature_2m: 14.2,
+        apparent_temperature: 12.1,
+        relative_humidity_2m: 41,
+        wind_speed_10m: 9.3,
+        weather_code: 1,
+        is_day: 1,
+      },
+      daily: { temperature_2m_max: [17.1], temperature_2m_min: [7.9] },
+    })
+  })
+
+  await page.goto('/newtab.html')
+  await expect(page.locator('.widget-shell')).toHaveCount(7)
+  expect(geocodeCalls).toBe(0)
+  expect(forecastCalls).toBe(0)
+
+  await page.locator('.weather-card').getByRole('button', { name: 'Set up city' }).click()
+  const dialog = page.locator('dialog[open]')
+  await dialog.locator('#weather-city').fill('Tehran')
+  await expect(dialog.locator('.city-option')).toHaveCount(1)
+  expect(geocodeCalls).toBeGreaterThanOrEqual(1)
+  await dialog.locator('.city-option').first().click()
+  await dialog.locator('.dialog-foot-actions .btn-primary').click()
+
+  await expect(page.locator('.weather-card .weather-temp')).toHaveText('14°')
+  await expect(page.locator('.weather-card')).toContainText('Partly cloudy')
+  await expect(page.locator('.weather-card')).toContainText('Humidity 41%')
+  expect(forecastCalls).toBe(1)
+  await expect(page.locator('dialog[open]')).toHaveCount(0)
+
+  // Cached data renders instantly on reload; nothing new is fetched within the TTL.
+  await page.reload()
+  await expect(page.locator('.weather-card .weather-temp')).toHaveText('14°')
+  await page.waitForTimeout(300)
+  expect(forecastCalls).toBe(1)
+  expect(geocodeCalls).toBe(1)
+})
+
+test('markets opt-in: enable, edit watchlist, cache and no fetches while off', async ({ page }) => {
+  let seriesCalls = 0
+  let currencyCalls = 0
+  await page.route('https://api.frankfurter.dev/**', async (route) => {
+    const url = new URL(route.request().url())
+    if (url.pathname.endsWith('/currencies')) {
+      currencyCalls += 1
+      await json(route, {
+        USD: 'United States Dollar',
+        EUR: 'Euro',
+        GBP: 'British Pound',
+        JPY: 'Japanese Yen',
+        AUD: 'Australian Dollar',
+        CAD: 'Canadian Dollar',
+      })
+      return
+    }
+    seriesCalls += 1
+    await json(route, marketSeriesPayload(url))
+  })
+
+  await page.goto('/newtab.html')
+  expect(seriesCalls).toBe(0)
+  expect(currencyCalls).toBe(0)
+
+  await page.locator('.market-card').getByRole('button', { name: 'Turn on markets' }).click()
+  const rows = page.locator('.market-row')
+  await expect(rows).toHaveCount(3)
+  await expect(page.locator('.market-card')).toContainText('USD → EUR')
+  await expect(page.locator('.market-card')).toContainText('0.9350')
+  await expect(page.locator('.market-card')).toContainText('+0.12%')
+  await expect(page.locator('.market-card')).toContainText('ECB daily')
+  expect(seriesCalls).toBe(1)
+
+  // Open the watchlist editor; currencies list is fetched only for the dialog.
+  await page.locator('.market-card .widget-actions .icon-btn').nth(1).click()
+  const dialog = page.locator('dialog[open]')
+  await expect(dialog.locator('.quote-row')).toHaveCount(3)
+  await expect.poll(() => currencyCalls).toBe(1)
+  const addButton = dialog.getByRole('button', { name: 'Add pair' })
+  await expect(addButton).toBeEnabled()
+  await addButton.click()
+  await expect(dialog.locator('.quote-row')).toHaveCount(4)
+  await dialog.locator('.dialog-foot-actions .btn-primary').click()
+  await expect(rows).toHaveCount(4)
+  await expect(page.locator('.market-card')).toContainText('USD → AUD')
+
+  seriesCalls = 0
+  await page.reload()
+  await expect(page.locator('.market-row')).toHaveCount(4)
+  await page.waitForTimeout(300)
+  expect(seriesCalls).toBe(0)
+})
+
+test('reading: add feed only after dialog flow, renders stories, cached on reload', async ({
+  page,
+}) => {
+  let feedCalls = 0
+  await page.route('https://example.com/feed.xml', async (route) => {
+    feedCalls += 1
+    await route.fulfill({
+      status: 200,
+      headers: {
+        'access-control-allow-origin': '*',
+        'content-type': 'application/rss+xml; charset=utf-8',
+      },
+      body: FEED_XML,
+    })
+  })
+
+  await page.goto('/newtab.html')
+  expect(feedCalls).toBe(0)
+  await page.locator('.reading-card').getByRole('button', { name: 'Add a feed' }).click()
+
+  const dialog = page.locator('dialog[open]')
+  await dialog.locator('#feed-url').fill('http://example.com/feed.xml')
+  await dialog.getByRole('button', { name: 'Add feed', exact: true }).click()
+  // http is rejected, nothing was fetched.
+  await expect(dialog.locator('.dialog-error')).toContainText('full https feed URL')
+  await expect(dialog.locator('#feed-url')).toHaveValue('http://example.com/feed.xml')
+  expect(feedCalls).toBe(0)
+
+  await dialog.locator('#feed-url').fill('https://example.com/feed.xml')
+  await dialog.locator('#feed-title').fill('Example')
+  await dialog.getByRole('button', { name: 'Add feed', exact: true }).click()
+  await expect(dialog.locator('.feed-row')).toHaveCount(1)
+  await expect(dialog.locator('.feed-row')).toContainText('Example')
+  expect(feedCalls).toBe(1)
+
+  await dialog.getByRole('button', { name: 'Close' }).last().click()
+  await page.keyboard.press('Escape')
+  await expect(page.locator('.reading-card')).toContainText('The quiet comeback of RSS')
+  await expect(page.locator('.reading-card')).toContainText('A field guide to doing less')
+
+  const callsBeforeReload = feedCalls
+  await page.reload()
+  await expect(page.locator('.reading-card')).toContainText('The quiet comeback of RSS')
+  await page.waitForTimeout(300)
+  expect(feedCalls).toBe(callsBeforeReload)
+
+  // Invalid feed content is rejected without adding a feed.
+  await page.unroute('https://example.com/feed.xml')
+  await page.route('https://example.com/feed.xml', (route) =>
+    route.fulfill({
+      status: 200,
+      headers: { 'access-control-allow-origin': '*', 'content-type': 'text/html' },
+      body: '<html><body>not a feed</body></html>',
+    }),
+  )
+  await page.route('https://bad.example/feed.xml', (route) =>
+    route.fulfill({
+      status: 200,
+      headers: { 'access-control-allow-origin': '*', 'content-type': 'text/html' },
+      body: '<html><body>not a feed</body></html>',
+    }),
+  )
+  await page.locator('.reading-card .widget-actions .chip').click()
+  const secondDialog = page.locator('dialog[open]')
+  await secondDialog.locator('#feed-url').fill('https://bad.example/feed.xml')
+  await secondDialog.getByRole('button', { name: 'Add feed', exact: true }).click()
+  await expect(secondDialog.locator('.dialog-error')).toContainText('valid RSS or Atom')
+  await expect(secondDialog.locator('.feed-row')).toHaveCount(1)
+})
+
+test('clock timezone and favourite mood persist', async ({ page }) => {
+  await page.goto('/newtab.html')
+  await page.locator('.clock-tz-btn').click()
+  const clockDialog = page.locator('dialog[open]')
+  await clockDialog.locator('#clock-tz-search').fill('Tokyo')
+  await clockDialog.locator('.tz-option', { hasText: 'Asia/Tokyo' }).click()
+  await clockDialog.getByRole('button', { name: 'Save' }).click()
+  await expect(page.locator('.clock-tz-btn')).toContainText('Tokyo')
+  await expect(page.locator('.clock-tz-btn')).toContainText('GMT+9')
+
+  const moodButton = page.locator('.companion-card .mood-btn').nth(4)
+  await moodButton.click()
+  await expect(moodButton).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.locator('.companion-card .mood-caption')).toContainText('Great')
+  await page.locator('.companion-card .pet-button').click()
+  await expect(page.locator('.companion-card .companion-bubble')).toContainText('That’s the spot!')
+
+  await page.reload()
+  await expect(page.locator('.clock-tz-btn')).toContainText('Tokyo')
+  await expect(page.locator('.companion-card .mood-btn').nth(4)).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
+  await expect(page.locator('.companion-card .mood-caption')).toContainText('Great')
+})
+
+test('backup export, import and reset round-trip', async ({ page }) => {
+  await page.goto('/newtab.html')
+  await openSettings(page)
+  await page.locator('.settings-tab').nth(4).click()
+
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: 'Download backup' }).click(),
+  ])
+  const backupPath = await download.path()
+  if (!backupPath) throw new Error('download missing')
+  const backup = JSON.parse(await readFile(backupPath, 'utf8')) as {
+    app: string
+    schema: number
+    data: { settings: Record<string, unknown> }
+  }
+  expect(backup.app).toBe('raha')
+  expect(backup.schema).toBe(1)
+  await expect(page.locator('.dialog-success')).toContainText('Backup file created')
+
+  backup.data.settings.userName = 'Imported'
+  const data = backup.data as {
+    settings: {
+      userName: string
+      appearance: { theme: string; palette: string; wallpaperId: string }
+    }
+  }
+  data.settings.appearance.theme = 'dark'
+  data.settings.appearance.palette = 'dusk'
+  data.settings.appearance.wallpaperId = 'dusk'
+  const importFile = join(tmpdir(), `raha-import-${Date.now()}.json`)
+  await writeFile(importFile, JSON.stringify(backup))
+
+  await page.locator('#backup-file').setInputFiles(importFile)
+  const confirmImport = page.getByRole('dialog', { name: 'Replace your data with this backup?' })
+  await expect(confirmImport).toBeVisible()
+  await expect(confirmImport).toContainText('All current Raha data will be replaced')
+  await expect(confirmImport).toContainText('File:')
+  await confirmImport.getByRole('button', { name: 'Replace data' }).click()
+  await expect(page.locator('dialog[open]')).toHaveCount(0)
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+  await expect(page.locator('html')).toHaveAttribute('data-palette', 'dusk')
+  await expect(page.locator('.wallpaper-layer .wp-dusk')).toBeVisible()
+  await expect(page.locator('.pill-badge-text')).toContainText('Imported')
+  await expect(page.locator('dialog[open] .settings-dialog')).toHaveCount(0)
+
+  // Invalid backup shows an inline error and leaves data untouched.
+  const invalidFile = join(tmpdir(), `raha-invalid-${Date.now()}.json`)
+  await writeFile(invalidFile, JSON.stringify({ app: 'other', schema: 1, data: {} }))
+  await openSettings(page)
+  await page.locator('.settings-tab').nth(4).click()
+  await page.locator('#backup-file').setInputFiles(invalidFile)
+  await expect(page.locator('.settings-content .dialog-error')).toContainText('isn’t a Raha backup')
+  await expect(
+    page.getByRole('dialog', { name: 'Replace your data with this backup?' }),
+  ).toHaveCount(0)
+
+  // Reset everything.
+  await page.getByRole('button', { name: 'Erase all data' }).click()
+  const confirmReset = page.getByRole('dialog', { name: 'Erase all Raha data?' })
+  await confirmReset.getByRole('button', { name: 'Yes, erase everything' }).click()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
+  await expect(page.locator('html')).toHaveAttribute('data-palette', 'lapis')
+  await expect(page.locator('.pill-badge-text')).not.toContainText('Imported')
+  await expect(page.locator('dialog[open] .settings-dialog')).toHaveCount(0)
+})

@@ -451,6 +451,7 @@ interface Settings {
   markets: { enabled: boolean; base: string; quotes: string[] }
   reading: { maxItems: number }
   companion: { name: string }
+  links: { showBookmarks: boolean }
 }
 interface City { name: string; admin1?: string; country: string; countryCode?: string; latitude: number; longitude: number; timezone: string }
 interface Shortcut { id: string; title: string; url: string }
@@ -544,3 +545,16 @@ Defaults chosen; flag any you want changed before or during the build:
 10. **Backup** includes the custom wallpaper (base64) and excludes caches; import replaces all Raha data after confirmation.
 11. **No background service worker**: feeds/weather/markets refresh only while a new-tab page is open and stale.
 12. **Manifest/network**: weather and markets rely on CORS-enabled APIs with no host permission; if the real extension rejects that, only those exact API origins become optional host permissions requested when enabling the feature.
+
+## 11. Implementation notes (post-build)
+
+Status: implemented and verified against Revision 2. Automated checks: 119 unit tests and 12 Playwright tests (see README › Verification for the exact coverage).
+
+Small deltas made while building:
+
+- `Settings` gained `links: { showBookmarks: boolean }` so the bookmark-permission toggle can persist; it defaults to `false` and is included in backups.
+- The page button is labelled “Layout”; edit overlays (Move chip, hide button, resize handle) float on the card edges so they never cover widget content.
+- Default pet names live in the message catalogs (`companion.defaultName`); settings normalization picks the language-appropriate default on first run.
+- Import validation requires all five data slices (settings, layout, links, feeds, companion) to be present and structurally valid; individual fields are then normalized. Backup wallpaper mime types are restricted to WebP, JPEG and PNG.
+- Reading caches up to 30 items per feed; the card shows `reading.maxItems` (default 6). Markets derives the 14-day sparkline and daily change from Frankfurter’s date-range series.
+- Weather and markets were verified against the live APIs from the loaded extension origin without host permissions (CORS `*`), so no optional host permission is needed for them.
