@@ -437,7 +437,7 @@ test('markets: Iran default, edit assets, switch to global, cache and no fetches
         pound: 367320,
         tether: 290288,
       },
-      changes: {
+      change: {
         dollar: -1.23,
         euro: -1.07,
         gold: -0.98,

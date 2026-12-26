@@ -39,14 +39,14 @@ function finitePositive(value: unknown): number | null {
 
 export function parseIranMarket(raw: unknown): IranMarketData {
   if (!isRecord(raw) || !isRecord(raw.rates)) throw new Error('invalid-iran-market')
-  const rawChanges = isRecord(raw.changes) ? raw.changes : {}
+  const rawChange = isRecord(raw.change) ? raw.change : isRecord(raw.changes) ? raw.changes : {}
   const rates: Record<string, number> = {}
   const changes: Record<string, number | null> = {}
   for (const asset of IRAN_MARKET_ASSETS) {
     const value = finitePositive(raw.rates[asset])
     if (value === null) continue
     rates[asset] = value
-    changes[asset] = finiteNumber(rawChanges[asset])
+    changes[asset] = finiteNumber(rawChange[asset])
   }
   if (Object.keys(rates).length === 0) throw new Error('invalid-iran-market')
   const date = typeof raw.date === 'string' ? raw.date.trim().slice(0, 24) : ''

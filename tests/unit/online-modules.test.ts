@@ -275,7 +275,7 @@ describe('Iran market module', () => {
       unknown: 999,
       broken: -1,
     },
-    changes: {
+    change: {
       dollar: -1.23,
       euro: 0,
       iqd: 0.5,
@@ -309,6 +309,10 @@ describe('Iran market module', () => {
       rates: { dollar: 100 },
       changes: { dollar: null },
     })
+    // Internal cached snapshots use `changes`; live API payloads use `change`.
+    expect(
+      parseIranMarket({ rates: { dollar: 100 }, changes: { dollar: 1.5 } }).changes.dollar,
+    ).toBe(1.5)
     expect(() => parseIranMarket({})).toThrow()
     expect(() => parseIranMarket({ rates: { dollar: 0 } })).toThrow()
     expect(() => parseIranMarket({ rates: { unknown: 5 } })).toThrow()

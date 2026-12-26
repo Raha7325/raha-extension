@@ -206,7 +206,7 @@ interface IranMarketData {
 interface IranMarketCache { version: 1; key: 'iran'; fetchedAt: number; data: IranMarketData }
 ```
 
-- Key is always `'iran'` (selecting different assets does not invalidate the full snapshot); TTL 10 min (`IRAN_MARKET_TTL_MS`). `date`/`time` are trimmed to 24/16 chars; `rates`/`changes` keep only keys in `IRAN_MARKET_ASSETS` with finite positive rates; missing/invalid change becomes `null`. At least one valid rate is required (`parseIranMarket` throws `invalid-iran-market` otherwise).
+- Key is always `'iran'` (selecting different assets does not invalidate the full snapshot); TTL 10 min (`IRAN_MARKET_TTL_MS`). `date`/`time` are trimmed to 24/16 chars; API `rates` and `change` (percent values) are filtered to keys in `IRAN_MARKET_ASSETS` with finite positive rates, stored internally as `rates`/`changes`; missing/invalid change becomes `null`. `parseIranMarket` accepts the live API `change` map and also the internal cached `changes` map so existing snapshots normalize. At least one valid rate is required (`parseIranMarket` throws `invalid-iran-market` otherwise).
 - `normalizeIranMarketCache` requires `key === 'iran'`, finite positive `fetchedAt`, object `data`, and a valid parsed snapshot. `iranMarketCacheFresh` checks the 10-minute TTL. Cache is cleared by “Clear online caches” and backup import; switching source preserves both global and Iran caches.
 - Endpoint `https://nerkh.jahankhahan.shop/data/live.json` has no CORS headers (rate values are in Toman); fetch requires optional host permission `https://nerkh.jahankhahan.shop/*`, requested only from user clicks and released on turn-off / switching away from Iran.
 
