@@ -1,0 +1,237 @@
+:root,
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg-fallback: #06121d;
+  --text: #f4ecdd;
+  --text-muted: #a5b3bc;
+  --text-faint: #8fa1ab;
+  --surface-card: linear-gradient(158deg, rgba(18, 42, 61, 0.8), rgba(9, 26, 40, 0.66));
+  --surface-card-solid: #0e2436;
+  --surface-solid: #0d2233;
+  --surface-raised: #12304a;
+  --surface-input: rgba(255, 255, 255, 0.055);
+  --surface-glass: rgba(6, 20, 32, 0.62);
+  --surface-chip: rgba(255, 255, 255, 0.05);
+  --line-soft: rgba(255, 255, 255, 0.08);
+  --line: rgb(214 165 72 / 0.22);
+  --focus-ring: #d6a548;
+  --shadow-card: 0 20px 48px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --shadow-pop: 0 24px 70px rgba(0, 0, 0, 0.5);
+  --sheen: rgba(255, 255, 255, 0.055);
+  --positive: #7fc8b2;
+  --negative: #f09286;
+  --positive-bg: rgba(127, 200, 178, 0.13);
+  --negative-bg: rgba(240, 146, 134, 0.13);
+  --danger: #f09286;
+  --danger-strong: #ffb4a8;
+  --scrollbar: rgba(255, 255, 255, 0.18);
+  --scrollbar-hover: rgba(255, 255, 255, 0.3);
+  --veil-soft: rgba(3, 10, 17, 0.26);
+  --veil-medium: rgba(3, 10, 17, 0.42);
+  --veil-deep: rgba(3, 10, 17, 0.58);
+  --vignette: rgba(3, 10, 17, 0.6);
+  --grain-opacity: 0.14;
+  --pattern-opacity: 0.55;
+  --dialog-backdrop: rgba(3, 8, 13, 0.62);
+  --tab-active-bg: rgba(255, 255, 255, 0.09);
+  --tab-active-text: #f4ecdd;
+  --guide-line: rgba(255, 255, 255, 0.055);
+  --guide-line-strong: rgba(255, 255, 255, 0.1);
+  --edit-chip-bg: rgba(8, 24, 36, 0.9);
+  --shadow-tile: 0 8px 18px rgba(0, 0, 0, 0.18);
+  --input-placeholder: rgba(244, 236, 221, 0.42);
+  --danger-bg: rgba(240, 146, 134, 0.12);
+  --danger-border: rgba(240, 146, 134, 0.32);
+  --on-danger: #2a0f0b;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg-fallback: #dfe8ee;
+  --text: #16232c;
+  --text-muted: #4e606c;
+  --text-faint: #647580;
+  --surface-card: linear-gradient(158deg, rgba(255, 255, 255, 0.78), rgba(243, 246, 243, 0.62));
+  --surface-card-solid: #f2f5f2;
+  --surface-solid: #f7f9f6;
+  --surface-raised: #ffffff;
+  --surface-input: rgba(255, 255, 255, 0.62);
+  --surface-glass: rgba(255, 255, 255, 0.66);
+  --surface-chip: rgba(255, 255, 255, 0.55);
+  --line-soft: rgba(22, 35, 44, 0.1);
+  --shadow-card: 0 18px 44px rgba(24, 38, 50, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.75);
+  --shadow-pop: 0 24px 60px rgba(24, 38, 50, 0.22);
+  --sheen: rgba(255, 255, 255, 0.35);
+  --positive: #157a62;
+  --negative: #b23b2e;
+  --positive-bg: rgba(21, 122, 98, 0.12);
+  --negative-bg: rgba(178, 59, 46, 0.12);
+  --danger: #b23b2e;
+  --danger-strong: #8f2a20;
+  --scrollbar: rgba(22, 35, 44, 0.22);
+  --scrollbar-hover: rgba(22, 35, 44, 0.36);
+  --veil-soft: rgba(240, 242, 236, 0.22);
+  --veil-medium: rgba(240, 242, 236, 0.38);
+  --veil-deep: rgba(240, 242, 236, 0.56);
+  --vignette: rgba(30, 48, 62, 0.18);
+  --grain-opacity: 0.1;
+  --pattern-opacity: 0.32;
+  --dialog-backdrop: rgba(24, 38, 50, 0.32);
+  --tab-active-bg: rgba(255, 255, 255, 0.78);
+  --tab-active-text: #16232c;
+  --guide-line: rgba(22, 35, 44, 0.07);
+  --guide-line-strong: rgba(22, 35, 44, 0.12);
+  --edit-chip-bg: rgba(255, 255, 255, 0.92);
+  --shadow-tile: 0 8px 18px rgba(24, 38, 50, 0.1);
+  --input-placeholder: rgba(22, 35, 44, 0.45);
+  --danger-bg: rgba(178, 59, 46, 0.09);
+  --danger-border: rgba(178, 59, 46, 0.28);
+  --on-danger: #ffffff;
+}
+
+/* ------------------------------------------------------------------ */
+/* Palettes: accent + wallpaper scene tokens per theme                 */
+/* ------------------------------------------------------------------ */
+
+:root,
+:root[data-palette="lapis"][data-theme="dark"] {
+  --accent: #d6a548;
+  --accent-rgb: 214 165 72;
+  --accent-strong: #ecc67d;
+  --on-accent: #1b1408;
+  --wp-sky-a: #06121d;
+  --wp-sky-b: #11364e;
+  --wp-glow-1: rgba(214, 165, 72, 0.22);
+  --wp-glow-2: rgba(52, 142, 163, 0.24);
+  --wp-far: #1a4b63;
+  --wp-mid: #0f3046;
+  --wp-near: #081c2b;
+  --wp-pattern: #d9ae5b;
+  --wp-disc: #f6e2bd;
+}
+
+:root[data-palette="lapis"][data-theme="light"] {
+  --accent: #d6a548;
+  --accent-rgb: 214 165 72;
+  --accent-strong: #7a5410;
+  --on-accent: #1b1408;
+  --wp-sky-a: #dce8f0;
+  --wp-sky-b: #b9d0e4;
+  --wp-glow-1: rgba(255, 214, 150, 0.55);
+  --wp-glow-2: rgba(64, 124, 194, 0.22);
+  --wp-far: #a7c0d9;
+  --wp-mid: #8faecb;
+  --wp-near: #c9dcea;
+  --wp-pattern: #3b63c4;
+  --wp-disc: #fff4d9;
+}
+
+:root[data-palette="dusk"][data-theme="dark"] {
+  --accent: #f2a65a;
+  --accent-rgb: 242 166 90;
+  --accent-strong: #f7c085;
+  --on-accent: #24160a;
+  --wp-sky-a: #05141b;
+  --wp-sky-b: #0e333b;
+  --wp-glow-1: rgba(242, 166, 90, 0.24);
+  --wp-glow-2: rgba(143, 211, 193, 0.24);
+  --wp-far: #1c5560;
+  --wp-mid: #12404a;
+  --wp-near: #071a23;
+  --wp-pattern: #8fd3c1;
+  --wp-disc: #f6e2bd;
+}
+
+:root[data-palette="dusk"][data-theme="light"] {
+  --accent: #f2a65a;
+  --accent-rgb: 242 166 90;
+  --accent-strong: #8f4a12;
+  --on-accent: #24160a;
+  --wp-sky-a: #dff0ec;
+  --wp-sky-b: #b7dcd6;
+  --wp-glow-1: rgba(255, 196, 130, 0.6);
+  --wp-glow-2: rgba(255, 255, 255, 0.5);
+  --wp-far: #8fc0b8;
+  --wp-mid: #6fa8a1;
+  --wp-near: #cde7e3;
+  --wp-pattern: #2f8f8a;
+  --wp-disc: #fff1d6;
+  --positive: #0f7660;
+  --positive-bg: rgba(15, 118, 96, 0.12);
+}
+
+:root[data-palette="golestan"][data-theme="dark"] {
+  --accent: #e2b25c;
+  --accent-rgb: 226 178 92;
+  --accent-strong: #f0cc86;
+  --on-accent: #1d1508;
+  --wp-sky-a: #061716;
+  --wp-sky-b: #123b36;
+  --wp-glow-1: rgba(226, 178, 92, 0.22);
+  --wp-glow-2: rgba(198, 85, 79, 0.16);
+  --wp-far: #1b4d44;
+  --wp-mid: #103732;
+  --wp-near: #071e1c;
+  --wp-pattern: #d9ae5b;
+  --wp-disc: #f4e3b8;
+}
+
+:root[data-palette="golestan"][data-theme="light"] {
+  --accent: #e2b25c;
+  --accent-rgb: 226 178 92;
+  --accent-strong: #805a16;
+  --on-accent: #1d1508;
+  --wp-sky-a: #eef2e2;
+  --wp-sky-b: #cfe0c7;
+  --wp-glow-1: rgba(255, 214, 150, 0.55);
+  --wp-glow-2: rgba(198, 110, 95, 0.14);
+  --wp-far: #a9c4a3;
+  --wp-mid: #8dae8b;
+  --wp-near: #dce8d0;
+  --wp-pattern: #9a7a3a;
+  --wp-disc: #fff3d6;
+}
+
+:root[data-palette="porcelain"][data-theme="dark"] {
+  --accent: #3b63e0;
+  --accent-rgb: 59 99 224;
+  --accent-strong: #9db7ff;
+  --on-accent: #ffffff;
+  --wp-sky-a: #0c1014;
+  --wp-sky-b: #1c2a36;
+  --wp-glow-1: rgba(59, 99, 224, 0.24);
+  --wp-glow-2: rgba(143, 183, 255, 0.14);
+  --wp-far: #243746;
+  --wp-mid: #172633;
+  --wp-near: #0b141c;
+  --wp-pattern: #9db7ff;
+  --wp-disc: #e8f0ff;
+  --positive: #7fc8b2;
+  --positive-bg: rgba(127, 200, 178, 0.13);
+}
+
+:root[data-palette="porcelain"][data-theme="light"] {
+  --accent: #3b63e0;
+  --accent-rgb: 59 99 224;
+  --accent-strong: #1f3fb0;
+  --on-accent: #ffffff;
+  --wp-sky-a: #f4f6f3;
+  --wp-sky-b: #d8e2ec;
+  --wp-glow-1: rgba(255, 255, 255, 0.8);
+  --wp-glow-2: rgba(59, 99, 224, 0.12);
+  --wp-far: #c2d2e4;
+  --wp-mid: #a8bfd8;
+  --wp-near: #edf1f4;
+  --wp-pattern: #3b63e0;
+  --wp-disc: #ffffff;
+}
+
+:root[data-palette][data-theme] {
+  --line: rgb(var(--accent-rgb) / 0.22);
+  --focus-ring: var(--accent);
+}
+
+:root[data-theme="light"][data-palette] {
+  --line: rgb(var(--accent-rgb) / 0.32);
+  --dialog-backdrop: rgba(24, 38, 50, 0.32);
+}

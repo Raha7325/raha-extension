@@ -1,0 +1,236 @@
+.wallpaper-layer {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  background: linear-gradient(160deg, var(--wp-sky-a), var(--wp-sky-b));
+  pointer-events: none;
+}
+
+.wp-scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: linear-gradient(160deg, var(--wp-sky-a) 0%, var(--wp-sky-b) 100%);
+}
+
+.wp-glow {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+/* Ambient (Lapis Night) ---------------------------------------------------- */
+
+.wp-ambient {
+  background:
+    radial-gradient(72% 72% at 84% 6%, var(--wp-glow-1), transparent 62%),
+    radial-gradient(64% 70% at 10% 98%, var(--wp-glow-2), transparent 64%),
+    linear-gradient(158deg, var(--wp-sky-a) 0%, var(--wp-sky-b) 100%);
+}
+
+.wp-ambient .wp-glow-a {
+  inset-inline-start: -12%;
+  top: -24%;
+  width: 58%;
+  aspect-ratio: 1;
+  background: radial-gradient(circle, var(--wp-glow-2), transparent 64%);
+}
+
+.wp-ambient .wp-glow-b {
+  inset-inline-end: -10%;
+  bottom: -30%;
+  width: 52%;
+  aspect-ratio: 1;
+  background: radial-gradient(circle, var(--wp-glow-1), transparent 64%);
+}
+
+/* Dusk Glass --------------------------------------------------------------- */
+
+.wp-dusk {
+  background:
+    radial-gradient(58% 58% at 76% 18%, var(--wp-glow-1), transparent 62%),
+    radial-gradient(56% 64% at 10% 88%, var(--wp-glow-2), transparent 64%),
+    linear-gradient(180deg, var(--wp-sky-a) 0%, var(--wp-sky-b) 78%, var(--wp-near) 100%);
+}
+
+.wp-dusk-disc {
+  position: absolute;
+  inset-inline-end: 16%;
+  top: 9%;
+  width: 12%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--wp-disc) 0 24%, transparent 68%);
+  opacity: 0.58;
+}
+
+.wp-dusk-land {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Golestan ----------------------------------------------------------------- */
+
+.wp-golestan {
+  background:
+    radial-gradient(52% 64% at 82% 4%, var(--wp-glow-1), transparent 62%),
+    radial-gradient(46% 58% at 10% 98%, var(--wp-glow-2), transparent 64%),
+    linear-gradient(158deg, var(--wp-sky-a) 0%, var(--wp-sky-b) 100%);
+}
+
+.wp-golestan-glow {
+  position: absolute;
+  inset-inline-start: 44%;
+  top: 56%;
+  width: 44%;
+  aspect-ratio: 2.3;
+  background: radial-gradient(ellipse at center, var(--wp-glow-1), transparent 68%);
+  filter: blur(10px);
+  opacity: 0.7;
+}
+
+.wp-golestan-horizon {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 34%;
+  background: linear-gradient(180deg, transparent, var(--wp-near) 80%);
+  opacity: 0.78;
+}
+
+/* Saffron Dawn ------------------------------------------------------------- */
+
+.wp-dawn {
+  background:
+    radial-gradient(60% 70% at 70% 62%, var(--wp-glow-1), transparent 64%),
+    radial-gradient(52% 70% at 8% 10%, var(--wp-glow-2), transparent 64%),
+    linear-gradient(180deg, var(--wp-sky-a) 0%, var(--wp-sky-b) 74%, var(--wp-mid) 100%);
+}
+
+.wp-dawn-sun {
+  position: absolute;
+  inset-inline-start: 58%;
+  top: 39%;
+  width: 17%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--wp-disc) 0 22%, transparent 68%);
+  opacity: 0.62;
+}
+
+.wp-dawn-bands {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Minimal ------------------------------------------------------------------ */
+
+.wp-minimal {
+  background:
+    radial-gradient(62% 64% at 74% 22%, var(--wp-glow-1), transparent 66%),
+    linear-gradient(160deg, var(--wp-sky-a) 0%, var(--wp-sky-b) 100%);
+}
+
+.wp-minimal-glow {
+  position: absolute;
+  inset-inline-end: 16%;
+  top: 12%;
+  width: 34%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--wp-glow-2), transparent 66%);
+  filter: blur(8px);
+}
+
+.wp-stars {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.34;
+}
+
+:root[data-theme="light"] .wp-stars {
+  opacity: 0.2;
+}
+
+/* Pattern, custom wallpaper, overlays -------------------------------------- */
+
+.wp-pattern {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: var(--pattern-opacity);
+  pointer-events: none;
+}
+
+html[dir="rtl"] .wp-pattern {
+  transform: scaleX(-1);
+}
+
+.wp-golestan .wp-pattern {
+  opacity: calc(var(--pattern-opacity) * 1.05);
+}
+
+.wp-custom {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+.wp-veil {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transition: background 0.25s ease;
+}
+
+.wallpaper-layer[data-dim="soft"] .wp-veil {
+  background: var(--veil-soft);
+}
+.wallpaper-layer[data-dim="medium"] .wp-veil {
+  background: var(--veil-medium);
+}
+.wallpaper-layer[data-dim="deep"] .wp-veil {
+  background: var(--veil-deep);
+}
+
+.wp-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(125% 105% at 50% 38%, transparent 50%, var(--vignette) 100%);
+}
+
+.wp-grain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: var(--grain-opacity);
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E");
+}
+
+/* Thumbnails --------------------------------------------------------------- */
+
+.wp-thumb {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border-radius: 12px;
+  border: 1px solid var(--line-soft);
+  background: var(--wp-sky-a);
+}
+
+.wp-thumb .wp-scene {
+  background-color: var(--wp-sky-a);
+}

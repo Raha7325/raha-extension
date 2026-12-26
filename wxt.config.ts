@@ -1,0 +1,19 @@
+import tailwindcss from '@tailwindcss/vite'
+import { defineConfig } from 'wxt'
+
+export default defineConfig({
+  srcDir: 'src',
+  modules: ['@wxt-dev/module-react'],
+  vite: () => ({
+    plugins: [tailwindcss()],
+  }),
+  manifest: {
+    name: 'Raha — a quieter new tab',
+    short_name: 'Raha',
+    description: 'A calm, customizable, bilingual new tab. No ads, no telemetry, no accounts.',
+    version: '0.1.0',
+    permissions: ['storage', 'favicon'],
+    optional_permissions: ['bookmarks'],
+    optional_host_permissions: ['https://*/*'],
+  },
+})

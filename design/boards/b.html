@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Raha — Direction B · Porcelain Editorial</title>
+<link rel="stylesheet" href="fonts.css">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1440px; height: 900px; overflow: hidden; }
+  body {
+    font-family: "Manrope", "Vazirmatn", sans-serif;
+    background: #f1f3ef;
+    color: #121917;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  :root {
+    --paper: #f1f3ef;
+    --ink: #121917;
+    --muted: #5e6a66;
+    --faint: #8b938f;
+    --line: rgba(18,25,23,.16);
+    --line-strong: rgba(18,25,23,.42);
+    --lapis: #2148d8;
+    --sage: #a9c1af;
+    --rust: #b5523b;
+  }
+  .board { position: relative; width: 1440px; height: 900px; overflow: hidden; background: var(--paper); }
+
+  .chrome { height: 40px; display: flex; align-items: center; gap: 10px; padding: 0 14px; background: #e3e6df; border-bottom: 1px solid rgba(18,25,23,.1); color: #5c6661; font-size: 12px; }
+  .chrome-tab { align-self: flex-end; height: 30px; display: flex; align-items: center; gap: 9px; padding: 0 12px; border-radius: 9px 9px 0 0; background: #f1f3ef; color: #1a221f; }
+  .chrome-tab .tab-mark { width: 14px; height: 14px; border-radius: 5px; background: linear-gradient(140deg, #2148d8, #a9c1af); }
+  .chrome-tab .tab-x { opacity: .45; margin-left: 14px; font-size: 14px; line-height: 1; }
+  .chrome-plus { width: 24px; text-align: center; opacity: .5; font-size: 16px; }
+  .chrome-address { flex: 1; height: 26px; margin: 0 12px; border-radius: 999px; display: flex; align-items: center; justify-content: center; gap: 8px; background: #d9ded6; color: #5a6560; font-size: 11.5px; }
+  .chrome-dots { display: flex; gap: 7px; padding: 0 6px; }
+  .chrome-dots i { width: 9px; height: 9px; border-radius: 50%; background: rgba(18,25,23,.18); }
+
+  .scene {
+    position: relative; width: 1440px; height: 860px; padding: 26px 64px 26px; display: flex; flex-direction: column;
+    background:
+      radial-gradient(900px 560px at 4% -12%, #ffffff 0%, rgba(255,255,255,0) 72%),
+      radial-gradient(700px 420px at 100% 108%, rgba(169,193,175,.32) 0%, rgba(169,193,175,0) 72%),
+      var(--paper);
+  }
+  .grain { position: absolute; inset: 0; pointer-events: none; opacity: .28; mix-blend-mode: multiply; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.16'/%3E%3C/svg%3E"); }
+  .scene > * { position: relative; z-index: 1; }
+  .fa { font-family: "Vazirmatn", "Manrope", sans-serif; }
+  .icon { fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* masthead */
+  .header { flex: none; height: 46px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line-strong); padding-bottom: 12px; margin-bottom: 14px; }
+  .head-left { display: flex; align-items: baseline; gap: 22px; }
+  .logo { font-family: "Newsreader", serif; font-style: italic; font-weight: 500; font-size: 31px; line-height: 1; letter-spacing: -.02em; color: var(--ink); }
+  .logo i { font-style: normal; color: var(--lapis); }
+  .head-date { display: flex; align-items: center; gap: 9px; font-size: 12px; color: var(--muted); }
+  .head-date i { width: 3px; height: 3px; border-radius: 50%; background: var(--line-strong); }
+  .head-right { display: flex; align-items: center; gap: 18px; font-size: 12.5px; color: var(--ink); }
+  .head-weather { display: inline-flex; align-items: center; gap: 7px; font-weight: 600; }
+  .head-weather .icon { width: 16px; height: 16px; color: var(--lapis); }
+  .lang { display: inline-flex; align-items: center; padding: 2px; border: 1px solid var(--line); border-radius: 999px; font-size: 11px; font-weight: 650; }
+  .lang b { padding: 3px 9px; border-radius: 999px; background: var(--ink); color: var(--paper); font-weight: 650; }
+  .lang span { padding: 3px 9px; color: var(--muted); font-family: "Vazirmatn"; }
+  .gear { width: 28px; height: 28px; display: grid; place-items: center; color: var(--muted); }
+  .gear .icon { width: 18px; height: 18px; }
+
+  .main { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(12, 1fr); grid-template-rows: 56px 240px 238px 1fr; column-gap: 36px; row-gap: 13px; }
+
+  /* search */
+  .search { grid-column: 1 / 9; grid-row: 1; display: flex; align-items: center; gap: 14px; border-bottom: 1.5px solid var(--ink); padding: 0 2px 6px; }
+  .search .icon { width: 22px; height: 22px; flex: none; }
+  .search-ph { flex: 1; font-family: "Newsreader", serif; font-style: italic; font-weight: 400; font-size: 29px; letter-spacing: -.01em; color: rgba(18,25,23,.42); white-space: nowrap; }
+  .search-key { font-size: 11px; color: var(--muted); border: 1px solid var(--line); border-radius: 7px; padding: 3px 7px; }
+  .search-go { width: 34px; height: 34px; border-radius: 50%; background: var(--lapis); color: #fff; display: grid; place-items: center; flex: none; }
+  .search-go .icon { width: 17px; height: 17px; stroke-width: 2.2; }
+
+  /* hero clock */
+  .hero { grid-column: 1 / 9; grid-row: 2; display: flex; flex-direction: column; justify-content: space-between; padding-top: 2px; }
+  .clock-row { display: flex; align-items: flex-end; gap: 30px; }
+  .clock { font-family: "Newsreader", serif; font-weight: 400; font-size: 196px; line-height: .78; letter-spacing: -.045em; color: var(--ink); font-variant-numeric: lining-nums tabular-nums; }
+  .date-stack { padding-bottom: 22px; }
+  .date-main { font-family: "Newsreader", serif; font-size: 25px; line-height: 1.12; letter-spacing: -.015em; color: var(--ink); }
+  .date-fa { margin-top: 8px; font-size: 15px; color: var(--muted); display: flex; align-items: center; gap: 7px; }
+  .date-fa::before { content: ""; width: 16px; height: 1px; background: var(--lapis); }
+  .hero-note { font-family: "Newsreader", serif; font-style: italic; font-size: 19px; color: var(--muted); display: flex; align-items: center; gap: 10px; }
+  .hero-note b { width: 6px; height: 6px; border-radius: 50%; background: var(--lapis); flex: none; }
+
+  /* calendar */
+  .cal { grid-column: 9 / 13; grid-row: 2; border-left: 1px solid var(--line); padding-left: 34px; display: flex; flex-direction: column; }
+  .cal-head { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 6px; }
+  .cal-title { font-family: "Newsreader", serif; font-weight: 500; font-size: 27px; line-height: 1; letter-spacing: -.02em; }
+  .cal-sub { margin-top: 6px; font-size: 11.5px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+  .cal-sub i { width: 3px; height: 3px; border-radius: 50%; background: var(--line-strong); }
+  .cal-nav { display: flex; align-items: center; gap: 4px; color: var(--muted); }
+  .cal-today { font-size: 11.5px; font-weight: 650; color: var(--lapis); padding: 5px 8px; }
+  .cal-nav .icon { width: 15px; height: 15px; margin: 0 4px; }
+  .cal-week, .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); }
+  .cal-week { margin: 8px 0 4px; }
+  .cal-week span { font-size: 10.5px; font-weight: 650; color: var(--faint); }
+  .cal-grid { flex: 1; row-gap: 2px; align-content: space-between; }
+  .cal-cell { height: 29px; width: 31px; display: grid; place-items: center; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; border-radius: 8px; color: var(--ink); }
+  .cal-cell.dim { color: var(--faint); opacity: .55; font-weight: 500; }
+  .cal-cell.today { background: var(--lapis); color: #fff; font-weight: 700; box-shadow: 0 6px 14px rgba(33,72,216,.26); }
+
+  /* reading */
+  .reading { grid-column: 1 / 9; grid-row: 3; border-top: 1px solid var(--line); padding-top: 12px; }
+  .sec-head { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+  .sec-title { font-size: 13.5px; font-weight: 700; letter-spacing: .01em; }
+  .sec-rule { flex: 1; height: 1px; background: var(--line); }
+  .sec-meta { font-size: 11.5px; color: var(--muted); }
+  .read-grid { display: grid; grid-template-columns: 1.18fr 1fr; column-gap: 34px; }
+  .read-feature { padding-right: 34px; border-right: 1px solid var(--line); }
+  .meta { display: flex; align-items: center; gap: 7px; font-size: 11.5px; color: var(--muted); margin-bottom: 7px; }
+  .meta .src-dot { width: 6px; height: 6px; border-radius: 50%; }
+  .read-feature .title { font-family: "Newsreader", serif; font-weight: 500; font-size: 29px; line-height: 1.08; letter-spacing: -.02em; margin-bottom: 8px; }
+  .read-feature .snippet { font-size: 13px; line-height: 1.5; color: var(--muted); max-width: 44ch; }
+  .read-side { display: flex; flex-direction: column; justify-content: space-between; }
+  .read-side article + article { border-top: 1px solid var(--line); padding-top: 10px; }
+  .read-side .title { font-family: "Newsreader", serif; font-weight: 500; font-size: 20px; line-height: 1.14; letter-spacing: -.012em; }
+
+  /* markets */
+  .markets { grid-column: 9 / 13; grid-row: 3; border-top: 1px solid var(--line); border-left: 1px solid var(--line); padding: 12px 0 0 34px; display: flex; flex-direction: column; }
+  .market-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 6px; }
+  .market-row { display: grid; grid-template-columns: 1fr auto 62px; align-items: baseline; gap: 10px; padding: 7.5px 0; border-bottom: 1px solid var(--line); }
+  .market-row:last-of-type { border-bottom: 0; }
+  .market-pair { font-size: 12.5px; font-weight: 650; letter-spacing: .01em; }
+  .market-rate { font-family: "Newsreader", serif; font-size: 19px; font-weight: 500; font-variant-numeric: lining-nums tabular-nums; }
+  .market-chg { text-align: right; font-size: 11.5px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .up { color: var(--lapis); }
+  .down { color: var(--rust); }
+  .market-foot { margin-top: auto; font-size: 11px; color: var(--faint); }
+
+  /* bottom strip */
+  .bottom { grid-column: 1 / 13; grid-row: 4; border-top: 1px solid var(--line); padding-top: 12px; display: grid; grid-template-columns: repeat(12, 1fr); column-gap: 36px; min-height: 0; }
+  .bottom > * { min-width: 0; }
+  .pet { grid-column: 1 / 5; display: flex; align-items: center; gap: 14px; }
+  .pet svg.cat { width: 108px; height: 100px; flex: none; color: var(--ink); margin: -6px 0 -8px; }
+  .pet-copy { flex: 1; min-width: 0; }
+  .pet-line { font-size: 13px; color: var(--muted); margin-bottom: 3px; }
+  .pet-line b { font-family: "Newsreader", serif; font-size: 22px; font-weight: 500; color: var(--ink); letter-spacing: -.015em; margin-right: 4px; }
+  .moods { display: flex; gap: 5px; margin: 7px 0 6px; }
+  .mood { width: 27px; height: 27px; border-radius: 50%; display: grid; place-items: center; color: #4f5a56; border: 1px solid var(--line); background: rgba(255,255,255,.35); }
+  .mood svg { width: 18px; height: 18px; }
+  .mood.on { color: #fff; background: var(--lapis); border-color: var(--lapis); box-shadow: 0 5px 12px rgba(33,72,216,.24); }
+  .mood-caption { font-size: 11px; color: var(--faint); }
+
+  .shortcuts { grid-column: 5 / 9; border-left: 1px solid var(--line); padding-left: 34px; display: flex; flex-direction: column; justify-content: center; }
+  .shortcuts .sec-head { margin-bottom: 10px; }
+  .link-row { display: flex; gap: 10px; }
+  .link { width: 58px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .link-tile { width: 42px; height: 42px; border-radius: 11px; border: 1px solid var(--line); background: rgba(255,255,255,.42); display: grid; place-items: center; font-family: "Newsreader", serif; font-style: italic; font-weight: 500; font-size: 19px; color: var(--ink); }
+  .link span { font-size: 11px; color: var(--muted); }
+
+  .weather { grid-column: 9 / 13; border-left: 1px solid var(--line); padding-left: 34px; display: flex; align-items: center; gap: 14px; }
+  .weather .sun { width: 50px; height: 50px; flex: none; color: var(--ink); }
+  .weather-temp { font-family: "Newsreader", serif; font-size: 48px; line-height: 1; letter-spacing: -.03em; }
+  .weather-copy { margin-left: 2px; }
+  .weather-place { font-size: 13px; font-weight: 650; }
+  .weather-desc { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.2M12 19.8V22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2 12h2.2M19.8 12H22M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></symbol>
+    <symbol id="i-chev-left" viewBox="0 0 24 24"><path d="m14.5 6-6 6 6 6"/></symbol>
+    <symbol id="i-chev-right" viewBox="0 0 24 24"><path d="m9.5 6 6 6-6 6"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.2a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.2a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3h.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.2a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9v.1a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.2a1.7 1.7 0 0 0-1.4 1Z"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></symbol>
+    <symbol id="mood-1" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="9" cy="10" r="1" fill="currentColor"/><circle cx="15" cy="10" r="1" fill="currentColor"/><path d="M8.6 16.4c1.5-2.3 5.3-2.3 6.8 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="mood-2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="9" cy="10" r="1" fill="currentColor"/><circle cx="15" cy="10" r="1" fill="currentColor"/><path d="M9 15.8c1.6-1.2 4.4-1.2 6 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="mood-3" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="9" cy="10" r="1" fill="currentColor"/><circle cx="15" cy="10" r="1" fill="currentColor"/><path d="M9 15.2h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="mood-4" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="9" cy="10" r="1" fill="currentColor"/><circle cx="15" cy="10" r="1" fill="currentColor"/><path d="M8.8 14.6c1.6 2.1 4.8 2.1 6.4 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="mood-5" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M7.9 10.3c.6-.9 1.6-.9 2.2 0M13.9 10.3c.6-.9 1.6-.9 2.2 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M8 14.2c1.8 2.9 6.2 2.9 8 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="line-cat" viewBox="0 0 120 112">
+      <path d="M86 86 C 105 83 108 60 97 52 C 91 48 85 52 88 59" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/>
+      <path d="M35 92 C 31 69 41 57 60 57 C 79 57 89 69 85 92 C 84 100 73 102 60 102 C 47 102 36 100 35 92 Z" fill="#f1f3ef" stroke="currentColor" stroke-width="3.4" stroke-linejoin="round"/>
+      <path d="M42 43 L39 16 C 39 12 43 11 46 14 L60 27 Z" fill="#f1f3ef" stroke="currentColor" stroke-width="3.4" stroke-linejoin="round"/>
+      <path d="M78 43 L81 16 C 81 12 77 11 74 14 L60 27 Z" fill="#f1f3ef" stroke="currentColor" stroke-width="3.4" stroke-linejoin="round"/>
+      <ellipse cx="60" cy="47" rx="27" ry="23" fill="#f1f3ef" stroke="currentColor" stroke-width="3.4"/>
+      <circle cx="50" cy="46" r="2.2" fill="currentColor"/>
+      <circle cx="70" cy="46" r="2.2" fill="currentColor"/>
+      <path d="M57 54 Q60 51.8 63 54 Q60 57 57 54 Z" fill="currentColor"/>
+      <path d="M60 57 C 59 60.5 55.5 61.5 53 60 M60 57 C 61 60.5 64.5 61.5 67 60" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M42 54 L29 51 M42 59 L30 61 M78 54 L91 51 M78 59 L90 61" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" opacity=".6"/>
+      <path d="M44 89 C 44 96 54 96 54 89 M66 89 C 66 96 76 96 76 89" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+      <path d="M46 68 C 53 74 67 74 74 68" fill="none" stroke="#2148d8" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="60" cy="77" r="4.4" fill="#2148d8"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="board">
+  <div class="chrome">
+    <div class="chrome-tab"><span class="tab-mark"></span>New Tab<span class="tab-x">×</span></div>
+    <div class="chrome-plus">+</div>
+    <div class="chrome-address"><svg class="icon" style="width:11px;height:11px"><use href="#i-lock"/></svg>raha — new tab</div>
+    <div class="chrome-dots"><i></i><i></i><i></i></div>
+  </div>
+
+  <div class="scene">
+    <div class="grain"></div>
+
+    <header class="header">
+      <div class="head-left">
+        <div class="logo">raha<i>.</i></div>
+        <div class="head-date">
+          <span>Saturday, 26 December 2026</span><i></i><span class="fa">شنبه ۵ دی ۱۴۰۵</span>
+        </div>
+      </div>
+      <div class="head-right">
+        <span class="head-weather"><svg class="icon"><use href="#i-sun"/></svg>Tehran · 14° Clear</span>
+        <span class="lang"><b>EN</b><span>فا</span></span>
+        <span class="gear"><svg class="icon"><use href="#i-gear"/></svg></span>
+      </div>
+    </header>
+
+    <div class="main">
+      <div class="search">
+        <svg class="icon"><use href="#i-search"/></svg>
+        <div class="search-ph">Search the web, or type a URL</div>
+        <span class="search-key">⌘ K</span>
+        <span class="search-go"><svg class="icon"><use href="#i-arrow-right"/></svg></span>
+      </div>
+
+      <section class="hero">
+        <div class="clock-row">
+          <div class="clock">09:41</div>
+          <div class="date-stack">
+            <div class="date-main">Saturday<br>26 December 2026</div>
+            <div class="date-fa fa">شنبه ۵ دی ۱۴۰۵</div>
+          </div>
+        </div>
+        <div class="hero-note"><b></b>Good morning. Nothing needs your attention yet.</div>
+      </section>
+
+      <section class="cal">
+        <div class="cal-head">
+          <div>
+            <div class="cal-title">December 2026</div>
+            <div class="cal-sub"><span class="fa">دی ۱۴۰۵</span><i></i><span class="fa">امروز، ۵ دی</span></div>
+          </div>
+          <div class="cal-nav">
+            <span class="cal-today">Today</span>
+            <svg class="icon"><use href="#i-chev-left"/></svg>
+            <svg class="icon"><use href="#i-chev-right"/></svg>
+          </div>
+        </div>
+        <div class="cal-week"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
+        <div class="cal-grid">
+          <div class="cal-cell dim">30</div><div class="cal-cell">1</div><div class="cal-cell">2</div><div class="cal-cell">3</div><div class="cal-cell">4</div><div class="cal-cell">5</div><div class="cal-cell">6</div>
+          <div class="cal-cell">7</div><div class="cal-cell">8</div><div class="cal-cell">9</div><div class="cal-cell">10</div><div class="cal-cell">11</div><div class="cal-cell">12</div><div class="cal-cell">13</div>
+          <div class="cal-cell">14</div><div class="cal-cell">15</div><div class="cal-cell">16</div><div class="cal-cell">17</div><div class="cal-cell">18</div><div class="cal-cell">19</div><div class="cal-cell">20</div>
+          <div class="cal-cell">21</div><div class="cal-cell">22</div><div class="cal-cell">23</div><div class="cal-cell">24</div><div class="cal-cell">25</div><div class="cal-cell today">26</div><div class="cal-cell">27</div>
+          <div class="cal-cell">28</div><div class="cal-cell">29</div><div class="cal-cell">30</div><div class="cal-cell">31</div><div class="cal-cell dim">1</div><div class="cal-cell dim">2</div><div class="cal-cell dim">3</div>
+        </div>
+      </section>
+
+      <section class="reading">
+        <div class="sec-head">
+          <span class="sec-title">Reading</span>
+          <span class="sec-rule"></span>
+          <span class="sec-meta">RSS · 3 feeds</span>
+        </div>
+        <div class="read-grid">
+          <article class="read-feature">
+            <div class="meta"><span class="src-dot" style="background:#2148d8"></span>The Verge<span>·</span><span>2h ago</span></div>
+            <div class="title">The quiet comeback of RSS</div>
+            <p class="snippet">Why the open web's oldest feed format is finding a new generation of readers.</p>
+          </article>
+          <div class="read-side">
+            <article>
+              <div class="meta"><span class="src-dot" style="background:#b5523b"></span>BBC Future<span>·</span><span>5h ago</span></div>
+              <div class="title">Cities are redesigning streets for calm</div>
+            </article>
+            <article>
+              <div class="meta"><span class="src-dot" style="background:#8b938f"></span>Aeon Essays<span>·</span><span>1d ago</span></div>
+              <div class="title">A field guide to doing less</div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="markets">
+        <div class="market-head">
+          <span class="sec-title">Markets</span>
+          <span class="sec-meta">ECB daily · 24 Dec</span>
+        </div>
+        <div class="market-row"><span class="market-pair">USD → EUR</span><span class="market-rate">0.9350</span><span class="market-chg up">+0.12%</span></div>
+        <div class="market-row"><span class="market-pair">USD → GBP</span><span class="market-rate">0.7828</span><span class="market-chg down">−0.08%</span></div>
+        <div class="market-row"><span class="market-pair">USD → JPY</span><span class="market-rate">161.95</span><span class="market-chg up">+0.31%</span></div>
+        <div class="market-foot">Base USD · reference rates</div>
+      </section>
+
+      <section class="bottom">
+        <div class="pet">
+          <svg class="cat" viewBox="0 0 120 112"><use href="#line-cat"/></svg>
+          <div class="pet-copy">
+            <div class="pet-line"><b>Mochi</b> is having a quiet day.</div>
+            <div class="moods">
+              <span class="mood"><svg><use href="#mood-1"/></svg></span>
+              <span class="mood"><svg><use href="#mood-2"/></svg></span>
+              <span class="mood"><svg><use href="#mood-3"/></svg></span>
+              <span class="mood on"><svg><use href="#mood-4"/></svg></span>
+              <span class="mood"><svg><use href="#mood-5"/></svg></span>
+            </div>
+            <div class="mood-caption">Feeling good · day 12 together</div>
+          </div>
+        </div>
+
+        <div class="shortcuts">
+          <div class="sec-head">
+            <span class="sec-title">Shortcuts</span>
+            <span class="sec-rule"></span>
+            <span class="sec-meta">Edit</span>
+          </div>
+          <div class="link-row">
+            <div class="link"><span class="link-tile">G</span><span>Gmail</span></div>
+            <div class="link"><span class="link-tile">Gh</span><span>GitHub</span></div>
+            <div class="link"><span class="link-tile">Y</span><span>YouTube</span></div>
+            <div class="link"><span class="link-tile">F</span><span>Figma</span></div>
+            <div class="link"><span class="link-tile">N</span><span>Notion</span></div>
+          </div>
+        </div>
+
+        <div class="weather">
+          <svg class="sun" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+            <circle cx="24" cy="24" r="9" fill="#2148d8" fill-opacity=".12" stroke="currentColor" stroke-width="2.8"/>
+            <g stroke="currentColor" stroke-width="2.8" stroke-linecap="round">
+              <path d="M24 5v5M24 38v5M5 24h5M38 24h5M10.6 10.6l3.5 3.5M33.9 33.9l3.5 3.5M10.6 37.4l3.5-3.5M33.9 14.1l3.5-3.5"/>
+            </g>
+          </svg>
+          <div class="weather-temp">14°</div>
+          <div class="weather-copy">
+            <div class="weather-place">Tehran · Clear</div>
+            <div class="weather-desc">H 17° · L 8° · Open-Meteo</div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+</body>
+</html>
