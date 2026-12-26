@@ -426,7 +426,7 @@ html[dir="rtl"] .city-option[data-on="true"] {
   height: min(640px, 84dvh);
 }
 
-.settings-dialog .dialog-body {
+.settings-dialog > .dialog-body {
   display: flex;
   padding: 0;
   overflow: hidden;

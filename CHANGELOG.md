@@ -25,6 +25,10 @@ All notable changes to Raha are recorded here. Format loosely follows [Keep a Ch
 - Default layout now packs 8 widgets (including Network) into 10 rows: clock/links/markets, weather/calendar/network, reading/companion in three 4-column stacks. Calendar defaults to 4×5 and Reading to 4×6; existing saved layouts are repaired by normalization (reset layout adopts the new defaults).
 - Tests: 138 unit tests (13 files) and 15 Playwright tests; docs, screenshots and Privacy panel updated.
 
+### Fixed
+
+- Backup import/reset confirmation dialogs nested inside Settings no longer inherit the Settings body layout (`padding: 0`, flex row, hidden overflow), restoring body padding and correct text wrapping.
+
 ## [0.1.0] — 2026-12-26
 
 First complete version of Raha, a quiet, personal, bilingual Chrome new-tab extension built with WXT, React 19, TypeScript and Tailwind 4.

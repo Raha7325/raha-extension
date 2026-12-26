@@ -723,6 +723,11 @@ test('backup export, import and reset round-trip', async ({ page }) => {
   await page.locator('#backup-file').setInputFiles(importFile)
   const confirmImport = page.getByRole('dialog', { name: 'Replace your data with this backup?' })
   await expect(confirmImport).toBeVisible()
+  await expect(confirmImport.locator('.dialog-panel > .dialog-body')).toHaveCSS(
+    'padding-left',
+    '22px',
+  )
+  await expect(confirmImport.locator('.dialog-panel > .dialog-body')).toHaveCSS('display', 'block')
   await expect(confirmImport).toContainText('All current Raha data will be replaced')
   await expect(confirmImport).toContainText('File:')
   await confirmImport.getByRole('button', { name: 'Replace data' }).click()
