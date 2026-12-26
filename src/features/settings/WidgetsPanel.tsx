@@ -7,6 +7,7 @@ import {
   Link2,
   type LucideIcon,
   Newspaper,
+  NotebookPen,
   RotateCcw,
   Wifi,
 } from 'lucide-react'
@@ -34,6 +35,7 @@ const WIDGET_ICONS: Record<WidgetId, LucideIcon> = {
   markets: ChartLine,
   companion: Heart,
   network: Wifi,
+  notes: NotebookPen,
 }
 
 export function WidgetsPanel() {

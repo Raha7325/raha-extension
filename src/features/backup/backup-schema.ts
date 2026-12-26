@@ -2,6 +2,7 @@ import { type CompanionState, normalizeCompanion } from '@/features/companion/co
 import { type LayoutState, WIDGET_IDS } from '@/features/layout/grid-engine'
 import { normalizeLayout } from '@/features/layout/layout-store'
 import { type LinksState, normalizeLinks } from '@/features/links/links-store'
+import { type NotesState, normalizeNotes } from '@/features/notes/notes-store'
 import { type FeedsState, normalizeFeeds } from '@/features/reading/feeds-store'
 import { normalizeSettings, type Settings } from '@/features/settings/settings'
 
@@ -35,6 +36,7 @@ export interface BackupData {
   links: LinksState
   feeds: FeedsState
   companion: CompanionState
+  notes: NotesState
   wallpaper: BackupWallpaper | null
 }
 
@@ -42,6 +44,8 @@ export interface ImportSummary {
   shortcuts: number
   feeds: number
   moodDays: number
+  todos: number
+  hasNote: boolean
   visibleWidgets: number
   hasWallpaper: boolean
 }
@@ -95,6 +99,7 @@ export function validateBackup(raw: unknown, todayKey: string): ImportResult {
   const linksRaw = data.links
   const feedsRaw = data.feeds
   const companionRaw = data.companion
+  const notesRaw = data.notes
   const validSlices =
     isRecord(settingsRaw) &&
     isRecord(layoutRaw) &&
@@ -103,7 +108,8 @@ export function validateBackup(raw: unknown, todayKey: string): ImportResult {
     Array.isArray(linksRaw.items) &&
     isRecord(feedsRaw) &&
     Array.isArray(feedsRaw.items) &&
-    isRecord(companionRaw)
+    isRecord(companionRaw) &&
+    (notesRaw === undefined || isRecord(notesRaw))
   if (!validSlices) return { ok: false, errors: ['invalidData'] }
 
   const settings = normalizeSettings(settingsRaw)
@@ -111,6 +117,7 @@ export function validateBackup(raw: unknown, todayKey: string): ImportResult {
   const links = normalizeLinks(linksRaw)
   const feeds = normalizeFeeds(feedsRaw)
   const companion = normalizeCompanion(companionRaw, todayKey)
+  const notes = normalizeNotes(notesRaw)
 
   const errors: ImportErrorCode[] = []
   let wallpaper: BackupWallpaper | null = null
@@ -164,13 +171,15 @@ export function validateBackup(raw: unknown, todayKey: string): ImportResult {
     shortcuts: links.items.length,
     feeds: feeds.items.length,
     moodDays: Object.keys(companion.moodHistory).length,
+    todos: notes.todos.length,
+    hasNote: notes.note.trim().length > 0,
     visibleWidgets: WIDGET_IDS.filter((id) => layout.widgets[id].visible).length,
     hasWallpaper: wallpaper !== null,
   }
 
   return {
     ok: true,
-    data: { settings, layout, links, feeds, companion, wallpaper },
+    data: { settings, layout, links, feeds, companion, notes, wallpaper },
     summary,
     wallpaperBlob,
   }

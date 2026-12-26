@@ -42,6 +42,8 @@ export const en = {
   'widget.network.title': 'Network',
   'widget.network.desc':
     'Your public IP address and connection latency, fetched only when you turn it on.',
+  'widget.notes.title': 'Notes & tasks',
+  'widget.notes.desc': 'A notepad and a to-do list that stay on this device.',
 
   'search.placeholder': 'Search the web or type a URL',
   'search.engineLabel': 'Search engine',
@@ -271,6 +273,19 @@ export const en = {
   'network.latencyLabel': 'Latency',
   'network.latencyValue': '{value} ms',
 
+  'notes.tabsAria': 'Notes and tasks',
+  'notes.tab.notes': 'Notes',
+  'notes.tab.todos': 'Tasks',
+  'notes.noteLabel': 'Note',
+  'notes.notePlaceholder': 'Write something to remember…',
+  'notes.todoLabel': 'New task',
+  'notes.todoPlaceholder': 'Add a task…',
+  'notes.addTodo': 'Add task',
+  'notes.todoListAria': 'Tasks',
+  'notes.todosEmpty': 'No tasks yet.',
+  'notes.deleteTodoAria': 'Delete task: {text}',
+  'notes.todoLimit': 'Task list is full.',
+
   'companion.defaultName': 'Mochi',
   'companion.moodPrompt': 'How are you today?',
   'companion.caption': '{mood} · Day {n} together',
@@ -445,7 +460,7 @@ export const en = {
 
   'settings.data.exportTitle': 'Export a backup',
   'settings.data.exportBody':
-    'Settings, layout, links, feeds, moods and custom wallpaper. Online caches excluded.',
+    'Settings, layout, links, feeds, moods, notes, tasks and custom wallpaper. Online caches excluded.',
   'settings.data.export': 'Download backup',
   'settings.data.exported': 'Backup file created.',
   'settings.data.exportError': 'Couldn’t create the backup file.',
@@ -462,6 +477,8 @@ export const en = {
   'settings.data.summaryShortcuts': '{count} shortcuts',
   'settings.data.summaryFeeds': '{count} feeds',
   'settings.data.summaryMoods': '{count} days of mood',
+  'settings.data.summaryNote': 'Includes a note',
+  'settings.data.summaryTodos': '{count} tasks',
   'settings.data.summaryWallpaper': 'Includes a custom wallpaper',
   'settings.data.summaryNoWallpaper': 'No custom wallpaper',
   'settings.data.summaryLayout': '{count} widgets in the layout',

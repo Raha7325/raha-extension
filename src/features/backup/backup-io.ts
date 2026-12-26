@@ -5,6 +5,7 @@ import { LINKS_KEY, normalizeLinks } from '@/features/links/links-store'
 import { CURRENCIES_CACHE_KEY, MARKETS_CACHE_KEY } from '@/features/markets/frankfurter'
 import { IRAN_MARKET_CACHE_KEY } from '@/features/markets/iran-market'
 import { NETWORK_CACHE_KEY } from '@/features/network/network-api'
+import { NOTES_KEY, normalizeNotes } from '@/features/notes/notes-store'
 import { FEEDS_CACHE_KEY, FEEDS_KEY, normalizeFeeds } from '@/features/reading/feeds-store'
 import { normalizeSettings, SETTINGS_KEY } from '@/features/settings/settings'
 import { WEATHER_CACHE_KEY } from '@/features/weather/weather-api'
@@ -43,6 +44,7 @@ export async function createBackup(now: Date = new Date()): Promise<BackupFile> 
   const links = normalizeLinks(all[LINKS_KEY])
   const feeds = normalizeFeeds(all[FEEDS_KEY])
   const companion = normalizeCompanion(all[COMPANION_KEY], todayKey)
+  const notes = normalizeNotes(all[NOTES_KEY])
 
   let wallpaper: BackupWallpaper | null = null
   const stored = await getStoredWallpaper()
@@ -68,7 +70,7 @@ export async function createBackup(now: Date = new Date()): Promise<BackupFile> 
     app: BACKUP_APP,
     schema: BACKUP_SCHEMA,
     exportedAt: now.toISOString(),
-    data: { settings, layout, links, feeds, companion, wallpaper },
+    data: { settings, layout, links, feeds, companion, notes, wallpaper },
   }
 }
 
@@ -112,6 +114,7 @@ export async function applyBackupImport(
   await writeStored(LINKS_KEY, data.links)
   await writeStored(FEEDS_KEY, data.feeds)
   await writeStored(COMPANION_KEY, data.companion)
+  await writeStored(NOTES_KEY, data.notes)
   if (data.wallpaper && wallpaperBlob) {
     await putStoredWallpaper({
       blob: wallpaperBlob,

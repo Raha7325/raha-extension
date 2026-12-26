@@ -44,6 +44,8 @@ export const fa: Record<MessageKey, string> = {
   'widget.companion.desc': 'یک حیوان خانگی کوچک و ثبت حال روزانه، کاملاً روی همین دستگاه.',
   'widget.network.title': 'شبکه',
   'widget.network.desc': 'نشانی IP عمومی و تأخیر اتصال، فقط وقتی خودت روشنش کنی.',
+  'widget.notes.title': 'یادداشت و کارها',
+  'widget.notes.desc': 'دفترچه‌ای برای نوشتن و فهرستی برای کارها، روی همین دستگاه.',
 
   'search.placeholder': 'جستجو در وب یا وارد کردن نشانی',
   'search.engineLabel': 'موتور جستجو',
@@ -271,6 +273,19 @@ export const fa: Record<MessageKey, string> = {
   'network.latencyLabel': 'تأخیر',
   'network.latencyValue': '{value} میلی‌ثانیه',
 
+  'notes.tabsAria': 'یادداشت‌ها و کارها',
+  'notes.tab.notes': 'یادداشت‌ها',
+  'notes.tab.todos': 'کارها',
+  'notes.noteLabel': 'یادداشت',
+  'notes.notePlaceholder': 'چیزی برای یادآوری بنویس…',
+  'notes.todoLabel': 'کار تازه',
+  'notes.todoPlaceholder': 'یک کار اضافه کن…',
+  'notes.addTodo': 'افزودن کار',
+  'notes.todoListAria': 'فهرست کارها',
+  'notes.todosEmpty': 'هنوز کاری نیست.',
+  'notes.deleteTodoAria': 'حذف کار: {text}',
+  'notes.todoLimit': 'فهرست کارها پر است.',
+
   'companion.defaultName': 'موچی',
   'companion.moodPrompt': 'حال امروزت چطوره؟',
   'companion.caption': '{mood} · روز {n} با هم',
@@ -446,7 +461,7 @@ export const fa: Record<MessageKey, string> = {
 
   'settings.data.exportTitle': 'خروجی گرفتن از داده‌ها',
   'settings.data.exportBody':
-    'تنظیمات، چیدمان، میان‌برها، فیدها، حال‌ها و پس‌زمینهٔ سفارشی. داده‌های موقت آنلاین نه.',
+    'تنظیمات، چیدمان، میان‌برها، فیدها، حال‌ها، یادداشت‌ها، کارها و پس‌زمینهٔ سفارشی. داده‌های موقت آنلاین نه.',
   'settings.data.export': 'دریافت فایل پشتیبان',
   'settings.data.exported': 'فایل پشتیبان ساخته شد.',
   'settings.data.exportError': 'ساخت فایل پشتیبان ممکن نشد.',
@@ -462,6 +477,8 @@ export const fa: Record<MessageKey, string> = {
   'settings.data.summaryShortcuts': '{count} میان‌بر',
   'settings.data.summaryFeeds': '{count} فید',
   'settings.data.summaryMoods': '{count} روز ثبت حال',
+  'settings.data.summaryNote': 'شامل یک یادداشت',
+  'settings.data.summaryTodos': '{count} کار',
   'settings.data.summaryWallpaper': 'تصویر پس‌زمینهٔ سفارشی دارد',
   'settings.data.summaryNoWallpaper': 'تصویر پس‌زمینهٔ سفارشی ندارد',
   'settings.data.summaryLayout': '{count} ویجت در چیدمان',

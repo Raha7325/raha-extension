@@ -14,6 +14,7 @@ import { CompanionCard } from '@/features/companion/CompanionCard'
 import { LinksCard } from '@/features/links/LinksCard'
 import { MarketsCard } from '@/features/markets/MarketsCard'
 import { NetworkCard } from '@/features/network/NetworkCard'
+import { NotesCard } from '@/features/notes/NotesCard'
 import { ReadingCard } from '@/features/reading/ReadingCard'
 import { WeatherCard } from '@/features/weather/WeatherCard'
 import { type MessageKey, useI18n } from '@/lib/i18n'
@@ -45,6 +46,7 @@ const WIDGET_COMPONENTS: Record<WidgetId, ComponentType> = {
   markets: MarketsCard,
   companion: CompanionCard,
   network: NetworkCard,
+  notes: NotesCard,
 }
 
 type Geometry = PointerGeometry
