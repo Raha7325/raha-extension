@@ -65,7 +65,7 @@ test('unpacked extension overrides new tab, keeps minimal permissions and makes 
     await page.reload()
     await expect(page.locator('html')).toHaveAttribute('lang', 'fa')
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
-    await expect(page.locator('.weather-card')).toContainText('هوای امروز')
+    await expect(page.locator('.weather-card')).toContainText('انتخاب شهر')
 
     const stored = (await page.evaluate('chrome.storage.local.get("raha.settings")')) as {
       'raha.settings'?: { language?: string }
