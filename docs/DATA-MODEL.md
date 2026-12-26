@@ -6,7 +6,7 @@ Everything Raha persists, where it lives, what limits apply, and how values are 
 
 | Backend | Used when | Details |
 | --- | --- | --- |
-| `chrome.storage.local` | Real extension | Keys prefixed `raha.` — settings, layout, links, feeds, companion, and four cache keys. `onChanged` events keep open tabs in sync. |
+| `chrome.storage.local` | Real extension | Keys prefixed `raha.` — settings, layout, links, feeds, companion, and five cache keys. `onChanged` events keep open tabs in sync. |
 | IndexedDB database `raha`, version 1, object store `wallpapers` | Real extension and preview | One key: `custom` → `{ blob: Blob, width: number, height: number }`. No other records. Created by `src/lib/idb.ts`. |
 | `localStorage` keys `raha.preview.<sliceKey>` | Preview mode (no `chrome.storage`) | Used by Playwright and the static preview. An in-memory Map is the fallback when `localStorage` throws. Same-tab change events use `window` CustomEvent `raha-storage:<sliceKey>`; cross-tab uses native `storage` events. |
 
@@ -25,6 +25,7 @@ Preview keys look like `raha.preview.raha.settings`, `raha.preview.raha.cache.we
 | `MARKETS_CACHE_KEY` | `raha.cache.markets` | `MarketsCache \| null` | `normalizeMarketsCache` (`frankfurter.ts`) | no |
 | `CURRENCIES_CACHE_KEY` | `raha.cache.currencies` | `CurrenciesCache \| null` | `normalizeCurrenciesCache` (`frankfurter.ts`) | no |
 | `FEEDS_CACHE_KEY` | `raha.cache.feeds` | `FeedCache` | `normalizeFeedCache` (`feeds-store.ts`) | no |
+| `NETWORK_CACHE_KEY` | `raha.cache.network` | `NetworkCache \| null` | `normalizeNetworkCache` (`network-api.ts`) | no |
 
 Custom wallpaper lives in IndexedDB (above), not under a storage key; `Settings.appearance.wallpaperId === 'custom'` references it. `raha.cache.*` keys are removed by the Privacy panel's "Clear online caches" and by `applyBackupImport`; `resetAllData` removes **all** `raha.*` keys and the IDB entry.
 
@@ -66,6 +67,7 @@ interface Settings {
   reading: { maxItems: number }                // integer clamped 3..12, default 6
   companion: { name: string }                  // default localized: 'Mochi' (en) / 'موچی' (fa), max 24
   links: { showBookmarks: boolean }            // default false; mirrors granted bookmarks permission
+  network: { enabled: boolean }                // default false; Network widget opt-in (also needs api.ipmyp.ir host permission)
 }
 
 interface City {
@@ -88,6 +90,7 @@ interface City {
 - `weather.enabled` can only be `true` when `weather.city` normalizes to a valid city. The city's timezone falls back to `'UTC'` if invalid. Weather does **not** require a clock timezone sync; that's an explicit checkbox in the dialog.
 - `markets.base` must match `/^[A-Z]{3}$/` after uppercasing; otherwise `'USD'`. Quotes are uppercased, filtered to 3-letter codes, deduplicated, exclude the base, truncated to 4; if none remain, the first two codes from `BUILTIN_CURRENCIES` other than the base are used.
 - `reading.maxItems` is rounded and clamped 3..12, default 6 on non-finite input.
+- `network.enabled` accepts only a boolean, default `false`. Actual fetching additionally requires the optional `https://api.ipmyp.ir/*` host permission; if that permission is missing while enabled, `NetworkCard` turns the flag back off.
 - Defaults use `settings.version = 1`; `version` is ignored when normalizing (no migration layer yet — see §10).
 
 `Theme`, palette, scene and language constants live in `src/features/appearance/palettes.ts`, `src/features/search/engines.ts` and `settings.ts` (`LANGUAGE_SETTINGS`, `CALENDAR_PRIMARY_MODES`, `WEATHER_UNITS`, `BUILTIN_CURRENCIES`). When adding an enum value, update both the constant array and the matching type/normalizer; `SETTINGS` normalizers reject unknown values silently.
@@ -98,7 +101,7 @@ interface City {
 interface Rect { x: number; y: number; w: number; h: number }        // 0-based grid cells, integers
 interface WidgetPlacement extends Rect { visible: boolean }
 interface LayoutState { version: 1; widgets: Record<WidgetId, WidgetPlacement> }
-type WidgetId = 'clock' | 'weather' | 'calendar' | 'links' | 'reading' | 'markets' | 'companion'
+type WidgetId = 'clock' | 'weather' | 'calendar' | 'links' | 'reading' | 'markets' | 'companion' | 'network'
 ```
 
 `WIDGET_IDS` is the canonical order (used for tie-breaks and DOM order during editing). Limits (`WIDGET_LIMITS` in `grid-engine.ts`):
@@ -107,11 +110,12 @@ type WidgetId = 'clock' | 'weather' | 'calendar' | 'links' | 'reading' | 'market
 | --- | --- | --- | --- |
 | clock | 0,0,4,3 | 3×2 | 12×4 |
 | weather | 4,0,4,3 | 3×2 | 8×4 |
-| calendar | 8,0,4,6 | 3×5 | 6×8 |
+| calendar | 4,3,4,5 | 3×5 | 6×8 |
 | links | 0,3,4,3 | 3×2 | 12×5 |
-| reading | 4,3,4,7 | 3×4 | 12×10 |
+| reading | 8,0,4,6 | 3×4 | 12×10 |
 | markets | 0,6,4,4 | 3×3 | 8×6 |
 | companion | 8,6,4,4 | 3×3 | 8×5 |
+| network | 4,8,4,2 | 3×2 | 8×4 |
 
 Constants: `GRID_COLS = 12`, `MAX_ROWS = 24`, `ROW_UNIT = 64` (px), `GRID_GAP = 14` (px). Default layout occupies rows 0..9 (10 rows). Visible widgets must not overlap; hidden widgets keep their remembered rect and are ignored for collisions.
 
@@ -149,7 +153,7 @@ interface FeedCache { version: 1; entries: Record<string, FeedCacheEntry> } // M
 - `FeedCache`: `normalizeFeedCache` walks `raw.entries` (max 60 keys, sliced to 80 chars); per entry `fetchedAt` finite else 0, `items` array up to 30 validated (`title` non-empty plain ≤200, `link` valid http(s), `publishedAt` parsed to ISO or null, `summary` whitespace-collapsed ≤240, id fallback link), `error` boolean. Invalid entries are skipped. Cache entries for removed feeds are deleted explicitly by the dialog; stale entries are harmless.
 - **Reading cache semantics (runtime, not just stored shape):** cache is keyed by feed id, not URL. `refreshFeedEntry` returns `{ ok: true, entry }` on parse success or `{ ok: false }` on any failure; `mergeFeedCache(previous, feedId, result)` writes a success entry or, on failure, `{ fetchedAt: Date.now(), items: existing?.items ?? [], error: true }` (so old items survive and the entry counts as attempted for TTL purposes). `removeFeedEntry` deletes one key. `ReadingCard` collects items from all feeds, attaches `feedId`/`feedTitle` (`feed.title || hostOf(feed.url)`), sorts newest-first (null dates last), dedupes by link, then slices `settings.reading.maxItems`.
 
-## 7. Caches (weather, markets, currencies)
+## 7. Caches (weather, markets, currencies, network)
 
 ### Weather
 
@@ -180,6 +184,17 @@ interface CurrenciesCache { version: 1; fetchedAt: number; currencies: Record<st
 - `MarketSeries` comes from `parseSeries`: dates in `rates` sorted lexicographically (YYYY-MM-DD); per quote, points with finite positive values; `rate` = latest, `previous` = second-latest or null, `changePct = (rate / previous − 1) × 100` or null, `spark` = last ≤14 values; `latestDate` = max date among all quotes with data. If no quote has data → throws `invalid-series` (treated as fetch error; cache untouched).
 - `normalizeMarketsCache`: requires key, finite positive `fetchedAt`, series object with non-empty valid `pairs` (≤8 entries, quote `/^[A-Z]{3}$/`, numeric fields finite or null, spark finite numbers ≤30). `normalizeCurrenciesCache` requires finite `fetchedAt` and at least one valid 3-letter code → trimmed name (≤80).
 - Currencies list is fetched only when the Markets edit dialog opens and its cache is stale or missing; fallback names come from `FALLBACK_CURRENCIES` (30 currencies).
+
+### Network
+
+```ts
+interface NetworkData { ip: string; latencyMs: number }
+interface NetworkCache { version: 1; key: 'ip'; fetchedAt: number; data: NetworkData }
+```
+
+- Key is always `'ip'`; TTL 5 min (`NETWORK_TTL_MS`). `fetchedAt` is epoch ms; `latencyMs` is the rounded HTTP round-trip to `https://api.ipmyp.ir/` measured with `performance.now()` (0..120000 accepted, clamped by normalizer; not ICMP ping).
+- `normalizeNetworkCache` returns `null` unless `key === 'ip'`, `fetchedAt` is finite > 0, `data.ip` is a valid IPv4 or IPv6 string (trimmed plain-text response) and `latencyMs` is a finite number in range.
+- `NetworkCard` writes the cache only on a successful fetch and keeps stale data on failure with a `.data-flag` marker. The cache is cleared by “Clear online caches” and backup import.
 
 ## 8. Companion
 
@@ -245,6 +260,7 @@ interface BackupFile {
 | `FEEDS_TTL_MS` | 15 min | `reading/feeds-api.ts` |
 | `WEATHER_TTL_MS` | 20 min | `weather/weather-api.ts` |
 | `MARKET_TTL_MS` / `CURRENCIES_TTL_MS` | 6 h / 7 days | `markets/frankfurter.ts` |
+| `NETWORK_TTL_MS` | 5 min | `network/network-api.ts` |
 | `MAX_MOOD_HISTORY_DAYS` | 730 | `companion/companion-store.ts` |
 | `reading.maxItems` | 3..12, default 6 | `settings.ts` |
 | `MAX_WALLPAPER_UPLOAD_BYTES` / `MAX_WALLPAPER_EDGE` | 12 MB / 2560 px | `appearance/upload.ts` |

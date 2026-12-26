@@ -3,6 +3,15 @@ import { displayHost, normalizeHttpUrl, uid } from '@/lib/url'
 
 export const LINKS_KEY = 'raha.links'
 export const MAX_MANUAL_LINKS = 16
+export const MAX_LINK_COLUMNS = 6
+
+export function linkGridColumns(total: number): number {
+  const count = Math.max(0, Math.floor(total))
+  if (count <= 1) return 1
+  if (count === 2) return 2
+  const rows = count <= 8 ? 2 : 3
+  return Math.min(MAX_LINK_COLUMNS, Math.ceil(count / rows))
+}
 
 export interface Shortcut {
   id: string

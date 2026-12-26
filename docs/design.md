@@ -548,7 +548,7 @@ Defaults chosen; flag any you want changed before or during the build:
 
 ## 11. Implementation notes (post-build)
 
-Status: implemented and verified against Revision 2. Automated checks: 119 unit tests and 12 Playwright tests (see README › Verification for the exact coverage).
+Status: implemented and verified against Revision 2. Automated checks: 126 unit tests and 14 Playwright tests (see README › Verification for the exact coverage).
 
 Small deltas made while building:
 
@@ -558,3 +558,7 @@ Small deltas made while building:
 - Import validation requires all five data slices (settings, layout, links, feeds, companion) to be present and structurally valid; individual fields are then normalized. Backup wallpaper mime types are restricted to WebP, JPEG and PNG.
 - Reading caches up to 30 items per feed; the card shows `reading.maxItems` (default 6). Markets derives the 14-day sparkline and daily change from Frankfurter’s date-range series.
 - Weather and markets were verified against the live APIs from the loaded extension origin without host permissions (CORS `*`), so no optional host permission is needed for them.
+- Added the opt-in **Network** widget (IP + latency from `api.ipmyp.ir`, 5-minute cache, optional host permission for that origin because the endpoint has no CORS headers) as an eighth widget.
+- Default layout keeps 10 rows: calendar moved/shrunk to 4×5 and reading to 4×6 in three 4-column stacks so Network at 4×2 fits at 1440×900 without scrolling; existing saved layouts normalize by adding Network and may reset layout to adopt it.
+- Quick links wraps into two or three balanced rows (default five links as 3+2) instead of a single row; Persian bookmark wording consistently uses **بوک‌مارک**.
+- Grid pointer drag and resize math now mirrors for RTL (`layout/pointer-math.ts`), with unit and Playwright coverage.

@@ -28,7 +28,7 @@ test('unpacked extension overrides new tab, keeps minimal permissions and makes 
     await page.goto('chrome://newtab/')
     await expect(page).toHaveURL(/^chrome-extension:\/\/[a-p]{32}\/newtab\.html$/)
     await expect(page).toHaveTitle('Raha')
-    await expect(page.locator('.widget-shell')).toHaveCount(7)
+    await expect(page.locator('.widget-shell')).toHaveCount(8)
     await expect(page.locator('.weather-card')).toContainText("Today's weather")
     await expect(page.locator('.market-card')).toContainText('ECB reference rates')
     await expect(page.locator('.reading-card')).toContainText('Your feeds, without the algorithm')

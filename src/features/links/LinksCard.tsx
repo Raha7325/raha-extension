@@ -1,5 +1,5 @@
 import { Lock, Pencil, Plus } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { type CSSProperties, useEffect, useState } from 'react'
 import { Button } from '@/components/ui/Button'
 import { useSettings } from '@/features/settings/SettingsProvider'
 import { useI18n } from '@/lib/i18n'
@@ -8,7 +8,7 @@ import { useStorageSlice } from '@/lib/storage'
 import { useBookmarkLinks } from './bookmarks'
 import { LinkIcon } from './LinkIcon'
 import { LinksDialog } from './LinksDialog'
-import { LINKS_KEY, normalizeLinks } from './links-store'
+import { LINKS_KEY, linkGridColumns, normalizeLinks } from './links-store'
 
 export function LinksCard() {
   const { settings, update } = useSettings()
@@ -35,6 +35,7 @@ export function LinksCard() {
 
   const manual = linksSlice.value.items
   const total = manual.length + bookmarks.length
+  const gridStyle = { '--link-cols': linkGridColumns(total) } as CSSProperties
 
   return (
     <section className="glass-card widget-card links-card">
@@ -62,7 +63,7 @@ export function LinksCard() {
         </div>
       ) : (
         <div className="links-scroll scroll-thin">
-          <div className="link-grid">
+          <div className="link-grid" style={gridStyle}>
             {manual.map((item) => (
               <a
                 key={item.id}

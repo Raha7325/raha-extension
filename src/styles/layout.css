@@ -494,6 +494,10 @@ html[dir="rtl"] .search-pill {
   color: var(--accent-strong);
 }
 
+html[dir="rtl"] .resize-handle {
+  cursor: nesw-resize;
+}
+
 .empty-widgets {
   padding: 28px;
   border-radius: 22px;

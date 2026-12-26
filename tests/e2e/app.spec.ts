@@ -69,12 +69,19 @@ test('fresh load renders all widgets with zero external requests and no errors',
 
   await page.goto('/newtab.html')
 
-  await expect(page.locator('.widget-shell')).toHaveCount(7)
+  await expect(page.locator('.widget-shell')).toHaveCount(8)
   await expect(page.locator('.weather-card')).toContainText("Today's weather")
   await expect(page.locator('.reading-card')).toContainText('Your feeds, without the algorithm')
   await expect(page.locator('.market-card')).toContainText('ECB reference rates')
+  await expect(page.locator('.network-card')).toContainText('Your IP and latency')
   await expect(page.locator('.calendar-card, .cal-card')).toBeVisible()
   await expect(page.locator('.clock-card .clock-time')).not.toBeEmpty()
+  const linkRows = await page
+    .locator('.link-tile-link')
+    .evaluateAll((tiles) => [
+      ...new Set(tiles.map((tile) => Math.round(tile.getBoundingClientRect().top))),
+    ])
+  expect(linkRows.length).toBe(2)
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
   expect(external).toEqual([])
   expect(errors).toEqual([])
@@ -188,7 +195,7 @@ test('layout edit mode moves, resizes, hides and persists', async ({ page }) => 
 
   await page.locator('.top-ctrl').first().click()
   await expect(page.locator('.edit-helper')).toBeVisible()
-  await expect(page.locator('.widget-shell.is-editing')).toHaveCount(7)
+  await expect(page.locator('.widget-shell.is-editing')).toHaveCount(8)
 
   const clock = page.locator('[data-widget="clock"]')
   const clockBox = await clock.boundingBox()
@@ -227,7 +234,7 @@ test('layout edit mode moves, resizes, hides and persists', async ({ page }) => 
 
   // Hide the companion widget with its overlay button.
   await page.locator('[data-widget="companion"] .edit-hide').click()
-  await expect(page.locator('.widget-shell')).toHaveCount(6)
+  await expect(page.locator('.widget-shell')).toHaveCount(7)
   const hidden = await readLayout()
   expect(hidden.widgets.companion.visible).toBe(false)
 
@@ -235,7 +242,7 @@ test('layout edit mode moves, resizes, hides and persists', async ({ page }) => 
   await expect(page.locator('.edit-helper')).toHaveCount(0)
 
   await page.reload()
-  await expect(page.locator('.widget-shell')).toHaveCount(6)
+  await expect(page.locator('.widget-shell')).toHaveCount(7)
   await expect(page.locator('[data-widget="clock"]')).toHaveAttribute(
     'style',
     /grid-area:\s*4\s*\/\s*2\s*\/\s*span\s*3\s*\/\s*span\s*4/,
@@ -250,8 +257,87 @@ test('layout edit mode moves, resizes, hides and persists', async ({ page }) => 
   const companionRow = page.locator('.widget-toggle-row', { hasText: 'Pet & mood' })
   await companionRow.getByRole('switch').click()
   await closeSettings(page)
-  await expect(page.locator('.widget-shell')).toHaveCount(7)
+  await expect(page.locator('.widget-shell')).toHaveCount(8)
   await expect(page.locator('[data-widget="companion"]')).toBeVisible()
+})
+
+test('network opt-in: fetches IP and latency once, cached on reload', async ({ page }) => {
+  let calls = 0
+  await page.route('https://api.ipmyp.ir/**', async (route) => {
+    calls += 1
+    await route.fulfill({
+      status: 200,
+      headers: { 'access-control-allow-origin': '*', 'content-type': 'text/plain; charset=utf-8' },
+      body: '46.100.12.145\n',
+    })
+  })
+
+  await page.goto('/newtab.html')
+  expect(calls).toBe(0)
+  await expect(page.locator('.network-card')).toContainText('Your IP and latency')
+  await page.locator('.network-card').getByRole('button', { name: 'Turn on network' }).click()
+  await expect(page.locator('.network-card')).toContainText('46.100.12.145')
+  await expect(page.locator('.network-card')).toContainText('ms')
+  expect(calls).toBe(1)
+
+  // The Privacy tab lists the host and mirrors the opt-in state.
+  await openSettings(page)
+  await page.locator('.settings-tab').nth(3).click()
+  await expect(page.locator('.privacy-table')).toContainText('api.ipmyp.ir')
+  await expect(
+    page.locator('.settings-content').getByRole('switch', { name: 'Network is allowed to fetch' }),
+  ).toHaveAttribute('aria-checked', 'true')
+  await closeSettings(page)
+
+  await page.reload()
+  await expect(page.locator('.network-card')).toContainText('46.100.12.145')
+  await page.waitForTimeout(300)
+  expect(calls).toBe(1)
+
+  await page.locator('.network-card').getByRole('button', { name: 'Refresh network info' }).click()
+  await expect.poll(() => calls).toBe(2)
+})
+
+test('layout drag and resize mirror in RTL', async ({ page }) => {
+  await page.goto('/newtab.html')
+  await openSettings(page)
+  await page.selectOption('#settings-language', 'fa')
+  await closeSettings(page)
+  await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
+  await page.locator('.top-ctrl').first().click()
+
+  const gridBox = await page.locator('.bento-grid').boundingBox()
+  if (!gridBox) throw new Error('grid missing')
+  const colStep = (gridBox.width - 11 * 14) / 12 + 14
+  const clock = page.locator('[data-widget="clock"]')
+  const clockBox = await clock.boundingBox()
+  if (!clockBox) throw new Error('clock missing')
+  const startX = clockBox.x + clockBox.width / 2
+  const startY = clockBox.y + clockBox.height / 2
+  await page.mouse.move(startX, startY)
+  await page.mouse.down()
+  await page.mouse.move(startX - 2 * colStep, startY, { steps: 14 })
+  await page.mouse.up()
+  const moved = await page.evaluate(() =>
+    JSON.parse(localStorage.getItem('raha.preview.raha.layout') ?? 'null'),
+  )
+  expect(moved.widgets.clock).toMatchObject({ x: 2, y: 0, w: 4, h: 3 })
+
+  // The resize handle sits on the inline-end (left) edge in RTL; dragging left grows width.
+  const weather = page.locator('[data-widget="weather"]')
+  const handle = weather.locator('.resize-handle')
+  const handleBox = await handle.boundingBox()
+  if (!handleBox) throw new Error('resize handle missing')
+  const handleX = handleBox.x + handleBox.width / 2
+  const handleY = handleBox.y + handleBox.height / 2
+  await page.mouse.move(handleX, handleY)
+  await page.mouse.down()
+  await page.mouse.move(handleX - colStep, handleY, { steps: 14 })
+  await page.mouse.up()
+  const resized = await page.evaluate(() =>
+    JSON.parse(localStorage.getItem('raha.preview.raha.layout') ?? 'null'),
+  )
+  expect(resized.widgets.weather.w).toBe(5)
 })
 
 test('movement that would pass the 24-row cap is rejected', async ({ page }) => {
@@ -259,12 +345,13 @@ test('movement that would pass the 24-row cap is rejected', async ({ page }) => 
   await page.locator('.top-ctrl').first().click()
   const reading = page.locator('[data-widget="reading"]')
   await reading.focus()
-  // Reading starts at y=3 with h=7, so y=17 is the lowest valid position.
+  // Reading pushes companion down column 8-11 until the 4-row companion reaches row 24.
   for (let i = 0; i < 30; i += 1) await page.keyboard.press('ArrowDown')
   const layout = await page.evaluate(() =>
     JSON.parse(localStorage.getItem('raha.preview.raha.layout') ?? 'null'),
   )
-  expect(layout.widgets.reading).toMatchObject({ x: 4, y: 17, w: 4, h: 7 })
+  expect(layout.widgets.reading).toMatchObject({ x: 8, y: 14, w: 4, h: 6 })
+  expect(layout.widgets.companion.y + layout.widgets.companion.h).toBe(24)
   expect(layout.widgets.reading.y + layout.widgets.reading.h).toBeLessThanOrEqual(24)
 })
 
@@ -305,7 +392,7 @@ test('weather opt-in: geocoding only in dialog, forecast once, cached on reload'
   })
 
   await page.goto('/newtab.html')
-  await expect(page.locator('.widget-shell')).toHaveCount(7)
+  await expect(page.locator('.widget-shell')).toHaveCount(8)
   expect(geocodeCalls).toBe(0)
   expect(forecastCalls).toBe(0)
 

@@ -2,8 +2,10 @@ import { useState } from 'react'
 import { Button } from '@/components/ui/Button'
 import { SwitchRow } from '@/components/ui/Switch'
 import { clearOnlineCaches } from '@/features/backup/backup-io'
+import { NETWORK_ORIGIN } from '@/features/network/network-api'
 import { FEEDS_KEY, normalizeFeeds } from '@/features/reading/feeds-store'
 import { type MessageKey, useI18n } from '@/lib/i18n'
+import { removeOriginAccess, requestOriginAccess } from '@/lib/permissions'
 import { useStorageSlice } from '@/lib/storage'
 import { useSettings } from './SettingsProvider'
 
@@ -29,6 +31,11 @@ const REQUEST_ROWS: ReadonlyArray<[MessageKey, MessageKey, MessageKey]> = [
     'settings.privacy.reqReadingWhen',
   ],
   [
+    'settings.privacy.reqNetwork',
+    'settings.privacy.reqNetworkWhere',
+    'settings.privacy.reqNetworkWhen',
+  ],
+  [
     'settings.privacy.reqFavicon',
     'settings.privacy.reqFaviconWhere',
     'settings.privacy.reqFaviconWhen',
@@ -47,9 +54,35 @@ export function PrivacyPanel() {
   const feedsSlice = useStorageSlice(FEEDS_KEY, normalizeFeeds)
   const [cleared, setCleared] = useState(false)
   const [clearing, setClearing] = useState(false)
+  const [networkBusy, setNetworkBusy] = useState(false)
+  const [networkDenied, setNetworkDenied] = useState(false)
 
   const weatherCity = settings.weather.city
   const feedHosts = Array.from(new Set(feedsSlice.value.items.map((feed) => feed.origin)))
+
+  const setNetworkEnabled = async (next: boolean) => {
+    if (networkBusy) return
+    setNetworkDenied(false)
+    if (!next) {
+      update((previous) => ({
+        ...previous,
+        network: { ...previous.network, enabled: false },
+      }))
+      await removeOriginAccess(NETWORK_ORIGIN)
+      return
+    }
+    setNetworkBusy(true)
+    const granted = await requestOriginAccess(NETWORK_ORIGIN)
+    setNetworkBusy(false)
+    if (granted) {
+      update((previous) => ({
+        ...previous,
+        network: { ...previous.network, enabled: true },
+      }))
+    } else {
+      setNetworkDenied(true)
+    }
+  }
 
   const handleClear = async () => {
     setClearing(true)
@@ -90,6 +123,19 @@ export function PrivacyPanel() {
             }))
           }
         />
+        <SwitchRow
+          label={t('settings.privacy.networkToggle')}
+          checked={settings.network.enabled}
+          disabled={networkBusy}
+          onChange={(next) => {
+            void setNetworkEnabled(next)
+          }}
+        />
+        {networkDenied ? (
+          <p className="field-error" role="status">
+            {t('network.permissionDenied')}
+          </p>
+        ) : null}
         <div className="privacy-feeds">
           <span className="label">{t('settings.privacy.feedsTitle')}</span>
           {feedHosts.length === 0 ? (

@@ -3,6 +3,7 @@ import { COMPANION_KEY, normalizeCompanion } from '@/features/companion/companio
 import { LAYOUT_KEY, normalizeLayout } from '@/features/layout/layout-store'
 import { LINKS_KEY, normalizeLinks } from '@/features/links/links-store'
 import { CURRENCIES_CACHE_KEY, MARKETS_CACHE_KEY } from '@/features/markets/frankfurter'
+import { NETWORK_CACHE_KEY } from '@/features/network/network-api'
 import { FEEDS_CACHE_KEY, FEEDS_KEY, normalizeFeeds } from '@/features/reading/feeds-store'
 import { normalizeSettings, SETTINGS_KEY } from '@/features/settings/settings'
 import { WEATHER_CACHE_KEY } from '@/features/weather/weather-api'
@@ -91,7 +92,13 @@ export function importBackupText(text: string, now: Date = new Date()): ImportRe
 }
 
 export async function clearOnlineCaches(): Promise<void> {
-  await removeStored([WEATHER_CACHE_KEY, MARKETS_CACHE_KEY, CURRENCIES_CACHE_KEY, FEEDS_CACHE_KEY])
+  await removeStored([
+    WEATHER_CACHE_KEY,
+    MARKETS_CACHE_KEY,
+    CURRENCIES_CACHE_KEY,
+    FEEDS_CACHE_KEY,
+    NETWORK_CACHE_KEY,
+  ])
 }
 
 export async function applyBackupImport(

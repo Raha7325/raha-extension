@@ -4,7 +4,12 @@ import {
   normalizeCompanion,
   pruneMoodHistory,
 } from '@/features/companion/companion-store'
-import { defaultLinks, makeShortcut, normalizeLinks } from '@/features/links/links-store'
+import {
+  defaultLinks,
+  linkGridColumns,
+  makeShortcut,
+  normalizeLinks,
+} from '@/features/links/links-store'
 import {
   normalizeFeedCache,
   normalizeFeeds,
@@ -56,6 +61,18 @@ describe('links store', () => {
       url: 'https://news.ycombinator.com/',
     })
     expect(makeShortcut('x', 'data:text/html,hi')).toBeNull()
+  })
+
+  it('groups links into two or three balanced rows', () => {
+    expect(linkGridColumns(0)).toBe(1)
+    expect(linkGridColumns(1)).toBe(1)
+    expect(linkGridColumns(2)).toBe(2)
+    expect(linkGridColumns(5)).toBe(3)
+    expect(linkGridColumns(8)).toBe(4)
+    expect(linkGridColumns(9)).toBe(3)
+    expect(linkGridColumns(12)).toBe(4)
+    expect(linkGridColumns(16)).toBe(6)
+    expect(linkGridColumns(40)).toBe(6)
   })
 })
 

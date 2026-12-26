@@ -90,7 +90,7 @@ describe('backup validation', () => {
       shortcuts: 1,
       feeds: 1,
       moodDays: 2,
-      visibleWidgets: 7,
+      visibleWidgets: 8,
       hasWallpaper: true,
     })
     expect(result.data.settings.appearance.theme).toBe('dark')

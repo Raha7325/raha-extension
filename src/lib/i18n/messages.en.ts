@@ -40,6 +40,9 @@ export const en = {
   'widget.markets.desc': 'Daily ECB reference rates for the currency pairs you follow.',
   'widget.companion.title': 'Pet & mood',
   'widget.companion.desc': 'A small pet and a daily mood check-in, kept entirely on this device.',
+  'widget.network.title': 'Network',
+  'widget.network.desc':
+    'Your public IP address and connection latency, fetched only when you turn it on.',
 
   'search.placeholder': 'Search the web or type a URL',
   'search.engineLabel': 'Search engine',
@@ -233,6 +236,24 @@ export const en = {
   'markets.pairFrom': '{base} → {quote}',
   'markets.pairRowAria': '{pair} exchange rate',
 
+  'network.offTitle': 'Your IP and latency, on demand',
+  'network.offBody': 'api.ipmyp.ir · no account, nothing fetched until you turn it on',
+  'network.turnOn': 'Turn on network',
+  'network.dialogTitle': 'Network',
+  'network.turnOff': 'Turn off network',
+  'network.sourceNote':
+    'The IP address and latency are fetched directly from api.ipmyp.ir. Chrome asks for permission to reach that host when you turn this on.',
+  'network.permissionDenied':
+    'Permission to reach api.ipmyp.ir wasn’t granted. Nothing was fetched.',
+  'network.error': 'Couldn’t fetch network info.',
+  'network.loading': 'Checking network…',
+  'network.stale': 'Showing saved network info',
+  'network.refresh': 'Refresh network info',
+  'network.edit': 'Network settings',
+  'network.ipLabel': 'IP address',
+  'network.latencyLabel': 'Latency',
+  'network.latencyValue': '{value} ms',
+
   'companion.defaultName': 'Mochi',
   'companion.moodPrompt': 'How are you today?',
   'companion.caption': '{mood} · Day {n} together',
@@ -359,6 +380,10 @@ export const en = {
   'settings.privacy.reqReadingWhere': 'Each feed’s own site',
   'settings.privacy.reqReadingWhen':
     'When you add a feed and when it is older than 15 minutes while a new tab is open',
+  'settings.privacy.reqNetwork': 'Network info',
+  'settings.privacy.reqNetworkWhere': 'api.ipmyp.ir',
+  'settings.privacy.reqNetworkWhen':
+    'When enabled and data is older than 5 minutes, or on manual refresh',
   'settings.privacy.reqFavicon': 'Shortcut icons',
   'settings.privacy.reqFaviconWhere': 'Chrome’s favicon service',
   'settings.privacy.reqFaviconWhen':
@@ -372,6 +397,7 @@ export const en = {
   'settings.privacy.controls': 'Online widget controls',
   'settings.privacy.weatherToggle': 'Weather is allowed to fetch',
   'settings.privacy.marketsToggle': 'Markets are allowed to fetch',
+  'settings.privacy.networkToggle': 'Network is allowed to fetch',
   'settings.privacy.weatherNeedsCity': 'Pick a city on the weather card first.',
   'settings.privacy.feedsTitle': 'Active feed hosts',
   'settings.privacy.noFeeds': 'No feeds added.',

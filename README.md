@@ -18,7 +18,7 @@ Raha replaces Chrome's new tab with a quiet bento dashboard. Everything lives on
 - **Free-form bento layout.** Every widget has a real `(x, y, w, h)` spot on a 12-column grid. Drag cards anywhere, pull the corner to resize, hide what you don't need, then press Done.
 - **Light, dark and automatic themes** with four built-in palettes — **Lapis & Brass**, **Dusk Glass**, **Golestan**, **Porcelain Ink** — and five offline wallpaper scenes painted from the active palette + theme, plus one custom wallpaper slot.
 - **English and Persian** with instant switching, full RTL mirroring, and **Gregorian + Jalali calendars side by side**.
-- **Widgets:** search, quick links + optional Chrome bookmarks, clock & date (with any IANA time zone), weather, month calendar, RSS/Atom reading, ECB currency watchlist, and a companion that combines a small pet with a daily mood check-in.
+- **Widgets:** search, quick links + optional Chrome bookmarks, clock & date (with any IANA time zone), weather, month calendar, RSS/Atom reading, ECB currency watchlist, network IP + latency, and a companion that combines a small pet with a daily mood check-in.
 - **Your data stays yours.** Settings, links, feeds, mood history, layout and wallpaper live in `chrome.storage.local` + IndexedDB. JSON export/import and a full reset are built in.
 
 | Dusk Glass, dark | Porcelain Ink, light |
@@ -47,8 +47,8 @@ To update after pulling changes: `pnpm install && pnpm build`, then press the re
 
 ## First run
 
-- The default layout is ready immediately: clock & date, calendar, quick links, companion, plus tasteful **off** states for Weather, Reading and Markets.
-- **Weather**, **Markets** and **Reading** make no network request until you turn them on or add a feed.
+- The default layout is ready immediately: clock & date, calendar, quick links, companion, plus tasteful **off** states for Weather, Reading, Markets and Network.
+- **Weather**, **Markets**, **Reading** and **Network** make no network request until you turn them on or add a feed.
 - Theme follows your system by default (`Auto`). Palette defaults to **Lapis & Brass**, wallpaper to **Lapis Night**, clock to your local time zone.
 - No permissions are requested at install or on open.
 
@@ -59,6 +59,7 @@ To update after pulling changes: `pnpm install && pnpm build`, then press the re
 | Weather | Weather card → **Set up city** → search a city, pick it, optionally tick "Also set the clock to this city's time zone" → **Save** | Open-Meteo geocoding (only while typing in the dialog) and Open-Meteo forecast |
 | Markets | Markets card → **Turn on markets**; edit the watchlist from the pencil button | Frankfurter / ECB reference rates, and the currencies list when the edit dialog opens |
 | Reading | Reading card → **Add a feed** (or a quick-start chip) → enters a URL; Chrome asks to allow access to that feed's host | That feed's own site only |
+| Network | Network card → **Turn on network**; Chrome asks to allow access to `api.ipmyp.ir` | `api.ipmyp.ir` (returns the public IP; latency is the request round-trip) |
 
 ## Using Raha
 
@@ -73,7 +74,7 @@ To update after pulling changes: `pnpm install && pnpm build`, then press the re
 
 Click **Layout** in the top-right corner.
 
-- **Move:** drag a card anywhere on the 12-column grid. Cards in the way are pushed down; gaps stay until you fill them (no surprise compaction).
+- **Move:** drag a card anywhere on the 12-column grid. Cards in the way are pushed down; gaps stay until you fill them (no surprise compaction). In Persian RTL, dragging and resizing mirror to match the right-to-left grid.
 - **Resize:** pull the diagonal handle at the bottom-end corner of a card. Each widget has sensible min/max sizes.
 - **Hide:** the eye icon on the card's top-end corner. Bring widgets back from **Settings › Widgets**.
 - **Keyboard:** focus a card and use arrow keys to nudge it one cell at a time, `Shift + arrows` to resize, `H` to hide, `Esc` to finish.
@@ -84,10 +85,11 @@ Click **Layout** in the top-right corner.
 
 - **Clock & date** — click the time-zone label to choose any time zone from the searchable list, toggle 24-hour time, seconds and the greeting. The chosen time zone also decides the calendar's "today" and the companion's day keys. The date line shows both the primary and secondary calendar.
 - **Calendar** — month view in the primary calendar (Gregorian in English, Jalali in Persian, or force either in Settings › General). Each cell shows the other calendar's day underneath. Click a day to see its full date in both calendars; **Today** jumps back.
-- **Quick links** — edit titles/URLs, reorder, delete. Icons come from Chrome's favicon service with a letter-tile fallback. **Show Chrome bookmarks** asks for the `bookmarks` permission only when you switch it on; up to 24 bookmarks from your bookmarks bar appear after your own shortcuts.
+- **Quick links** — edit titles/URLs, reorder, delete. Tiles wrap into two balanced rows for up to 8 links and three rows for more (scroll inside the card when needed). Icons come from Chrome's favicon service with a letter-tile fallback. **Show Chrome bookmarks** asks for the `bookmarks` permission only when you switch it on; up to 24 bookmarks from your bookmarks bar appear after your own shortcuts.
 - **Weather** — current temperature, condition, high/low, feels-like, wind and humidity. Refreshes at most every 20 minutes while a new tab is open; cached data is shown instantly, and a small warning icon marks stale data if a refresh fails. Click the pencil to change city or °C/°F, or turn weather off.
 - **Reading** — newest-first stories from your RSS/Atom feeds with source, relative time, title and a short plain-text summary. Refreshes at most every 15 minutes while a tab is open. Feed manager shows per-feed status and lets you refresh/remove; removing the last feed from a host gives the host permission back.
 - **Markets** — up to four currency pairs against a base currency, with 14-day sparkline and daily change. Refreshes at most every 6 hours while a tab is open, with manual refresh available.
+- **Network** — turn it on once to fetch your public IP and latency from `api.ipmyp.ir`; Chrome asks for permission to reach that one host. Data refreshes at most every 5 minutes while a tab is open, with manual refresh available. Turn it off from the pencil dialog or Privacy & network.
 - **Companion** — click the cat to say hi (hearts!), pick one of five mood faces for today, and see the last seven days as dots. Mood is stored under the effective time zone's date. The name is editable from the pencil button.
 
 ### Settings
@@ -121,7 +123,7 @@ Click **Layout** in the top-right corner.
 - `storage` — save settings, layout, links, feeds, caches and companion state in `chrome.storage.local` (plus IndexedDB for one custom wallpaper).
 - `favicon` — use Chrome's built-in favicon endpoint for shortcut icons; if an icon is missing, a letter tile is shown.
 - `bookmarks` (optional) — requested only when you flip **Show Chrome bookmarks** in the Quick links dialog. Declining or revoking it leaves manual shortcuts untouched.
-- `https://*/*` (optional hosts) — never granted at install. At runtime Raha asks only for the specific origin of an RSS/Atom feed you add. Removing the feed (or the last feed on that host) releases it.
+- `https://*/*` (optional hosts) — never granted at install. At runtime Raha asks only for the specific origin of an RSS/Atom feed you add, or `https://api.ipmyp.ir/*` when you turn on the Network widget. Removing the feed (or the last feed on that host), turning off Network, or removing the Network host releases it.
 
 No `host_permissions`, no `tabs`, `history`, `cookies`, `management` or `geolocation`; **no background service worker**; no content scripts; no remote code or fonts.
 
@@ -135,11 +137,12 @@ No `host_permissions`, no `tabs`, `history`, `cookies`, `management` or `geoloca
 | Markets enabled & stale | `api.frankfurter.dev` | Base/quote codes, 20-day date range | New tab open, ≥6 h after last success, or manual refresh |
 | Currencies list in Markets dialog | `api.frankfurter.dev/v1/currencies` | None | When the edit dialog opens and the 7-day cache is stale |
 | RSS feed add / refresh | That feed's origin only | Plain GET of the feed URL | On add, when ≥15 min stale while a tab is open, or manual refresh |
+| Network enabled & stale | `api.ipmyp.ir` | None (plain GET) | New tab open, ≥5 min after last success, or manual refresh |
 | Shortcut icons | Chrome's `_favicon` service | Saved shortcut URL | When tiles render; Chrome may load an icon from its cache or the site |
 | Opening a link/article | Destination site | Normal navigation | Only when you click |
 
 - **Zero telemetry.** No analytics, accounts, ads, crash reporting, remote logging, cookies or fingerprinting — ever. Every fetch uses `credentials: 'omit'`, HTTPS only, with timeouts.
-- **No background work.** Nothing runs when a new tab is not open. Feeds, weather and markets refresh only while a new-tab page is open and its data is stale.
+- **No background work.** Nothing runs when a new tab is not open. Feeds, weather, markets and network refresh only while a new-tab page is open and their data is stale.
 - **Fresh install = zero extension API calls.** Only Chrome's own favicon lookups for the five default shortcuts can occur, and the five shortcut tiles fall back to letter tiles if favicons are unavailable.
 - **Feeds are treated as untrusted text.** HTML in descriptions is stripped and never injected; titles/summaries are rendered as React text; links must be `http(s)`.
 
@@ -207,6 +210,7 @@ src/
     layout/               # grid-engine (pure), layout-store, BentoGrid (drag/resize/hide/keyboard/edit overlay)
     links/                # LinksCard, LinksDialog, bookmarks, favicon, links-store
     markets/              # Frankfurter parsing/cache, MarketsCard, MarketsDialog, Sparkline
+    network/              # api.ipmyp.ir client/cache, NetworkCard, NetworkDialog
     reading/              # RSS/Atom parser, feeds api/cache/store, ReadingCard, FeedsDialog
     search/               # engines, bangs, resolve-query, SearchBar
     settings/             # settings types/defaults/normalizers, SettingsProvider, SettingsDialog + 5 panels
@@ -223,7 +227,7 @@ src/
   styles/                 # fonts.css, theme.css (tokens/palettes/scenes), base.css, layout.css, widgets.css, dialogs.css
   assets/fonts/           # bundled woff2 + OFL licenses
 public/icon/              # 16/32/48/128 PNG icons
-tests/unit/               # 119 Vitest specs
+tests/unit/               # 126 Vitest specs
 tests/e2e/                # Playwright specs, preview server, screenshot script
 docs/design.md            # approved design doc, revision 2 + implementation notes
 docs/superpowers/plans/   # implementation plan
@@ -236,18 +240,18 @@ scripts/render-icons.sh   # renders the PNG icons from public/icon/icon.svg
 
 What is already checked automatically:
 
-- **119 unit tests** (`pnpm test`): i18n key/placeholder parity and no stray Persian literals outside `lib/i18n`; zoned time, DST, non-hour offsets, date keys, day maths; settings/links/feeds/companion normalizers; grid engine move/resize/push-down/cascade/24-row cap/normalize/show-find-spot; Gregorian + Jalali grids including leap Esfand and 6-week months; clock formatting and date labels; search URL/bang/custom-template resolution; Frankfurter series parsing with gaps and missing quotes; RSS 2.0/Atom/RDF/malformed/unsafe-link parsing; Open-Meteo geocode/forecast parsing and WMO mapping; companion logic; backup schema validation, size/base64/wallpaper checks; preview-storage backup round-trip and reset; WCAG AA contrast for every palette × theme pair and structural text token.
-- **12 Playwright tests** (`pnpm e2e`): fresh preview load with zero external requests and no errors; language/theme/palette/wallpaper switching and persistence; custom wallpaper upload/persist/remove; search engines, URL navigation and bangs; layout edit mode with real pointer drag, keyboard resize/nudge/hide, row-24 rejection, reload persistence and re-enabling from Settings; weather dialog geocoding-only-while-typing, single forecast fetch and cache reuse; markets opt-in, watchlist edit adding a pair and cache reuse; RSS add flow, rejection of http/invalid feeds, rendering and cache reuse; clock time zone selection and companion mood/pet persistence; backup export → import → invalid import → reset. One of the 12 loads the **built unpacked extension** in Chromium, checks that `chrome://newtab` is overridden by Raha, asserts the exact minimal manifest permissions, no background script, zero external requests on fresh load, and `chrome.storage.local` persistence.
+- **126 unit tests** (`pnpm test`): i18n key/placeholder parity and no stray Persian literals outside `lib/i18n`; zoned time, DST, non-hour offsets, date keys, day maths; settings/links/feeds/companion normalizers; grid engine move/resize/push-down/cascade/24-row cap/normalize/show-find-spot plus LTR/RTL pointer math; Gregorian + Jalali grids including leap Esfand and 6-week months; clock formatting and date labels; search URL/bang/custom-template resolution; Frankfurter series parsing with gaps and missing quotes; RSS 2.0/Atom/RDF/malformed/unsafe-link parsing; Open-Meteo geocode/forecast parsing and WMO mapping; network IP parsing/cache normalization; link row grouping; companion logic; backup schema validation, size/base64/wallpaper checks; preview-storage backup round-trip and reset; WCAG AA contrast for every palette × theme pair and structural text token.
+- **14 Playwright tests** (`pnpm e2e`): fresh preview load with zero external requests, no errors and the 5 default shortcuts wrapped into 2 rows; language/theme/palette/wallpaper switching and persistence; custom wallpaper upload/persist/remove; search engines, URL navigation and bangs; layout edit mode with real pointer drag, keyboard resize/nudge/hide, row-24 rejection, reload persistence and re-enabling from Settings; network opt-in with the IP/latency fetch, privacy row, cache reuse and manual refresh; RTL drag/resize mirroring; weather dialog geocoding-only-while-typing, single forecast fetch and cache reuse; markets opt-in, watchlist edit adding a pair and cache reuse; RSS add flow, rejection of http/invalid feeds, rendering and cache reuse; clock time zone selection and companion mood/pet persistence; backup export → import → invalid import → reset. One of the 14 loads the **built unpacked extension** in Chromium, checks that `chrome://newtab` is overridden by Raha, asserts the exact minimal manifest permissions, no background script, zero external requests on fresh load, and `chrome.storage.local` persistence.
 - **Live extension CORS check** (manual, during the build): from the loaded extension's own origin, `fetch` to `api.open-meteo.com`, `geocoding-api.open-meteo.com` and `api.frankfurter.dev` all returned 200 without any host permissions; this is why weather and markets need none at install time.
 - **Visual review**: 20 screenshots in `docs/screenshots/` cover all four palettes in both themes, both languages/RTL, edit mode, every settings tab and every widget dialog at 1440×900 and 1280×800.
 
 What only you can verify in your own browser:
 
 1. Loading unpacked in your daily Chrome profile and using it as the real new tab for a day.
-2. The exact Chrome permission prompt wording and flow when toggling **Show Chrome bookmarks** and adding a real RSS feed (the preview suite runs with permissions auto-granted; the extension test does not trigger prompts).
+2. The exact Chrome permission prompt wording and flow when toggling **Show Chrome bookmarks**, adding a real RSS feed, and turning on the Network widget (`api.ipmyp.ir` host) (the preview suite runs with permissions auto-granted; the extension test does not trigger prompts).
 3. Real favicon appearance in a profile with browsing history (the fresh test profile only had generic icons/cached misses).
 4. Visual taste on your display (screenshots use the bundled fonts and fixed sample data), including brightness of the girih pattern and glass opacity at your monitor settings.
-5. Optional: switching real live data on for a few cycles (weather auto-refresh after 20 minutes, markets after 6 hours, feeds after 15 minutes). Fresh loads and manual refreshes are covered by tests; long TTL waits are not.
+5. Optional: switching real live data on for a few cycles (weather auto-refresh after 20 minutes, markets after 6 hours, feeds after 15 minutes, network after 5 minutes). Fresh loads and manual refreshes are covered by tests; long TTL waits are not.
 
 ## Deliberately out of scope for this version
 
@@ -262,7 +266,7 @@ What only you can verify in your own browser:
 
 - Bundled fonts (SIL Open Font License, license texts in `src/assets/fonts/licenses/`): **Manrope**, **Vazirmatn**, **Lalezar** (via Fontsource).
 - Icons: [Lucide](https://lucide.dev) (ISC). Jalali conversion: [jalaali-js](https://github.com/jalaali/jalaali-js).
-- Weather data: [Open-Meteo](https://open-meteo.com). Currency data: [Frankfurter](https://frankfurter.dev) / European Central Bank reference rates.
+- Weather data: [Open-Meteo](https://open-meteo.com). Currency data: [Frankfurter](https://frankfurter.dev) / European Central Bank reference rates. Network info: `api.ipmyp.ir`.
 - Built as a calmer, ad-free, privacy-first reinterpretation of the ideas in [Widgetify](https://github.com/widgetify-app/widgetify-extension); no Widgetify code, branding or services are used.
 
 Personal project — no license has been chosen yet.

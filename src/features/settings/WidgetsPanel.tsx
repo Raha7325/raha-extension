@@ -8,6 +8,7 @@ import {
   type LucideIcon,
   Newspaper,
   RotateCcw,
+  Wifi,
 } from 'lucide-react'
 import { useState } from 'react'
 import { Button } from '@/components/ui/Button'
@@ -32,6 +33,7 @@ const WIDGET_ICONS: Record<WidgetId, LucideIcon> = {
   reading: Newspaper,
   markets: ChartLine,
   companion: Heart,
+  network: Wifi,
 }
 
 export function WidgetsPanel() {

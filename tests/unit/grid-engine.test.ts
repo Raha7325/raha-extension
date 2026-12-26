@@ -3,6 +3,7 @@ import {
   defaultLayout,
   findSpot,
   GRID_COLS,
+  GRID_GAP,
   hideWidget,
   isValidRect,
   MAX_ROWS,
@@ -16,6 +17,11 @@ import {
   WIDGET_IDS,
   WIDGET_LIMITS,
 } from '@/features/layout/grid-engine'
+import {
+  moveColumnFromPointer,
+  type PointerGeometry,
+  resizeWidthFromPointer,
+} from '@/features/layout/pointer-math'
 
 function expectNoOverlaps(layout: ReturnType<typeof defaultLayout>) {
   const visible = WIDGET_IDS.map((id) => layout.widgets[id]).filter((rect) => rect.visible)
@@ -34,11 +40,12 @@ describe('default layout', () => {
     const layout = defaultLayout()
     expect(layout.widgets.clock).toEqual({ x: 0, y: 0, w: 4, h: 3, visible: true })
     expect(layout.widgets.weather).toEqual({ x: 4, y: 0, w: 4, h: 3, visible: true })
-    expect(layout.widgets.calendar).toEqual({ x: 8, y: 0, w: 4, h: 6, visible: true })
+    expect(layout.widgets.calendar).toEqual({ x: 4, y: 3, w: 4, h: 5, visible: true })
     expect(layout.widgets.links).toEqual({ x: 0, y: 3, w: 4, h: 3, visible: true })
-    expect(layout.widgets.reading).toEqual({ x: 4, y: 3, w: 4, h: 7, visible: true })
+    expect(layout.widgets.reading).toEqual({ x: 8, y: 0, w: 4, h: 6, visible: true })
     expect(layout.widgets.markets).toEqual({ x: 0, y: 6, w: 4, h: 4, visible: true })
     expect(layout.widgets.companion).toEqual({ x: 8, y: 6, w: 4, h: 4, visible: true })
+    expect(layout.widgets.network).toEqual({ x: 4, y: 8, w: 4, h: 2, visible: true })
     expect(visibleBottom(layout)).toBe(10)
     expectNoOverlaps(layout)
   })
@@ -73,7 +80,7 @@ describe('resolveLayout / move / resize', () => {
     if (!result.ok) return
     expect(result.widgets.clock).toMatchObject({ x: 4, y: 0 })
     expect(result.widgets.weather).toMatchObject({ x: 4, y: 3 })
-    expect(result.widgets.reading).toMatchObject({ x: 4, y: 6 })
+    expect(result.widgets.calendar).toMatchObject({ x: 4, y: 6 })
     expectNoOverlaps({ ...layout, widgets: result.widgets })
   })
 
@@ -96,7 +103,7 @@ describe('resolveLayout / move / resize', () => {
     expect(result.widgets.clock).toMatchObject({ x: 0, y: 0, w: 8, h: 4 })
     expect(result.widgets.weather.y).toBeGreaterThanOrEqual(4)
     expect(result.widgets.links.y).toBeGreaterThanOrEqual(4)
-    expect(result.widgets.reading.y).toBeGreaterThanOrEqual(4)
+    expect(result.widgets.calendar.y).toBeGreaterThanOrEqual(4)
     expectNoOverlaps({ ...layout, widgets: result.widgets })
   })
 
@@ -144,10 +151,10 @@ describe('visibility and free spots', () => {
     const layout = hideWidget(defaultLayout(), 'calendar')
     const shown = showWidget(layout, 'calendar')
     expect(shown?.widgets.calendar).toEqual({
-      x: 8,
-      y: 0,
+      x: 4,
+      y: 3,
       w: 4,
-      h: 6,
+      h: 5,
       visible: true,
     })
   })
@@ -227,5 +234,53 @@ describe('normalizeLayout', () => {
       },
     })
     expect(normalized).toEqual(defaultLayout())
+  })
+})
+
+describe('pointer math in LTR and RTL', () => {
+  const colWidth = 100
+  const colStep = colWidth + GRID_GAP
+  const baseGeometry: Omit<PointerGeometry, 'rtl'> = {
+    left: 40,
+    top: 20,
+    colStep,
+    rowStep: 78,
+  }
+
+  it('maps pointer position to column in LTR', () => {
+    const geometry: PointerGeometry = { ...baseGeometry, rtl: false }
+    expect(
+      moveColumnFromPointer({ clientX: 40 + colStep * 3, grabDX: 0, geometry, width: 4 }),
+    ).toBe(3)
+    expect(moveColumnFromPointer({ clientX: -500, grabDX: 0, geometry, width: 4 })).toBe(0)
+    expect(moveColumnFromPointer({ clientX: 5000, grabDX: 0, geometry, width: 4 })).toBe(8)
+  })
+
+  it('mirrors move columns in RTL', () => {
+    const geometry: PointerGeometry = { ...baseGeometry, rtl: true }
+    // A widget at x=0, w=4 sits at visual left column 8 in RTL.
+    expect(
+      moveColumnFromPointer({ clientX: 40 + colStep * 8, grabDX: 0, geometry, width: 4 }),
+    ).toBe(0)
+    expect(
+      moveColumnFromPointer({ clientX: 40 + colStep * 5, grabDX: 0, geometry, width: 4 }),
+    ).toBe(3)
+    expect(moveColumnFromPointer({ clientX: 5000, grabDX: 0, geometry, width: 4 })).toBe(0)
+    expect(moveColumnFromPointer({ clientX: -500, grabDX: 0, geometry, width: 4 })).toBe(8)
+  })
+
+  it('computes widths for LTR and RTL resize handles', () => {
+    const ltr: PointerGeometry = { ...baseGeometry, rtl: false }
+    const rtl: PointerGeometry = { ...baseGeometry, rtl: true }
+    const base = { x: 0, w: 4 }
+    const ltrRightEdge = baseGeometry.left + base.w * colStep - GRID_GAP
+    expect(resizeWidthFromPointer({ clientX: ltrRightEdge, geometry: ltr, base })).toBe(4)
+    expect(resizeWidthFromPointer({ clientX: ltrRightEdge + colStep, geometry: ltr, base })).toBe(5)
+
+    // In RTL the inline-end resize handle is on the left edge of the widget.
+    const rtlLeftEdge = baseGeometry.left + (GRID_COLS - base.x - base.w) * colStep + 27
+    // 27 px from the left edge is close to the handle's centre, which still rounds to the base width.
+    expect(resizeWidthFromPointer({ clientX: rtlLeftEdge, geometry: rtl, base })).toBe(4)
+    expect(resizeWidthFromPointer({ clientX: rtlLeftEdge - colStep, geometry: rtl, base })).toBe(5)
   })
 })

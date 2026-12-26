@@ -2,6 +2,20 @@
 
 All notable changes to Raha are recorded here. Format loosely follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions use [Semantic Versioning](https://semver.org/). The manifest version comes from `package.json`; bump it there, add an entry below, and update `docs/CONTEXT.md` when releasing.
 
+## [Unreleased]
+
+### Added
+
+- **Network widget** (`network`, default 4×2): opt-in public IP and HTTP latency from `https://api.ipmyp.ir/`, 5-minute cache, manual refresh, stale/error/loading states, a Network dialog with turn-off, a privacy-panel switch and request-table row, and cache clearing. Because the endpoint sends no CORS headers, enabling it requests the optional `https://api.ipmyp.ir/*` host permission from the click and turning it off releases it. Fetches nothing while off.
+- Quick links row grouping: the default five shortcuts now occupy two balanced rows (3 + 2); up to 8 links use two rows and more use three (capped at 6 columns), with compact tile sizing at short card heights.
+- LTR/RTL pointer math for grid editing (`layout/pointer-math.ts`), so drag-to-move and corner resize follow the visual direction in Persian RTL and mirror the resize cursor.
+
+### Changed
+
+- Persian bookmark wording in the Quick links description, bookmarks dialog, lock note and design board now consistently uses **بوک‌مارک**.
+- Default layout now packs 8 widgets (including Network) into 10 rows: clock/links/markets, weather/calendar/network, reading/companion in three 4-column stacks. Calendar defaults to 4×5 and Reading to 4×6; existing saved layouts are repaired by normalization (reset layout adopts the new defaults).
+- Tests: 126 unit tests (13 files) and 14 Playwright tests; docs, screenshots and Privacy panel updated.
+
 ## [0.1.0] — 2026-12-26
 
 First complete version of Raha, a quiet, personal, bilingual Chrome new-tab extension built with WXT, React 19, TypeScript and Tailwind 4.

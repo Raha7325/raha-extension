@@ -100,7 +100,7 @@ All scenes live in `src/features/appearance/scenes.tsx` (pure SVG/CSS, no images
 
 - `.page` min-height 100dvh; `.page-inner` max-width **1408 px**, `margin: 0 auto`, padding `22px clamp(20px, 4vw, 64px) 28px`. At 1440×900 the content area is ~1293 px wide (close to the 1280 px design target) and the default layout fits in exactly 900 px with no page scroll.
 - `.top-area` min-height 54 px, margin-bottom 18 px; `SearchBar` root max-width 640 px, pill height 54 px, radius 999 px; `.page-controls` absolutely centred at the inline end on wide screens. `@media (max-width: 1120px)` stacks the controls below the search bar and removes the search max-width. `@media (max-width: 560px)` hides the key hint.
-- `.bento-grid`: 12 columns `minmax(0,1fr)`, `grid-auto-rows: 64px`, gap 14 px. Row height for `h` rows = `h × 64 + (h − 1) × 14` px. Default layout bands: y 0–3 clock/weather/calendar(start), y 3–6 links/reading(start), y 6–10 markets/companion/calendar(end)/reading(end).
+- `.bento-grid`: 12 columns `minmax(0,1fr)`, `grid-auto-rows: 64px`, gap 14 px. Row height for `h` rows = `h × 64 + (h − 1) × 14` px. Default layout is three full-height 4-column stacks of 10 rows: columns 0–3 = clock (0–3), links (3–6), markets (6–10); columns 4–7 = weather (0–3), calendar (3–8), network (8–10); columns 8–11 = reading (0–6), companion (6–10). The 8 widgets still total 10 rows and fit 1440×900 without page scroll.
 - Widget shells carry inline `--h` and grid placement. `.widget-shell` has `container-type: size`, so every widget’s CSS can size itself from its actual card box. `.glass-card` fills the shell (`width/height: 100%`), `border-radius: 22px`, padding `20px 22px`.
 - `@media (max-width: 899px)`: grid switches to a single-column flex stack with reading-order DOM; each shell gets explicit height from `--h`; `.grid-guide` and `.edit-helper` are hidden. No JavaScript layout recalculation.
 - Edit overlays: Move chip and Hide button sit centred on the card’s top edge (`top: -11px`, 26 px tall); the resize handle sits on the bottom edge (`bottom: -11px`, 30×30). This keeps them out of the card content while remaining inside the 14 px gaps/above the outer outline. `.widget-shell.is-editing` gets a dashed accent outline offset 4 px; dragging raises z-index to 20 and shows a solid accent ring + pop shadow.
@@ -121,8 +121,10 @@ All scenes live in `src/features/appearance/scenes.tsx` (pure SVG/CSS, no images
 | Weather | `max-width: 300px` | smaller meta text/gaps |
 | Calendar | `max-height: 410px` / `345px` | compacts padding/footer; hides footer |
 | Calendar | `max-width: 320px` | reduces padding/title/Today button |
-| Quick links | `max-height: 205px` | hides lock note, smaller tiles/favicons and tighter rows |
-| Quick links | `max-width: 330px` | 36 px min auto-fit grid columns, 10 px labels, smaller favicon/letter |
+| Quick links | `max-height: 240px` | compacts padding/gaps, 42 px tiles, tighter rows and note so the default two rows fit |
+| Quick links | `max-height: 205px` | hides lock note |
+| Quick links | `max-width: 330px` | tighter grid gaps, 10 px labels, smaller favicon/letter |
+| Network | `max-height: 180px` / `max-width: 300px` | compacts padding/gap/IP; shrinks IP and latency values |
 | Reading | `max-height: 330px` | hides snippets, compact rows and 13 px titles |
 | Markets | `max-width: 330px` | hides sparkline column (2-column rows) |
 | Markets | `max-height: 230px` | compacts padding/rows/footer |
@@ -156,8 +158,8 @@ Rules when editing these: use `cqw`/`cqh` only on descendants of `.widget-shell`
 
 ## 7. RTL and accessibility rules
 
-- Layout uses logical properties almost everywhere (`inset-inline-start/end`, `padding-inline`, `margin-inline-start`, `border-inline-end`). Physical exceptions are deliberate: SVG pattern mirroring via `scaleX(-1)`, heart origin coordinates, and directional chevrons swapped in JS.
-- `dir="ltr"`/`.ltr` (inline-size isolate) wraps clock time, URLs, numeric quotes, rate/change values, market pair codes and engine/bang shortcuts so mixed bidi strings stay readable in Persian.
+- Layout uses logical properties almost everywhere (`inset-inline-start/end`, `padding-inline`, `margin-inline-start`, `border-inline-end`). Physical exceptions are deliberate: SVG pattern mirroring via `scaleX(-1)`, heart origin coordinates, directional chevrons swapped in JS, and the RTL resize-handle cursor (`nesw-resize`). Grid pointer drag/resize math mirrors `x` and width in RTL via `layout/pointer-math.ts`; in RTL `x=0` is the rightmost column.
+- `dir="ltr"`/`.ltr` (inline-size isolate) wraps clock time, URLs, network IPs, numeric quotes, rate/change values, market pair codes and engine/bang shortcuts so mixed bidi strings stay readable in Persian.
 - Focus: global `:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px }`; icon buttons/inputs rely on it; only `:focus` outline is globally suppressed so custom focus rings (inputs) are not doubled. Never remove focus outlines without a replacement.
 - Native semantics: `<section>` cards, `<button>` for every interactive element (never clickable `<div>`s, except the documented BentoGrid drag surface which carries `role="group"`, `tabIndex`, keyboard handlers and ARIA labels), `<a>` for links, `<nav>` for settings sections, `<dialog>` for modals, `<fieldset>` for segmented groups. Form inputs have labels or aria-labels; errors are adjacent text; status/error messages inside dialogs use `role="status"`/`role="alert"` where appropriate.
 - Icons paired with text/labels are `aria-hidden`; standalone icon buttons carry `aria-label` + `title`; decorative scenes/cat/hearts are hidden from assistive tech; `data-flag` warnings carry `role="img"` + `aria-label` or adjacent explanatory text.

@@ -13,6 +13,7 @@ import { ClockCard } from '@/features/clock/ClockCard'
 import { CompanionCard } from '@/features/companion/CompanionCard'
 import { LinksCard } from '@/features/links/LinksCard'
 import { MarketsCard } from '@/features/markets/MarketsCard'
+import { NetworkCard } from '@/features/network/NetworkCard'
 import { ReadingCard } from '@/features/reading/ReadingCard'
 import { WeatherCard } from '@/features/weather/WeatherCard'
 import { type MessageKey, useI18n } from '@/lib/i18n'
@@ -33,6 +34,7 @@ import {
   type WidgetId,
   type WidgetPlacement,
 } from './grid-engine'
+import { moveColumnFromPointer, type PointerGeometry, resizeWidthFromPointer } from './pointer-math'
 
 const WIDGET_COMPONENTS: Record<WidgetId, ComponentType> = {
   clock: ClockCard,
@@ -42,14 +44,10 @@ const WIDGET_COMPONENTS: Record<WidgetId, ComponentType> = {
   reading: ReadingCard,
   markets: MarketsCard,
   companion: CompanionCard,
+  network: NetworkCard,
 }
 
-interface Geometry {
-  left: number
-  top: number
-  colStep: number
-  rowStep: number
-}
+type Geometry = PointerGeometry
 
 interface DragState {
   id: WidgetId
@@ -65,7 +63,7 @@ interface DragState {
   resolved: Record<WidgetId, WidgetPlacement> | null
 }
 
-function measureGrid(element: HTMLDivElement | null): Geometry | null {
+function measureGrid(element: HTMLDivElement | null, rtl: boolean): Geometry | null {
   if (!element) return null
   const rect = element.getBoundingClientRect()
   const colWidth = (rect.width - (GRID_COLS - 1) * GRID_GAP) / GRID_COLS
@@ -75,6 +73,7 @@ function measureGrid(element: HTMLDivElement | null): Geometry | null {
     top: rect.top,
     colStep: colWidth + GRID_GAP,
     rowStep: ROW_UNIT + GRID_GAP,
+    rtl,
   }
 }
 
@@ -157,7 +156,7 @@ export function BentoGrid({
     if (!editing || event.button !== 0 || dragRef.current) return
     const target = event.target as HTMLElement
     if (target.closest('[data-edit-action]')) return
-    const geometry = measureGrid(gridRef.current)
+    const geometry = measureGrid(gridRef.current, dir === 'rtl')
     if (!geometry) return
     const element = event.currentTarget
     const elementRect = element.getBoundingClientRect()
@@ -187,7 +186,7 @@ export function BentoGrid({
 
   const startResize = (event: ReactPointerEvent<HTMLButtonElement>, id: WidgetId) => {
     if (!editing || event.button !== 0 || dragRef.current) return
-    const geometry = measureGrid(gridRef.current)
+    const geometry = measureGrid(gridRef.current, dir === 'rtl')
     if (!geometry) return
     event.stopPropagation()
     event.preventDefault()
@@ -220,9 +219,13 @@ export function BentoGrid({
     const { geometry, base } = drag
 
     if (drag.mode === 'move') {
-      const rawX = event.clientX - drag.grabDX - geometry.left
       const rawY = event.clientY - drag.grabDY - geometry.top
-      const x = clamp(Math.round(rawX / geometry.colStep), 0, GRID_COLS - base.w)
+      const x = moveColumnFromPointer({
+        clientX: event.clientX,
+        grabDX: drag.grabDX,
+        geometry,
+        width: base.w,
+      })
       const y = clamp(Math.round(rawY / geometry.rowStep), 0, MAX_ROWS - base.h)
       if (x === drag.candidate.x && y === drag.candidate.y) return
       const candidate = { ...drag.candidate, x, y }
@@ -235,10 +238,9 @@ export function BentoGrid({
     }
 
     const limits = WIDGET_LIMITS[drag.id]
-    const left = geometry.left + base.x * geometry.colStep
     const top = geometry.top + base.y * geometry.rowStep
     const w = clamp(
-      Math.round((event.clientX - left + GRID_GAP) / geometry.colStep),
+      resizeWidthFromPointer({ clientX: event.clientX, geometry, base }),
       limits.minW,
       Math.min(limits.maxW, GRID_COLS - base.x),
     )

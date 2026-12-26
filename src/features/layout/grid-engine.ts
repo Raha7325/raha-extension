@@ -6,6 +6,7 @@ export const WIDGET_IDS = [
   'reading',
   'markets',
   'companion',
+  'network',
 ] as const
 export type WidgetId = (typeof WIDGET_IDS)[number]
 
@@ -41,11 +42,12 @@ export interface WidgetLimits {
 export const WIDGET_LIMITS: Record<WidgetId, WidgetLimits> = {
   clock: { minW: 3, minH: 2, maxW: 12, maxH: 4, defaultRect: { x: 0, y: 0, w: 4, h: 3 } },
   weather: { minW: 3, minH: 2, maxW: 8, maxH: 4, defaultRect: { x: 4, y: 0, w: 4, h: 3 } },
-  calendar: { minW: 3, minH: 5, maxW: 6, maxH: 8, defaultRect: { x: 8, y: 0, w: 4, h: 6 } },
+  calendar: { minW: 3, minH: 5, maxW: 6, maxH: 8, defaultRect: { x: 4, y: 3, w: 4, h: 5 } },
   links: { minW: 3, minH: 2, maxW: 12, maxH: 5, defaultRect: { x: 0, y: 3, w: 4, h: 3 } },
-  reading: { minW: 3, minH: 4, maxW: 12, maxH: 10, defaultRect: { x: 4, y: 3, w: 4, h: 7 } },
+  reading: { minW: 3, minH: 4, maxW: 12, maxH: 10, defaultRect: { x: 8, y: 0, w: 4, h: 6 } },
   markets: { minW: 3, minH: 3, maxW: 8, maxH: 6, defaultRect: { x: 0, y: 6, w: 4, h: 4 } },
   companion: { minW: 3, minH: 3, maxW: 8, maxH: 5, defaultRect: { x: 8, y: 6, w: 4, h: 4 } },
+  network: { minW: 3, minH: 2, maxW: 8, maxH: 4, defaultRect: { x: 4, y: 8, w: 4, h: 2 } },
 }
 
 export type ResolveResult =

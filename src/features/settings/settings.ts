@@ -79,6 +79,9 @@ export interface Settings {
   links: {
     showBookmarks: boolean
   }
+  network: {
+    enabled: boolean
+  }
 }
 
 export const BUILTIN_CURRENCIES = [
@@ -156,6 +159,9 @@ export function defaultSettings(lang: Lang = 'en'): Settings {
     links: {
       showBookmarks: false,
     },
+    network: {
+      enabled: false,
+    },
   }
 }
 
@@ -230,6 +236,7 @@ export function normalizeSettings(raw: unknown): Settings {
   const reading = isRecord(source.reading) ? source.reading : {}
   const companion = isRecord(source.companion) ? source.companion : {}
   const links = isRecord(source.links) ? source.links : {}
+  const network = isRecord(source.network) ? source.network : {}
 
   const timezoneRaw = typeof clock.timezone === 'string' ? clock.timezone.trim() : 'local'
   const timezone =
@@ -309,6 +316,9 @@ export function normalizeSettings(raw: unknown): Settings {
     },
     links: {
       showBookmarks: pickBool(links.showBookmarks, false),
+    },
+    network: {
+      enabled: pickBool(network.enabled, false),
     },
   }
 }

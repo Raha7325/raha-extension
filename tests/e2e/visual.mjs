@@ -25,6 +25,7 @@ function makeSettings(overrides = {}) {
     reading: { maxItems: 6 },
     companion: { name: 'Mochi' },
     links: { showBookmarks: false },
+    network: { enabled: false },
     ...overrides,
   }
 }
@@ -56,7 +57,14 @@ function demoSeed(lang = 'en') {
     weather: { enabled: true, city, units: 'metric' },
     markets: { enabled: true, base: 'USD', quotes: ['EUR', 'GBP', 'JPY'] },
     companion: { name: fa ? 'موچی' : 'Mochi' },
+    network: { enabled: true },
   })
+  const networkCache = {
+    version: 1,
+    key: 'ip',
+    fetchedAt: now,
+    data: { ip: '46.100.12.145', latencyMs: 38 },
+  }
   const weatherCache = {
     version: 1,
     key: '35.689,51.389|metric',
@@ -167,6 +175,7 @@ function demoSeed(lang = 'en') {
     extra: {
       'raha.cache.weather': weatherCache,
       'raha.cache.markets': marketsCache,
+      'raha.cache.network': networkCache,
       'raha.feeds': { version: 1, items: feeds },
       'raha.cache.feeds': feedCache,
       'raha.companion': companion,

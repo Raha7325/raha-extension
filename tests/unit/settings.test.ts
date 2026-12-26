@@ -23,6 +23,7 @@ describe('normalizeSettings', () => {
     expect(settings.markets).toEqual({ enabled: false, base: 'USD', quotes: ['EUR', 'GBP', 'JPY'] })
     expect(settings.reading.maxItems).toBe(6)
     expect(settings.links.showBookmarks).toBe(false)
+    expect(settings.network.enabled).toBe(false)
   })
 
   it('uses the default pet name that matches the chosen language', () => {
@@ -47,6 +48,7 @@ describe('normalizeSettings', () => {
       reading: { maxItems: 999 },
       companion: { name: '' },
       links: { showBookmarks: 'true' },
+      network: { enabled: 'true' },
     })
     expect(settings.language).toBe('auto')
     expect(settings.userName).toBe('Sara')
@@ -65,6 +67,7 @@ describe('normalizeSettings', () => {
     expect(settings.reading.maxItems).toBe(12)
     expect(settings.companion.name).toBe('Mochi')
     expect(settings.links.showBookmarks).toBe(false)
+    expect(settings.network.enabled).toBe(false)
   })
 
   it('keeps valid custom values', () => {
@@ -84,6 +87,7 @@ describe('normalizeSettings', () => {
       reading: { maxItems: 9 },
       companion: { name: 'ماشی' },
       links: { showBookmarks: true },
+      network: { enabled: true },
     })
     expect(settings.language).toBe('fa')
     expect(settings.userName).toBe('سارا')
@@ -104,6 +108,7 @@ describe('normalizeSettings', () => {
     expect(settings.reading.maxItems).toBe(9)
     expect(settings.companion.name).toBe('ماشی')
     expect(settings.links.showBookmarks).toBe(true)
+    expect(settings.network.enabled).toBe(true)
   })
 
   it('normalizes weather city and requires a city before weather can be enabled', () => {

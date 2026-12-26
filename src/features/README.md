@@ -28,8 +28,9 @@ Only create the files a feature needs. Shared UI primitives stay in `src/compone
 | `weather/` | `weather` | Open-Meteo client, WMO mapping, card, setup dialog, art | `raha.cache.weather` (+ `settings.weather`, optional clock timezone sync) | geocoding (dialog typing only) + forecast (opt-in) | `WeatherCard.tsx`, `WeatherDialog.tsx`, `weather-api.ts`, `wmo.ts` |
 | `reading/` | `reading` | feeds store/cache, RSS/Atom parser, feed API, card, manager dialog | `raha.feeds`, `raha.cache.feeds` | user feed origins only (optional host permission) | `ReadingCard.tsx`, `FeedsDialog.tsx`, `rss-parser.ts`, `feeds-api.ts`, `feeds-cache.ts`, `feeds-store.ts` |
 | `markets/` | `markets` | Frankfurter client/caches, card, watchlist dialog, sparkline | `raha.cache.markets`, `raha.cache.currencies` (+ `settings.markets`) | Frankfurter series (opt-in) + currencies (dialog) | `MarketsCard.tsx`, `MarketsDialog.tsx`, `frankfurter.ts`, `Sparkline.tsx` |
+| `network/` | `network` | `api.ipmyp.ir` IP/latency client/cache, card, simple dialog | `raha.cache.network` (+ `settings.network`) | api.ipmyp.ir (opt-in + optional host permission) | `NetworkCard.tsx`, `NetworkDialog.tsx`, `network-api.ts` |
 | `companion/` | `companion` | pet art, mood faces, card, name dialog, logic/store | `raha.companion` (+ `settings.companion.name`) | none | `CompanionCard.tsx`, `CatArt.tsx`, `MoodFaces.tsx`, `companion-logic.ts`, `companion-store.ts` |
-| `layout/` | — (grid host) | pure grid engine, limits/defaults, BentoGrid pointer/keyboard editing, layout store re-export | `raha.layout` | none | `grid-engine.ts`, `BentoGrid.tsx`, `layout-store.ts` |
+| `layout/` | — (grid host) | pure grid engine, limits/defaults, pointer math (LTR/RTL), BentoGrid pointer/keyboard editing, layout store re-export | `raha.layout` | none | `grid-engine.ts`, `pointer-math.ts`, `BentoGrid.tsx`, `layout-store.ts` |
 | `appearance/` | — | theme applying/provider, palettes/scenes metadata, scene SVGs, wallpaper layer, upload pipeline, AppearancePanel, ThemeProvider | `settings.appearance` + IndexedDB wallpaper blob | none | `palettes.ts`, `scenes.tsx`, `WallpaperLayer.tsx`, `ThemeProvider.tsx`, `upload.ts`, `useCustomWallpaperUrl.ts`, `AppearancePanel.tsx` |
 | `settings/` | — | Settings types/defaults/normalizers, SettingsProvider, SettingsDialog, General/Widgets/Privacy/Data panels | `raha.settings` | none directly (toggles drive other features) | `settings.ts`, `SettingsProvider.tsx`, `SettingsDialog.tsx`, panels |
 | `backup/` | — | Backup schema validation + export/import/reset IO (no UI; DataPanel uses it) | reads/writes all slices + IDB | none | `backup-schema.ts`, `backup-io.ts` |
@@ -54,7 +55,7 @@ Only create the files a feature needs. Shared UI primitives stay in `src/compone
 - Settings: `const { settings, update } = useSettings()`; never mutate settings; spread changed branches.
 - Error/status states are inline strings via message keys (`const [error, setError] = useState<MessageKey | null>(null)`), rendered with `t(error)`. No toasts.
 - Dialog drafts are local state initialized in an effect on `open`; Save writes once and closes; Cancel discards. Some dialogs (Feeds, Links bookmarks toggle) write immediately — match the existing widget’s documented behaviour.
-- Visual classes and container queries are colocated in `src/styles/widgets.css` / `dialogs.css`; keep feature-specific class prefixes (`clock-`, `cal-`, `weather-`, `link-`, `read-`, `market-`, `companion-`).
+- Visual classes and container queries are colocated in `src/styles/widgets.css` / `dialogs.css`; keep feature-specific class prefixes (`clock-`, `cal-`, `weather-`, `link-`, `read-`, `market-`, `network-`, `companion-`).
 
 ## Adding a new feature or widget
 
