@@ -8,7 +8,7 @@
 
 <br clear="left" />
 
-Raha replaces Chrome's default new tab with a quiet bento dashboard: the information you check every day, arranged exactly how you like it. Everything is stored on your device, and online widgets only make requests after you turn them on.
+Raha replaces Chrome's default new tab with a quiet poster-almanac dashboard: colour-blocked plates, editorial type and illustrated wallpapers holding the information you check every day, arranged exactly how you like it. Everything is stored on your device, and online widgets only make requests after you turn them on.
 
 ![Raha in Lapis & Brass dark theme](docs/screenshots/03-lapis-dark-en.png)
 
@@ -16,7 +16,7 @@ Raha replaces Chrome's default new tab with a quiet bento dashboard: the informa
 
 - **Make it yours.** Drag widgets anywhere on a 12-column grid, resize them, hide what you don't need, and keep the layout that works for you.
 - **Calm by default.** No popups, onboarding tours, notifications or clutter. The page opens instantly.
-- **Light, dark and automatic themes** with eight palettes and five offline wallpaper scenes, plus a custom wallpaper slot.
+- **Light, dark and automatic themes** with eight palettes, five offline wallpaper scenes, a custom wallpaper slot, four font choices and three global text sizes.
 - **English and Persian** with instant switching, full RTL layout and Gregorian + Jalali calendars side by side.
 - **Useful widgets:** search, quick links with optional Chrome bookmarks, clock & date, weather, calendar with configurable weekend days, RSS/Atom reader, Iran market and global currency rates, network IP/latency, and a cat or dog companion with daily mood check-ins.
 - **Private by default.** Settings, links, feeds, mood history and layouts live in local Chrome storage. Online features are opt-in, and every outbound request is listed in the app under **Settings › Privacy & network**.
@@ -88,7 +88,7 @@ The user-facing overview lives here. Technical details are in [`docs/`](docs/REA
 
 ## Credits
 
-- Bundled fonts (SIL Open Font License): **Manrope**, **Vazirmatn**, **Lalezar** via Fontsource.
+- Bundled fonts (SIL Open Font License): **Instrument Serif**, **Manrope**, **Vazirmatn**, **Lalezar** via Fontsource.
 - Icons: [Lucide](https://lucide.dev). Jalali conversion: [jalaali-js](https://github.com/jalaali/jalaali-js).
 - Weather data: [Open-Meteo](https://open-meteo.com). Iran market data: `nerkh.jahankhahan.shop`. Global currency data: [Frankfurter](https://frankfurter.dev) / European Central Bank reference rates. Network info: `api.ipmyp.ir`.
 

@@ -55,6 +55,8 @@ interface Settings {
     wallpaperId: 'ambient' | 'dusk' | 'golestan' | 'dawn' | 'minimal' | 'custom' // default 'ambient'
     dim: 'soft' | 'medium' | 'deep'            // default 'medium'
     pattern: boolean                           // default true; only has visible effect on scenes that support it
+    fontFamily: 'editorial' | 'manrope' | 'vazirmatn' | 'instrument' // default 'editorial'; sets html[data-font]
+    fontSize: 'small' | 'default' | 'large'    // default 'default'; sets html[data-font-size] and --font-scale (0.9 / 1 / 1.1)
   }
   weather: {
     enabled: boolean                           // default false
@@ -102,7 +104,7 @@ interface City {
 - `network.enabled` accepts only a boolean, default `false`. Actual fetching additionally requires the optional `https://api.ipmyp.ir/*` host permission; if that permission is missing while enabled, `NetworkCard` turns the flag back off.
 - Defaults use `settings.version = 1`; `version` is ignored when normalizing (no migration layer yet — see §10).
 
-`Theme`, palette, scene and language constants live in `src/features/appearance/palettes.ts`, `src/features/search/engines.ts` and `settings.ts` (`LANGUAGE_SETTINGS`, `CALENDAR_PRIMARY_MODES`, `WEATHER_UNITS`, `BUILTIN_CURRENCIES`). When adding an enum value, update both the constant array and the matching type/normalizer; `SETTINGS` normalizers reject unknown values silently.
+`Theme`, palette, scene, font family and font size constants live in `src/features/appearance/palettes.ts`, `src/features/appearance/fonts.ts` (`FONT_FAMILY_IDS`, `FONT_SIZE_IDS`), `src/features/search/engines.ts` and `settings.ts` (`LANGUAGE_SETTINGS`, `CALENDAR_PRIMARY_MODES`, `WEATHER_UNITS`, `BUILTIN_CURRENCIES`). `applyThemeToDocument` writes `data-theme`, `data-palette`, `data-pattern`, `data-font` and `data-font-size` on `<html>`. When adding an enum value, update both the constant array and the matching type/normalizer; `SETTINGS` normalizers reject unknown values silently.
 
 ## 4. Layout
 

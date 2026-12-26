@@ -91,7 +91,7 @@ export function MarketsDialog({ open, onClose }: { open: boolean; onClose: () =>
   }, [currencies, draftBase, draftQuotes])
 
   const locale = lang === 'fa' ? 'fa-IR' : 'en-US'
-  const optionLabel = (code: string) => `${code} — ${currencyName(code, locale, names)}`
+  const optionLabel = (code: string) => `${code} (${currencyName(code, locale, names)})`
   const assetLabel = (asset: string) => t(`markets.iran.${asset}` as MessageKey)
 
   const changeBase = (next: string) => {
@@ -407,10 +407,6 @@ export function MarketsDialog({ open, onClose }: { open: boolean; onClose: () =>
             {t(error)}
           </p>
         ) : null}
-
-        <p className="hint">
-          {t(draftSource === 'iran' ? 'markets.iranSourceNote' : 'markets.sourceNote')}
-        </p>
       </div>
     </Dialog>
   )

@@ -34,6 +34,12 @@ export function ClockCard() {
 
   return (
     <section className="glass-card widget-card clock-card">
+      <svg className="clock-rings" viewBox="0 0 240 240" aria-hidden="true" focusable="false">
+        <circle cx="210" cy="210" r="34" />
+        <circle cx="210" cy="210" r="66" />
+        <circle cx="210" cy="210" r="100" />
+        <circle cx="210" cy="210" r="138" />
+      </svg>
       <div className="clock-top">
         {settings.clock.showGreeting ? (
           <span className="pill-badge">

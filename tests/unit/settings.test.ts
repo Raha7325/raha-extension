@@ -18,6 +18,8 @@ describe('normalizeSettings', () => {
       wallpaperId: 'ambient',
       dim: 'medium',
       pattern: true,
+      fontFamily: 'editorial',
+      fontSize: 'default',
     })
     expect(settings.weather).toEqual({ enabled: false, city: null, units: 'metric' })
     expect(settings.markets).toEqual({
@@ -52,6 +54,8 @@ describe('normalizeSettings', () => {
         wallpaperId: 'photo',
         dim: 'max',
         pattern: 0,
+        fontFamily: 'comic',
+        fontSize: 'giant',
       },
       reading: { maxItems: 999 },
       weekendDays: [1, 'x', 1, 9, -1, 2.5, 6],
@@ -73,6 +77,8 @@ describe('normalizeSettings', () => {
     expect(settings.appearance.wallpaperId).toBe('ambient')
     expect(settings.appearance.dim).toBe('medium')
     expect(settings.appearance.pattern).toBe(true)
+    expect(settings.appearance.fontFamily).toBe('editorial')
+    expect(settings.appearance.fontSize).toBe('default')
     expect(settings.reading.maxItems).toBe(12)
     expect(settings.weekendDays).toEqual([1, 6])
     expect(settings.companion.name).toBe('Mochi')
@@ -94,6 +100,8 @@ describe('normalizeSettings', () => {
         wallpaperId: 'dusk',
         dim: 'deep',
         pattern: false,
+        fontFamily: 'vazirmatn',
+        fontSize: 'large',
       },
       reading: { maxItems: 9 },
       weekendDays: [5, 4, 5],
@@ -116,6 +124,8 @@ describe('normalizeSettings', () => {
       wallpaperId: 'dusk',
       dim: 'deep',
       pattern: false,
+      fontFamily: 'vazirmatn',
+      fontSize: 'large',
     })
     expect(settings.reading.maxItems).toBe(9)
     expect(settings.weekendDays).toEqual([4, 5])

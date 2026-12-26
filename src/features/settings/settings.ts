@@ -1,4 +1,10 @@
 import {
+  FONT_FAMILY_IDS,
+  FONT_SIZE_IDS,
+  type FontFamilyId,
+  type FontSizeId,
+} from '@/features/appearance/fonts'
+import {
   DIM_IDS,
   type Dim,
   PALETTE_IDS,
@@ -73,6 +79,8 @@ export interface Settings {
     wallpaperId: WallpaperId
     dim: Dim
     pattern: boolean
+    fontFamily: FontFamilyId
+    fontSize: FontSizeId
   }
   weather: {
     enabled: boolean
@@ -157,6 +165,8 @@ export function defaultSettings(lang: Lang = 'en'): Settings {
       wallpaperId: 'ambient',
       dim: 'medium',
       pattern: true,
+      fontFamily: 'editorial',
+      fontSize: 'default',
     },
     weather: {
       enabled: false,
@@ -340,6 +350,8 @@ export function normalizeSettings(raw: unknown): Settings {
       wallpaperId: pickEnum(appearance.wallpaperId, WALLPAPER_IDS, base.appearance.wallpaperId),
       dim: pickEnum(appearance.dim, DIM_IDS, base.appearance.dim),
       pattern: pickBool(appearance.pattern, base.appearance.pattern),
+      fontFamily: pickEnum(appearance.fontFamily, FONT_FAMILY_IDS, base.appearance.fontFamily),
+      fontSize: pickEnum(appearance.fontSize, FONT_SIZE_IDS, base.appearance.fontSize),
     },
     weather: {
       enabled: weatherEnabled,

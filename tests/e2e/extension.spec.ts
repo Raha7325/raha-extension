@@ -29,9 +29,15 @@ test('unpacked extension overrides new tab, keeps minimal permissions and makes 
     await expect(page).toHaveURL(/^chrome-extension:\/\/[a-p]{32}\/newtab\.html$/)
     await expect(page).toHaveTitle('Raha')
     await expect(page.locator('.widget-shell')).toHaveCount(8)
-    await expect(page.locator('.weather-card')).toContainText("Today's weather")
-    await expect(page.locator('.market-card')).toContainText('Iran market rates')
-    await expect(page.locator('.reading-card')).toContainText('Your feeds, without the algorithm')
+    await expect(
+      page.locator('.weather-card').getByRole('button', { name: 'Set up city' }),
+    ).toBeVisible()
+    await expect(
+      page.locator('.market-card').getByRole('button', { name: 'Turn on markets' }),
+    ).toBeVisible()
+    await expect(
+      page.locator('.reading-card').getByRole('button', { name: 'Add a feed' }),
+    ).toBeVisible()
 
     const manifest = (await page.evaluate('chrome.runtime.getManifest()')) as {
       permissions?: string[]

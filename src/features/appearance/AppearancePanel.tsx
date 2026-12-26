@@ -7,6 +7,7 @@ import { useSettings } from '@/features/settings/SettingsProvider'
 import type { Settings } from '@/features/settings/settings'
 import { type MessageKey, useI18n } from '@/lib/i18n'
 import { deleteStoredWallpaper } from '@/lib/idb'
+import { FONT_FAMILIES, FONT_SIZE_IDS, type FontFamilyId, type FontSizeId } from './fonts'
 import {
   DIM_IDS,
   PALETTES,
@@ -88,7 +89,35 @@ export function AppearancePanel() {
           label={t('settings.appearance.theme')}
           options={THEME_MODES.map((value) => ({ value, label: t(`theme.${value}`) }))}
         />
-        <p className="hint">{t('settings.appearance.themeHint')}</p>
+      </section>
+
+      <section className="settings-section">
+        <h3 className="settings-section-title">{t('settings.appearance.typography')}</h3>
+        <label className="label" htmlFor="settings-font-family">
+          {t('settings.appearance.fontFamily')}
+        </label>
+        <select
+          id="settings-font-family"
+          className="select settings-select"
+          value={appearance.fontFamily}
+          onChange={(event) => patchAppearance({ fontFamily: event.target.value as FontFamilyId })}
+        >
+          {FONT_FAMILIES.map((font) => (
+            <option key={font.id} value={font.id}>
+              {t(font.labelKey)}
+            </option>
+          ))}
+        </select>
+        <span className="label">{t('settings.appearance.fontSize')}</span>
+        <Segmented
+          value={appearance.fontSize}
+          onChange={(value) => patchAppearance({ fontSize: value as FontSizeId })}
+          label={t('settings.appearance.fontSize')}
+          options={FONT_SIZE_IDS.map((value) => ({
+            value,
+            label: t(`fontSize.${value}`),
+          }))}
+        />
       </section>
 
       <section className="settings-section">
@@ -117,7 +146,6 @@ export function AppearancePanel() {
             )
           })}
         </div>
-        <p className="hint">{t('settings.appearance.paletteHint')}</p>
       </section>
 
       <section className="settings-section">
@@ -212,7 +240,6 @@ export function AppearancePanel() {
             {t(uploadError)}
           </p>
         ) : null}
-        <p className="hint">{t('settings.appearance.wallpaperHint')}</p>
       </section>
 
       <section className="settings-section">
@@ -223,14 +250,9 @@ export function AppearancePanel() {
           label={t('settings.appearance.dim')}
           options={DIM_IDS.map((value) => ({ value, label: t(`dim.${value}`) }))}
         />
-        <p className="hint">{t('settings.appearance.dimHint')}</p>
         <SwitchRow
           label={t('settings.appearance.pattern')}
-          description={
-            patternsSupported
-              ? t('settings.appearance.patternHint')
-              : t('settings.appearance.patternDisabled')
-          }
+          description={patternsSupported ? undefined : t('settings.appearance.patternDisabled')}
           checked={appearance.pattern && patternsSupported}
           disabled={!patternsSupported}
           onChange={(next) => patchAppearance({ pattern: next })}

@@ -92,10 +92,7 @@ export function LinksDialog({ open, onClose }: { open: boolean; onClose: () => v
   }
 
   const addRow = () => {
-    if (draft.length >= MAX_MANUAL_LINKS) {
-      setFormError('links.maxManual')
-      return
-    }
+    if (draft.length >= MAX_MANUAL_LINKS) return
     setDraft((rows) => [...rows, { key: uid('row_'), id: '', title: '', url: '' }])
     setFormError(null)
   }
@@ -260,9 +257,6 @@ export function LinksDialog({ open, onClose }: { open: boolean; onClose: () => v
             <Plus size={14} strokeWidth={2.2} aria-hidden="true" />
             {t('links.add')}
           </Button>
-          <p className="hint" style={{ marginTop: 6 }}>
-            {t('links.maxManual')}
-          </p>
           {formError ? (
             <p className="field-error" role="status" style={{ marginTop: 6 }}>
               {t(formError)}
@@ -274,7 +268,6 @@ export function LinksDialog({ open, onClose }: { open: boolean; onClose: () => v
           <h3 className="dialog-section-title">{t('links.bookmarksSection')}</h3>
           <SwitchRow
             label={t('links.bookmarksToggle')}
-            description={t('links.bookmarksNote')}
             checked={settings.links.showBookmarks}
             onChange={(next) => {
               void handleBookmarksToggle(next)

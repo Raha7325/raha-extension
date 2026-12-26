@@ -59,8 +59,6 @@ export function WidgetsPanel() {
 
   return (
     <div className="settings-sections">
-      <p className="hint">{t('settings.widgets.hint')}</p>
-
       <div className="widget-toggle-list">
         {WIDGET_IDS.map((id) => {
           const Icon = WIDGET_ICONS[id]
@@ -97,8 +95,6 @@ export function WidgetsPanel() {
           {t('settings.widgets.reset')}
         </Button>
       </div>
-
-      <p className="hint">{t('settings.widgets.narrowNote')}</p>
 
       <ConfirmDialog
         open={confirmReset}

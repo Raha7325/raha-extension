@@ -19,6 +19,10 @@ export function Page() {
       <WallpaperLayer />
       <div className="page-inner">
         <div className="top-area">
+          <div className="masthead">
+            <span className="masthead-name">{t('app.brandName')}</span>
+            <span className="masthead-tagline">{t('app.brandLine')}</span>
+          </div>
           <SearchBar />
           <PageControls
             editing={editing}

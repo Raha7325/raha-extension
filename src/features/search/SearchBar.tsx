@@ -157,7 +157,6 @@ export function SearchBar() {
           aria-label={`${t('search.engineLabel')}: ${engineLabel}`}
           onClick={() => setMenuOpen((open) => !open)}
         >
-          <span className="engine-dot" aria-hidden="true" />
           <span className="engine-chip-label">{engineLabel}</span>
           <ChevronDown size={13} strokeWidth={2} aria-hidden="true" />
         </button>

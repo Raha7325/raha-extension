@@ -244,9 +244,6 @@ export function WeatherDialog({ open, onClose }: { open: boolean; onClose: () =>
           onChange={setSyncClock}
           disabled={!selected}
         />
-
-        <p className="hint">{t('weather.sourceNote')}</p>
-        <p className="hint">{t('weather.geocodeNote')}</p>
       </div>
     </Dialog>
   )

@@ -89,8 +89,6 @@ export function WeatherCard() {
           <span className="empty-icon">
             <CloudSun size={26} strokeWidth={1.6} aria-hidden="true" />
           </span>
-          <p className="widget-empty-title">{t('weather.offTitle')}</p>
-          <p className="widget-empty-body">{t('weather.offBody')}</p>
           <Button variant="primary" size="sm" onClick={() => setDialogOpen(true)}>
             {t('weather.setup')}
           </Button>

@@ -243,8 +243,6 @@ export function FeedsDialog({ open, onClose }: { open: boolean; onClose: () => v
           </div>
         </form>
 
-        <p className="hint">{t('reading.permissionNote')}</p>
-
         <div className="dialog-section">
           <h3 className="dialog-section-title">{t('reading.manage')}</h3>
           {feeds.length === 0 ? (

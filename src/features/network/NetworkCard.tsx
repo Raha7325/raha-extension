@@ -139,14 +139,11 @@ export function NetworkCard() {
           <span className="empty-icon">
             <Wifi size={26} strokeWidth={1.6} aria-hidden="true" />
           </span>
-          <p className="widget-empty-title">{t('network.offTitle')}</p>
           {denied ? (
             <p className="widget-empty-body" role="status">
               {t('network.permissionDenied')}
             </p>
-          ) : (
-            <p className="widget-empty-body">{t('network.offBody')}</p>
-          )}
+          ) : null}
           <Button variant="primary" size="sm" onClick={() => void turnOn()} disabled={enabling}>
             {t('network.turnOn')}
           </Button>

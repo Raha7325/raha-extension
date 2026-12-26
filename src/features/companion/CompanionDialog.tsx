@@ -62,7 +62,6 @@ export function CompanionDialog({ open, onClose }: { open: boolean; onClose: () 
               }))}
             />
           </div>
-          <span className="hint">{t('companion.kindHint')}</span>
         </div>
 
         <div className="field">
@@ -84,7 +83,6 @@ export function CompanionDialog({ open, onClose }: { open: boolean; onClose: () 
             placeholder={t('companion.namePlaceholder')}
             autoComplete="off"
           />
-          <span className="hint">{t('companion.nameHint')}</span>
         </div>
       </div>
     </Dialog>

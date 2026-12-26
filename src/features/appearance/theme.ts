@@ -24,6 +24,8 @@ export function applyThemeToDocument(appearance: Settings['appearance']): Resolv
     root.dataset.theme = theme
     root.dataset.palette = appearance.palette
     root.dataset.pattern = appearance.pattern ? 'on' : 'off'
+    root.dataset.font = appearance.fontFamily
+    root.dataset.fontSize = appearance.fontSize
   }
   return theme
 }

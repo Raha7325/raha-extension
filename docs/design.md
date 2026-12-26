@@ -3,6 +3,20 @@
 Revision 2 · 2026-12-26 · status: approved and implemented (see §11 for post-build notes)
 Working name: **Raha** («رها» — free, unbound)
 
+## Revision 3: Ruznameh poster-almanac redesign (2026-12-26)
+
+The visual language was redesigned as **Ruznameh**, a modern Persian poster almanac. This revision supersedes §4 (Lapis Dusk), the glass-card recipe, material values, palette token values, radii, shadows, typography and scene art described below. Functional scope, layout engine, storage, privacy model, network rules, widget behaviour and accessibility requirements in this document remain in force. See `DESIGN-SYSTEM.md` and `src/styles/theme.css` for the current values.
+
+- **Design Read:** personal new-tab almanac for a bilingual English/Persian reader who wants calm focus with a strong printed identity, in a modern Persian poster-almanac style, dial **ENERGY 2 / RHYTHM 2 / MOTION 1**.
+- **Colour-blocked plates:** every widget owns a flat poster plate: deep ink (clock, reading), bright accent (weather, network), warm paper (calendar, links, markets) and a 14% accent paper wash (companion). Leaf corners are bolder (30 px / 5 px cards). No widget uses blur or shadow; elevation shadow is reserved for dialogs, menus and dragged cards.
+- **Typography:** Instrument Serif (Latin display serif, bundled OFL woff2) joins Lalezar (Persian display), Manrope (Latin UI/body) and Vazirmatn (Persian UI/body). The clock, temperatures, headlines, titles, day numerals, dialog headings and masthead wordmark use the display stack.
+- **Masthead and paper tickets:** the top area is a paper masthead wordmark + tagline, a paper search ticket with a hard offset accent shadow, and paper control tabs. Backdrop blur is removed everywhere.
+- **Wallpapers:** bold flat poster illustrations (sun disc, pointed arch, cypress silhouettes, water ridges, garden gate, dawn arcs, minimal ring) plus an eight-point star lattice, with vivid palette-specific night and day colours.
+- **Weather art:** custom bold filled/heavy-stroke SVG glyphs replace thin outline glyphs on the accent plate.
+- **Palette and contrast:** all eight palettes remain, each supplying `--accent-ink` for paper surfaces and new scene tokens; the contrast test now also checks paper text, ink-plate text and accent-ink on paper.
+- **Mobile and copy:** 44 px touch targets at ≤899 px, single-column stack with no horizontal overflow at 390 px, and no em dash in shipped UI strings (en dash for missing values).
+- **Reasons:** every major visual choice has a one-line rationale in `DESIGN-SYSTEM.md` §0.
+
 ## Revision 2 changes (from your feedback)
 
 - **Light + dark themes** (`auto` follows the OS), both with the same Lapis Dusk DNA.

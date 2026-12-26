@@ -126,7 +126,7 @@ See `TESTING.md` for what each test covers, patterns for mocking routes (must ad
 ### Add a widget
 
 1. `grid-engine.ts`: id in `WIDGET_IDS`, limits in `WIDGET_LIMITS`, optional default layout tweak; update `tests/unit/grid-engine.test.ts` default table.
-2. New `src/features/<id>/` folder with `<Name>Card.tsx` (glass card + widget-head + states) and optional logic/store/dialog files. Register the component in `WIDGET_COMPONENTS` in `BentoGrid.tsx`.
+2. New `src/features/<id>/` folder with `<Name>Card.tsx` (folio card using `.glass-card` + widget-head + states) and optional logic/store/dialog files. Register the component in `WIDGET_COMPONENTS` in `BentoGrid.tsx`.
 3. Add a lucide icon in `WidgetsPanel.tsx` `WIDGET_ICONS`.
 4. Add `widget.<id>.title`/`.desc` + all UI keys to both catalogs.
 5. Styling in `src/styles/widgets.css` using tokens and container queries; check min/default/max sizes, light/dark, en/fa.

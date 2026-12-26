@@ -142,7 +142,6 @@ export function ClockDialog({ open, onClose }: { open: boolean; onClose: () => v
           </ul>
           {filtered.length === 0 ? <p className="tz-empty">{t('clock.noZones')}</p> : null}
         </div>
-        <p className="hint">{t('clock.timeZoneHint')}</p>
 
         <div className="dialog-section">
           <SwitchRow

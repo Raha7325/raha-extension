@@ -96,8 +96,8 @@ Rules for new state: add a key constant + `normalize*` + type in the owning feat
 
 ## 4. Appearance pipeline (theme, palettes, wallpapers)
 
-1. `Settings.appearance = { theme: 'auto' | 'light' | 'dark', palette: PaletteId, wallpaperId: SceneId | 'custom', dim: 'soft' | 'medium' | 'deep', pattern: boolean }`.
-2. `applyThemeToDocument(appearance)` computes the resolved theme (`auto` → `window.matchMedia('(prefers-color-scheme: light)')`) and sets `data-theme`, `data-palette`, `data-pattern` on `<html>`. `ThemeProvider` repeats this for live changes and subscribes to the media query while `theme === 'auto'`. `I18nProvider` separately sets `lang`/`dir`.
+1. `Settings.appearance = { theme: 'auto' | 'light' | 'dark', palette: PaletteId, wallpaperId: SceneId | 'custom', dim: 'soft' | 'medium' | 'deep', pattern: boolean, fontFamily: 'editorial' | 'manrope' | 'vazirmatn' | 'instrument', fontSize: 'small' | 'default' | 'large' }`.
+2. `applyThemeToDocument(appearance)` computes the resolved theme (`auto` → `window.matchMedia('(prefers-color-scheme: light)')`) and sets `data-theme`, `data-palette`, `data-pattern`, `data-font` and `data-font-size` on `<html>`. `ThemeProvider` repeats this for live changes and subscribes to the media query while `theme === 'auto'`. `I18nProvider` separately sets `lang`/`dir`. Font presets and the `--font-scale` value are resolved in `base.css` from those data attributes.
 3. `src/styles/theme.css` holds all visual tokens:
    - structural tokens per `[data-theme]` (text, muted, faint, surfaces, lines, shadows, veil, danger, positive/negative, guide lines, edit chip background, etc.);
    - palette tokens per `:root[data-palette="<id>"][data-theme="<theme>"]` (accent, RGB triplet, accent-strong, on-accent, wallpaper scene tokens `--wp-sky-a/b`, `--wp-glow-1/2`, `--wp-far/mid/near`, `--wp-pattern`, `--wp-disc`);
@@ -146,7 +146,7 @@ Do not add palette-specific colours outside `theme.css`; `PALETTES` metadata in 
 
 ## 6. Widget UI patterns and online cache-first effects
 
-Every widget card is a `<section className="glass-card widget-card <name>-card">` whose content adapts through container queries on `.widget-shell`. Shared pieces:
+Every widget card is a `<section className="glass-card widget-card <name>-card">` (the `glass-card` class name is kept for DOM stability and renders the matte folio surface) whose content adapts through container queries on `.widget-shell`. Shared pieces:
 
 - `.widget-head` with `.widget-title` and ghost `.widget-actions` icon buttons/chips;
 - `.widget-empty` (icon, title, body, optional action) for off/empty/error states, `.widget-loading` for initial fetch;

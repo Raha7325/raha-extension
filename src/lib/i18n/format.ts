@@ -22,7 +22,7 @@ export function formatNumber(
   lang: Lang,
   options?: Intl.NumberFormatOptions,
 ): string {
-  if (!Number.isFinite(value)) return '—'
+  if (!Number.isFinite(value)) return '–'
   try {
     return new Intl.NumberFormat(localeOf(lang), options).format(value)
   } catch {
@@ -31,7 +31,7 @@ export function formatNumber(
 }
 
 export function formatPercentWhole(percentValue: number, lang: Lang): string {
-  if (!Number.isFinite(percentValue)) return '—'
+  if (!Number.isFinite(percentValue)) return '–'
   try {
     return new Intl.NumberFormat(lang === 'fa' ? 'fa-IR' : 'en-US', {
       style: 'percent',
@@ -43,7 +43,7 @@ export function formatPercentWhole(percentValue: number, lang: Lang): string {
 }
 
 export function formatPercentChange(pct: number | null, lang: Lang): string {
-  if (pct === null || !Number.isFinite(pct)) return '—'
+  if (pct === null || !Number.isFinite(pct)) return '–'
   const sign = pct > 0 ? '+' : pct < 0 ? '−' : ''
   const absolute = formatNumber(Math.abs(pct), lang, {
     minimumFractionDigits: 2,
@@ -54,7 +54,7 @@ export function formatPercentChange(pct: number | null, lang: Lang): string {
 
 export function formatRelativeTime(iso: number | string, nowMs: number, lang: Lang): string {
   const then = typeof iso === 'number' ? iso : Date.parse(iso)
-  if (!Number.isFinite(then)) return '—'
+  if (!Number.isFinite(then)) return '–'
   const diffSeconds = Math.max(0, Math.round((nowMs - then) / 1000))
   const locale = localeOf(lang)
   try {

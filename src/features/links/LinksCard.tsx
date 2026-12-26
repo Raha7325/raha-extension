@@ -1,4 +1,4 @@
-import { Lock, Pencil, Plus } from 'lucide-react'
+import { Pencil, Plus } from 'lucide-react'
 import { type CSSProperties, useEffect, useState } from 'react'
 import { Button } from '@/components/ui/Button'
 import { useSettings } from '@/features/settings/SettingsProvider'
@@ -54,8 +54,6 @@ export function LinksCard() {
 
       {total === 0 ? (
         <div className="widget-empty">
-          <p className="widget-empty-title">{t('links.emptyTitle')}</p>
-          <p className="widget-empty-body">{t('links.emptyBody')}</p>
           <Button variant="primary" size="sm" onClick={() => setDialogOpen(true)}>
             <Plus size={14} strokeWidth={2.2} aria-hidden="true" />
             {t('links.addFirst')}
@@ -100,13 +98,6 @@ export function LinksCard() {
           </div>
         </div>
       )}
-
-      {!showBookmarks ? (
-        <p className="links-note">
-          <Lock size={12} strokeWidth={1.9} aria-hidden="true" />
-          <span>{t('links.bookmarksLocked')}</span>
-        </p>
-      ) : null}
 
       <LinksDialog open={dialogOpen} onClose={() => setDialogOpen(false)} />
     </section>

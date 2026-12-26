@@ -109,7 +109,6 @@ export function CompanionCard() {
             </span>
           ) : null}
         </button>
-        <span className="pet-hint">{t('companion.hint')}</span>
       </div>
 
       <div className="companion-info">

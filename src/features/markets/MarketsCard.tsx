@@ -28,7 +28,7 @@ import { MarketsDialog } from './MarketsDialog'
 import { Sparkline } from './Sparkline'
 
 function latestDateLabel(iso: string | null, lang: 'en' | 'fa'): string {
-  if (!iso) return '—'
+  if (!iso) return '–'
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso)
   if (!match) return iso
   const year = Number(match[1])
@@ -239,7 +239,6 @@ export function MarketsCard() {
   }
 
   if (!enabled) {
-    const isIran = source === 'iran'
     return (
       <section className="glass-card widget-card market-card">
         <div className="widget-head">
@@ -260,18 +259,11 @@ export function MarketsCard() {
           <span className="empty-icon">
             <ChartLine size={26} strokeWidth={1.6} aria-hidden="true" />
           </span>
-          <p className="widget-empty-title">
-            {t(isIran ? 'markets.offTitleIran' : 'markets.offTitle')}
-          </p>
           {permissionDenied ? (
             <p className="widget-empty-body" role="status">
               {t('markets.permissionDenied')}
             </p>
-          ) : (
-            <p className="widget-empty-body">
-              {t(isIran ? 'markets.offBodyIran' : 'markets.offBody')}
-            </p>
-          )}
+          ) : null}
           <Button variant="primary" size="sm" onClick={() => void turnOn()} disabled={turningOn}>
             {t('markets.turnOn')}
           </Button>
@@ -337,8 +329,8 @@ export function MarketsCard() {
   const iranData = isIran ? (iranCache?.data ?? null) : null
   const globalSeries = !isIran ? (globalCache?.series ?? null) : null
   const dateLabel = latestDateLabel(globalSeries?.latestDate ?? null, lang)
-  const iranDate = iranData?.date ? digits(iranData.date) : '—'
-  const iranTime = iranData?.time ? digits(iranData.time) : '—'
+  const iranDate = iranData?.date ? digits(iranData.date) : '–'
+  const iranTime = iranData?.time ? digits(iranData.time) : '–'
   const locale = lang === 'fa' ? 'fa-IR' : 'en-US'
 
   return (
@@ -390,7 +382,7 @@ export function MarketsCard() {
           ? assets.map((asset) => {
               const rate = iranData.rates[asset] ?? null
               const changePct = iranData.changes[asset] ?? null
-              const rateText = rate === null ? '—' : n(rate, { maximumFractionDigits: 2 })
+              const rateText = rate === null ? '–' : n(rate, { maximumFractionDigits: 2 })
               const changeText = formatPercentChange(changePct, lang)
               const changeClass = changeTone(changePct)
               const label = t(`markets.iran.${asset}` as MessageKey)
@@ -419,7 +411,7 @@ export function MarketsCard() {
               const decimals = pair.rate !== null && pair.rate < 10 ? 4 : 2
               const rateText =
                 pair.rate === null
-                  ? '—'
+                  ? '–'
                   : n(pair.rate, {
                       minimumFractionDigits: decimals,
                       maximumFractionDigits: decimals,

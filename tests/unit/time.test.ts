@@ -127,7 +127,7 @@ describe('number, percent and time formatting', () => {
     expect(formatPercentChange(0.1234, 'en')).toBe('+0.12%')
     expect(formatPercentChange(-0.1234, 'fa')).toContain('−')
     expect(formatPercentChange(-0.1234, 'fa')).toContain('٪')
-    expect(formatPercentChange(null, 'en')).toBe('—')
+    expect(formatPercentChange(null, 'en')).toBe('–')
   })
 
   it('formats relative time in both languages', () => {

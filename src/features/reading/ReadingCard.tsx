@@ -109,8 +109,6 @@ export function ReadingCard() {
           <span className="empty-icon">
             <Rss size={26} strokeWidth={1.6} aria-hidden="true" />
           </span>
-          <p className="widget-empty-title">{t('reading.emptyTitle')}</p>
-          <p className="widget-empty-body">{t('reading.emptyBody')}</p>
           <Button variant="primary" size="sm" onClick={() => setDialogOpen(true)}>
             <Plus size={14} strokeWidth={2.2} aria-hidden="true" />
             {t('reading.addFeed')}

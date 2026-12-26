@@ -1,4 +1,3 @@
-import { Clock3 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Segmented } from '@/components/ui/Segmented'
 import { weekdayLongLabels, weekStartForLang } from '@/features/calendar/calendar-logic'
@@ -56,7 +55,6 @@ export function GeneralPanel() {
             </option>
           ))}
         </select>
-        <p className="hint">{t('settings.general.languageHint')}</p>
       </section>
 
       <section className="settings-section">
@@ -76,7 +74,6 @@ export function GeneralPanel() {
           placeholder={t('settings.general.namePlaceholder')}
           autoComplete="off"
         />
-        <p className="hint">{t('settings.general.nameHint')}</p>
       </section>
 
       <section className="settings-section">
@@ -99,7 +96,6 @@ export function GeneralPanel() {
             }))}
           />
         </div>
-        <p className="hint">{t('settings.general.calendarHint')}</p>
       </section>
 
       <fieldset className="settings-section weekend-section">
@@ -121,15 +117,7 @@ export function GeneralPanel() {
             )
           })}
         </div>
-        <p className="hint">{t('settings.general.weekendsHint')}</p>
       </fieldset>
-
-      <section className="settings-section">
-        <div className="settings-note">
-          <Clock3 size={16} strokeWidth={1.8} aria-hidden="true" />
-          <p className="hint">{t('settings.general.clockHint')}</p>
-        </div>
-      </section>
     </div>
   )
 }

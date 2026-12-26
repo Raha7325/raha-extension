@@ -70,10 +70,18 @@ test('fresh load renders all widgets with zero external requests and no errors',
   await page.goto('/newtab.html')
 
   await expect(page.locator('.widget-shell')).toHaveCount(8)
-  await expect(page.locator('.weather-card')).toContainText("Today's weather")
-  await expect(page.locator('.reading-card')).toContainText('Your feeds, without the algorithm')
-  await expect(page.locator('.market-card')).toContainText('Iran market rates')
-  await expect(page.locator('.network-card')).toContainText('Your IP and latency')
+  await expect(
+    page.locator('.weather-card').getByRole('button', { name: 'Set up city' }),
+  ).toBeVisible()
+  await expect(
+    page.locator('.reading-card').getByRole('button', { name: 'Add a feed' }),
+  ).toBeVisible()
+  await expect(
+    page.locator('.market-card').getByRole('button', { name: 'Turn on markets' }),
+  ).toBeVisible()
+  await expect(
+    page.locator('.network-card').getByRole('button', { name: 'Turn on network' }),
+  ).toBeVisible()
   await expect(page.locator('.calendar-card, .cal-card')).toBeVisible()
   await expect(page.locator('.clock-card .clock-time')).not.toBeEmpty()
   const linkRows = await page
@@ -275,7 +283,9 @@ test('network opt-in: fetches IP and latency once, cached on reload', async ({ p
 
   await page.goto('/newtab.html')
   expect(calls).toBe(0)
-  await expect(page.locator('.network-card')).toContainText('Your IP and latency')
+  await expect(
+    page.locator('.network-card').getByRole('button', { name: 'Turn on network' }),
+  ).toBeVisible()
   await page.locator('.network-card').getByRole('button', { name: 'Turn on network' }).click()
   await expect(page.locator('.network-card')).toContainText('46.100.12.145')
   await expect(page.locator('.network-card')).toContainText('ms')
@@ -470,7 +480,9 @@ test('markets: Iran default, edit assets, switch to global, cache and no fetches
   expect(iranCalls).toBe(0)
   expect(seriesCalls).toBe(0)
   expect(currencyCalls).toBe(0)
-  await expect(page.locator('.market-card')).toContainText('Iran market rates')
+  await expect(
+    page.locator('.market-card').getByRole('button', { name: 'Turn on markets' }),
+  ).toBeVisible()
 
   await page.locator('.market-card').getByRole('button', { name: 'Turn on markets' }).click()
   const rows = page.locator('.market-row')

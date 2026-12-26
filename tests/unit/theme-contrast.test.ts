@@ -60,6 +60,36 @@ describe('theme tokens meet WCAG AA contrast', () => {
         expect(value, key).toMatch(/^#[0-9a-f]{6}$/i)
         expect(contrast(value, surface), `${theme} ${key}`).toBeGreaterThanOrEqual(4.5)
       }
+
+      const paper = tokens.paper ?? ''
+      expect(paper).toMatch(/^#[0-9a-f]{6}$/i)
+      for (const key of [
+        'paper-ink',
+        'paper-ink-muted',
+        'paper-ink-faint',
+        'paper-positive',
+        'paper-negative',
+      ]) {
+        const value = tokens[key] ?? ''
+        expect(value, key).toMatch(/^#[0-9a-f]{6}$/i)
+        expect(contrast(value, paper), `${theme} ${key} on paper`).toBeGreaterThanOrEqual(4.5)
+      }
+
+      const inkPlate = tokens['plate-ink'] ?? ''
+      expect(inkPlate).toMatch(/^#[0-9a-f]{6}$/i)
+      for (const key of [
+        'plate-ink-text',
+        'plate-ink-muted',
+        'plate-ink-faint',
+        'plate-ink-positive',
+        'plate-ink-negative',
+      ]) {
+        const value = tokens[key] ?? ''
+        expect(value, key).toMatch(/^#[0-9a-f]{6}$/i)
+        expect(contrast(value, inkPlate), `${theme} ${key} on ink plate`).toBeGreaterThanOrEqual(
+          4.5,
+        )
+      }
     })
 
     for (const palette of [
@@ -78,12 +108,16 @@ describe('theme tokens meet WCAG AA contrast', () => {
         const accent = paletteTokens.accent ?? ''
         const onAccent = paletteTokens['on-accent'] ?? ''
         const accentStrong = paletteTokens['accent-strong'] ?? ''
+        const accentInk = paletteTokens['accent-ink'] ?? ''
+        const paper = tokensFor(`:root[data-theme="${theme}"]`).paper ?? ''
         expect(accent).toMatch(/^#[0-9a-f]{6}$/i)
         expect(onAccent).toMatch(/^#[0-9a-f]{6}$/i)
         expect(contrast(accent, onAccent), 'accent on-accent').toBeGreaterThanOrEqual(4.5)
         expect(contrast(accentStrong, surface), 'accent text on surface').toBeGreaterThanOrEqual(
           4.5,
         )
+        expect(accentInk).toMatch(/^#[0-9a-f]{6}$/i)
+        expect(contrast(accentInk, paper), 'accent ink on paper').toBeGreaterThanOrEqual(4.5)
       })
     }
   }
