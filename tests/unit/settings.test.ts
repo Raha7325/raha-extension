@@ -24,6 +24,8 @@ describe('normalizeSettings', () => {
     expect(settings.reading.maxItems).toBe(6)
     expect(settings.links.showBookmarks).toBe(false)
     expect(settings.network.enabled).toBe(false)
+    expect(settings.weekendDays).toEqual([0, 6])
+    expect(settings.companion.kind).toBe('cat')
   })
 
   it('uses the default pet name that matches the chosen language', () => {
@@ -46,7 +48,8 @@ describe('normalizeSettings', () => {
         pattern: 0,
       },
       reading: { maxItems: 999 },
-      companion: { name: '' },
+      weekendDays: [1, 'x', 1, 9, -1, 2.5, 6],
+      companion: { name: '', kind: 'dragon' },
       links: { showBookmarks: 'true' },
       network: { enabled: 'true' },
     })
@@ -65,7 +68,9 @@ describe('normalizeSettings', () => {
     expect(settings.appearance.dim).toBe('medium')
     expect(settings.appearance.pattern).toBe(true)
     expect(settings.reading.maxItems).toBe(12)
+    expect(settings.weekendDays).toEqual([1, 6])
     expect(settings.companion.name).toBe('Mochi')
+    expect(settings.companion.kind).toBe('cat')
     expect(settings.links.showBookmarks).toBe(false)
     expect(settings.network.enabled).toBe(false)
   })
@@ -85,7 +90,8 @@ describe('normalizeSettings', () => {
         pattern: false,
       },
       reading: { maxItems: 9 },
-      companion: { name: 'ماشی' },
+      weekendDays: [5, 4, 5],
+      companion: { name: 'ماشی', kind: 'dog' },
       links: { showBookmarks: true },
       network: { enabled: true },
     })
@@ -106,9 +112,21 @@ describe('normalizeSettings', () => {
       pattern: false,
     })
     expect(settings.reading.maxItems).toBe(9)
+    expect(settings.weekendDays).toEqual([4, 5])
     expect(settings.companion.name).toBe('ماشی')
+    expect(settings.companion.kind).toBe('dog')
     expect(settings.links.showBookmarks).toBe(true)
     expect(settings.network.enabled).toBe(true)
+  })
+
+  it('defaults weekend days by language and preserves an intentional empty list', () => {
+    expect(defaultSettings('en').weekendDays).toEqual([0, 6])
+    expect(defaultSettings('fa').weekendDays).toEqual([4, 5])
+    expect(normalizeSettings({ language: 'fa' }).weekendDays).toEqual([4, 5])
+    expect(normalizeSettings({ language: 'en' }).weekendDays).toEqual([0, 6])
+    expect(normalizeSettings({ language: 'en', weekendDays: [] }).weekendDays).toEqual([])
+    expect(normalizeSettings({ language: 'en', weekendDays: ['bad'] }).weekendDays).toEqual([0, 6])
+    expect(normalizeSettings({ language: 'en', weekendDays: 'friday' }).weekendDays).toEqual([0, 6])
   })
 
   it('normalizes weather city and requires a city before weather can be enabled', () => {
@@ -156,7 +174,7 @@ describe('normalizeSettings', () => {
     expect(fallback.markets.quotes).not.toContain('EUR')
   })
 
-  it('defaults differ only by pet name between defaultSettings and normalizeSettings', () => {
+  it('defaultSettings and normalizeSettings agree for each language', () => {
     expect(normalizeSettings(defaultSettings('fa'))).toEqual(defaultSettings('fa'))
     expect(normalizeSettings(defaultSettings('en'))).toEqual(defaultSettings('en'))
   })

@@ -10,7 +10,6 @@ function makeSettings(overrides = {}) {
     version: 1,
     language: 'auto',
     userName: '',
-    calendarPrimary: 'auto',
     clock: { timezone: 'local', use24h: true, showSeconds: false, showGreeting: true },
     search: { engine: 'duckduckgo', customTemplate: '' },
     appearance: {
@@ -23,7 +22,8 @@ function makeSettings(overrides = {}) {
     weather: { enabled: false, city: null, units: 'metric' },
     markets: { enabled: false, base: 'USD', quotes: ['EUR', 'GBP', 'JPY'] },
     reading: { maxItems: 6 },
-    companion: { name: 'Mochi' },
+    calendarPrimary: 'auto',
+    companion: { name: 'Mochi', kind: 'cat' },
     links: { showBookmarks: false },
     network: { enabled: false },
     ...overrides,
@@ -56,7 +56,7 @@ function demoSeed(lang = 'en') {
     language: lang === 'fa' ? 'fa' : 'en',
     weather: { enabled: true, city, units: 'metric' },
     markets: { enabled: true, base: 'USD', quotes: ['EUR', 'GBP', 'JPY'] },
-    companion: { name: fa ? 'موچی' : 'Mochi' },
+    companion: { name: fa ? 'موچی' : 'Mochi', kind: fa ? 'cat' : 'dog' },
     network: { enabled: true },
   })
   const networkCache = {

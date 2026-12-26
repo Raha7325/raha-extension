@@ -12,10 +12,12 @@ import {
   dayNumber,
   lastSevenDays,
   moodMessageKey,
+  pickPetReply,
   statusKey,
   withMood,
 } from './companion-logic'
 import { COMPANION_KEY, type MoodLevel, normalizeCompanion } from './companion-store'
+import { DogArt } from './DogArt'
 import { MoodFaces } from './MoodFaces'
 
 const HEART_COUNT = 5
@@ -44,7 +46,7 @@ export function CompanionCard() {
   const [dialogOpen, setDialogOpen] = useState(false)
   const [heartBurst, setHeartBurst] = useState(0)
   const [reply, setReply] = useState<MessageKey | null>(null)
-  const replyAltRef = useRef(false)
+  const lastReplyRef = useRef<MessageKey | null>(null)
   const replyTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
 
   useEffect(() => {
@@ -54,6 +56,7 @@ export function CompanionCard() {
   }, [])
 
   const name = settings.companion.name
+  const kind = settings.companion.kind
   const todayMood = state.moodHistory[todayKey]
   const days = dayNumber(state.adoptedAt, todayKey)
   const dots = lastSevenDays(state.moodHistory, todayKey)
@@ -65,9 +68,9 @@ export function CompanionCard() {
 
   const pet = () => {
     setHeartBurst((count) => count + 1)
-    const alt = !replyAltRef.current
-    replyAltRef.current = alt
-    setReply(alt ? 'companion.petReply' : 'companion.petReplyAlt')
+    const next = pickPetReply(Math.random(), lastReplyRef.current)
+    lastReplyRef.current = next
+    setReply(next)
     if (replyTimerRef.current) clearTimeout(replyTimerRef.current)
     replyTimerRef.current = setTimeout(() => setReply(null), 2500)
     companionSlice.setValue((previous) => ({
@@ -83,7 +86,7 @@ export function CompanionCard() {
 
   return (
     <section className="glass-card widget-card companion-card">
-      <div className="companion-art">
+      <div className="companion-art" data-pet={kind}>
         <button
           type="button"
           className="pet-button"
@@ -91,18 +94,20 @@ export function CompanionCard() {
           aria-label={t('companion.petAria', { name })}
           title={t('companion.petAria', { name })}
         >
-          <CatArt className="cat-art" />
-          <span className="heart-burst" key={heartBurst} aria-hidden="true">
-            {HEART_SLOTS.slice(0, HEART_COUNT).map((slot, index) => (
-              <Heart
-                key={slot}
-                size={14}
-                className={`heart heart-${index}`}
-                fill="currentColor"
-                strokeWidth={0}
-              />
-            ))}
-          </span>
+          {kind === 'dog' ? <DogArt /> : <CatArt />}
+          {heartBurst > 0 ? (
+            <span className="heart-burst" key={heartBurst} aria-hidden="true">
+              {HEART_SLOTS.slice(0, HEART_COUNT).map((slot, index) => (
+                <Heart
+                  key={slot}
+                  size={14}
+                  className={`heart heart-${index}`}
+                  fill="currentColor"
+                  strokeWidth={0}
+                />
+              ))}
+            </span>
+          ) : null}
         </button>
         <span className="pet-hint">{t('companion.hint')}</span>
       </div>

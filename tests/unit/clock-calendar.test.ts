@@ -12,6 +12,7 @@ import {
   shiftMonth,
   todayInfoFromParts,
   weekdayLabels,
+  weekdayLongLabels,
   weekStartForLang,
 } from '@/features/calendar/calendar-logic'
 import {
@@ -204,6 +205,17 @@ describe('calendar logic', () => {
   it('labels weekdays in week-start order', () => {
     expect(weekdayLabels(1, 'en')).toEqual(['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'])
     expect(weekdayLabels(6, 'fa')).toEqual(['ش', 'ی', 'د', 'س', 'چ', 'پ', 'ج'])
+    expect(weekdayLongLabels(1, 'en')).toEqual([
+      'Monday',
+      'Tuesday',
+      'Wednesday',
+      'Thursday',
+      'Friday',
+      'Saturday',
+      'Sunday',
+    ])
+    expect(weekdayLongLabels(6, 'fa')[0]).toBe('شنبه')
+    expect(weekdayLongLabels(6, 'fa')[6]).toBe('جمعه')
   })
 
   it('formats full day labels for both primaries', () => {

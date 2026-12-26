@@ -9,12 +9,15 @@ All notable changes to Raha are recorded here. Format loosely follows [Keep a Ch
 - **Network widget** (`network`, default 4×2): opt-in public IP and HTTP latency from `https://api.ipmyp.ir/`, 5-minute cache, manual refresh, stale/error/loading states, a Network dialog with turn-off, a privacy-panel switch and request-table row, and cache clearing. Because the endpoint sends no CORS headers, enabling it requests the optional `https://api.ipmyp.ir/*` host permission from the click and turning it off releases it. Fetches nothing while off.
 - Quick links row grouping: the default five shortcuts now occupy two balanced rows (3 + 2); up to 8 links use two rows and more use three (capped at 6 columns), with compact tile sizing at short card heights.
 - LTR/RTL pointer math for grid editing (`layout/pointer-math.ts`), so drag-to-move and corner resize follow the visual direction in Persian RTL and mirror the resize cursor.
+- **Companion pets:** choose a cat (`CatArt`) or dog (`DogArt`) in the companion dialog; `settings.companion.kind` persists and is backed up. The companion card now scales its art and info fluidly, centers wide cards, and switches to a vertical centered layout for narrow-tall boxes; pet hearts animate only after a click.
+- **Pet click replies:** eight localized messages (`PET_REPLY_KEYS`), picked randomly each click with an immediate-repeat guard (`pickPetReply`), replacing the two-message alternation.
+- **Weekend days setting:** Settings › General lets you toggle any weekday as a weekend day (`settings.weekendDays`, defaults Thursday/Friday in Persian and Saturday/Sunday in English); weekend columns and day cells are highlighted in the calendar with accent colours.
 
 ### Changed
 
 - Persian bookmark wording in the Quick links description, bookmarks dialog, lock note and design board now consistently uses **بوک‌مارک**.
 - Default layout now packs 8 widgets (including Network) into 10 rows: clock/links/markets, weather/calendar/network, reading/companion in three 4-column stacks. Calendar defaults to 4×5 and Reading to 4×6; existing saved layouts are repaired by normalization (reset layout adopts the new defaults).
-- Tests: 126 unit tests (13 files) and 14 Playwright tests; docs, screenshots and Privacy panel updated.
+- Tests: 128 unit tests (13 files) and 15 Playwright tests; docs, screenshots and Privacy panel updated.
 
 ## [0.1.0] — 2026-12-26
 

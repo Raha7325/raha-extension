@@ -548,7 +548,7 @@ Defaults chosen; flag any you want changed before or during the build:
 
 ## 11. Implementation notes (post-build)
 
-Status: implemented and verified against Revision 2. Automated checks: 126 unit tests and 14 Playwright tests (see README › Verification for the exact coverage).
+Status: implemented and verified against Revision 2. Automated checks: 128 unit tests and 15 Playwright tests (see README › Verification for the exact coverage).
 
 Small deltas made while building:
 
@@ -562,3 +562,5 @@ Small deltas made while building:
 - Default layout keeps 10 rows: calendar moved/shrunk to 4×5 and reading to 4×6 in three 4-column stacks so Network at 4×2 fits at 1440×900 without scrolling; existing saved layouts normalize by adding Network and may reset layout to adopt it.
 - Quick links wraps into two or three balanced rows (default five links as 3+2) instead of a single row; Persian bookmark wording consistently uses **بوک‌مارک**.
 - Grid pointer drag and resize math now mirrors for RTL (`layout/pointer-math.ts`), with unit and Playwright coverage.
+- Companion gained a cat/dog switch (`DogArt`, `settings.companion.kind`), eight randomized click replies with a no-immediate-repeat guard, hearts only after a click, and a responsive layout that scales the pet fluidly, centers wide cards and switches to a vertical stack for narrow-tall boxes.
+- Weekend days are configurable in Settings › General (`settings.weekendDays`); calendar weekday headers and day cells with `data-weekend` use accent colours.

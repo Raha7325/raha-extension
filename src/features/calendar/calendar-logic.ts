@@ -162,6 +162,13 @@ export function weekdayLabels(weekStart: WeekStart, lang: Lang): string[] {
   return labels
 }
 
+export function weekdayLongLabels(weekStart: WeekStart, lang: Lang): string[] {
+  const source = lang === 'fa' ? WEEKDAYS_LONG_FA : WEEKDAYS_LONG_EN
+  const labels: string[] = []
+  for (let i = 0; i < 7; i += 1) labels.push(source[(weekStart + i) % 7] ?? '')
+  return labels
+}
+
 function weekdayLong(weekday: number, lang: Lang): string {
   const source = lang === 'fa' ? WEEKDAYS_LONG_FA : WEEKDAYS_LONG_EN
   return source[weekday] ?? ''

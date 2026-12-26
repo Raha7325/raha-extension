@@ -4,6 +4,8 @@ import {
   dayNumber,
   lastSevenDays,
   moodMessageKey,
+  PET_REPLY_KEYS,
+  pickPetReply,
   statusKey,
   timeOfDay,
   withMood,
@@ -39,6 +41,23 @@ describe('companion logic', () => {
     expect(bubbleKey({ hour: 9, todayMood: 2 })).toBe('companion.checkin')
     expect(bubbleKey({ hour: 9, todayMood: 4 })).toBe('companion.greeting.morning')
     expect(bubbleKey({ hour: 9, override: 'companion.petReply' })).toBe('companion.petReply')
+  })
+
+  it('picks a random pet reply from the full list without repeating the previous one', () => {
+    expect(new Set(PET_REPLY_KEYS).size).toBe(PET_REPLY_KEYS.length)
+    expect(PET_REPLY_KEYS.length).toBeGreaterThanOrEqual(8)
+    expect(pickPetReply(0)).toBe(PET_REPLY_KEYS[0])
+    expect(pickPetReply(0.999999)).toBe(PET_REPLY_KEYS[PET_REPLY_KEYS.length - 1])
+    expect(pickPetReply(Number.NaN)).toBe(PET_REPLY_KEYS[0])
+    expect(pickPetReply(-1)).toBe(PET_REPLY_KEYS[0])
+    expect(pickPetReply(0.999999, PET_REPLY_KEYS[PET_REPLY_KEYS.length - 1])).toBe(
+      PET_REPLY_KEYS[0],
+    )
+    for (let i = 0; i < PET_REPLY_KEYS.length; i += 1) {
+      const first = pickPetReply(i / PET_REPLY_KEYS.length)
+      const second = pickPetReply(i / PET_REPLY_KEYS.length, first)
+      expect(second).not.toBe(first)
+    }
   })
 
   it('selects status and mood labels', () => {

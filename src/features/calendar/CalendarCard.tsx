@@ -28,6 +28,7 @@ export function CalendarCard() {
   const today = todayInfoFromParts(parts)
   const primary = resolvePrimaryCalendar(settings.calendarPrimary, lang)
   const weekStart = weekStartForLang(lang)
+  const weekendDays = settings.weekendDays
 
   const [view, setView] = useState(() => currentMonthFor(primary, parts))
   const [selectedKey, setSelectedKey] = useState<string | null>(null)
@@ -101,8 +102,13 @@ export function CalendarCard() {
       </div>
 
       <div className="cal-week" aria-hidden="true">
-        {weekdayLabels(weekStart, lang).map((label) => (
-          <span key={label}>{label}</span>
+        {weekdayLabels(weekStart, lang).map((label, index) => (
+          <span
+            key={label}
+            data-weekend={weekendDays.includes((weekStart + index) % 7) ? 'true' : undefined}
+          >
+            {label}
+          </span>
         ))}
       </div>
 
@@ -117,6 +123,7 @@ export function CalendarCard() {
           const secondaryDay =
             primary === 'gregorian' ? toLocaleDigits(String(cell.jd), 'fa') : String(cell.gd)
           const cellLabel = fullDateLabels(cell, primary, lang).primary
+          const isWeekend = weekendDays.includes(cell.weekday)
           return (
             <button
               key={`${cell.key}-${cell.jalaliKey}`}
@@ -124,6 +131,7 @@ export function CalendarCard() {
               className="cal-cell"
               data-dim={cell.inMonth ? undefined : 'true'}
               data-today={isToday ? 'true' : undefined}
+              data-weekend={isWeekend ? 'true' : undefined}
               data-selected={isSelected ? 'true' : undefined}
               aria-current={isToday ? 'date' : undefined}
               aria-label={cellLabel}

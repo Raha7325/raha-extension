@@ -28,6 +28,13 @@ export type LanguageSetting = (typeof LANGUAGE_SETTINGS)[number]
 export const WEATHER_UNITS = ['metric', 'imperial'] as const
 export type WeatherUnits = (typeof WEATHER_UNITS)[number]
 
+export const COMPANION_KINDS = ['cat', 'dog'] as const
+export type CompanionKind = (typeof COMPANION_KINDS)[number]
+
+export function defaultWeekendDays(lang: Lang): number[] {
+  return lang === 'fa' ? [4, 5] : [0, 6]
+}
+
 export interface City {
   name: string
   admin1?: string
@@ -43,6 +50,7 @@ export interface Settings {
   language: LanguageSetting
   userName: string
   calendarPrimary: CalendarPrimary
+  weekendDays: number[]
   clock: {
     timezone: 'local' | string
     use24h: boolean
@@ -75,6 +83,7 @@ export interface Settings {
   }
   companion: {
     name: string
+    kind: CompanionKind
   }
   links: {
     showBookmarks: boolean
@@ -123,6 +132,7 @@ export function defaultSettings(lang: Lang = 'en'): Settings {
     language: 'auto',
     userName: '',
     calendarPrimary: 'auto',
+    weekendDays: defaultWeekendDays(lang),
     clock: {
       timezone: 'local',
       use24h: true,
@@ -155,6 +165,7 @@ export function defaultSettings(lang: Lang = 'en'): Settings {
     },
     companion: {
       name: translate(lang, 'companion.defaultName'),
+      kind: 'cat',
     },
     links: {
       showBookmarks: false,
@@ -187,6 +198,19 @@ function pickText(value: unknown, fallback: string, maxLength: number): string {
 
 function pickOptionalText(value: unknown, maxLength: number): string {
   return typeof value === 'string' ? cleanText(value, maxLength) : ''
+}
+
+function sanitizeWeekendDays(raw: unknown, fallback: number[]): number[] {
+  if (!Array.isArray(raw)) return [...fallback]
+  if (raw.length === 0) return []
+  const values = new Set<number>()
+  for (const entry of raw) {
+    if (typeof entry === 'number' && Number.isInteger(entry) && entry >= 0 && entry <= 6) {
+      values.add(entry)
+    }
+  }
+  if (values.size === 0) return [...fallback]
+  return [...values].sort((a, b) => a - b)
 }
 
 function cleanCurrency(value: unknown): string | null {
@@ -223,11 +247,9 @@ export function normalizeCity(raw: unknown): City | null {
 export function normalizeSettings(raw: unknown): Settings {
   const source = isRecord(raw) ? raw : {}
   const rawLanguage = pickEnum(source.language, LANGUAGE_SETTINGS, 'auto')
-  const petDefault = translate(
-    resolveLanguage(rawLanguage === 'auto' ? undefined : rawLanguage),
-    'companion.defaultName',
-  )
-  const base = defaultSettings(resolveLanguage(rawLanguage === 'auto' ? undefined : rawLanguage))
+  const resolvedLang = resolveLanguage(rawLanguage === 'auto' ? undefined : rawLanguage)
+  const petDefault = translate(resolvedLang, 'companion.defaultName')
+  const base = defaultSettings(resolvedLang)
   const clock = isRecord(source.clock) ? source.clock : {}
   const search = isRecord(source.search) ? source.search : {}
   const appearance = isRecord(source.appearance) ? source.appearance : {}
@@ -281,6 +303,7 @@ export function normalizeSettings(raw: unknown): Settings {
     language: rawLanguage,
     userName: pickOptionalText(source.userName, 24),
     calendarPrimary: pickEnum(source.calendarPrimary, CALENDAR_PRIMARY_MODES, 'auto'),
+    weekendDays: sanitizeWeekendDays(source.weekendDays, base.weekendDays),
     clock: {
       timezone,
       use24h: pickBool(clock.use24h, base.clock.use24h),
@@ -313,6 +336,7 @@ export function normalizeSettings(raw: unknown): Settings {
     },
     companion: {
       name: companionName,
+      kind: pickEnum(companion.kind, COMPANION_KINDS, base.companion.kind),
     },
     links: {
       showBookmarks: pickBool(links.showBookmarks, false),

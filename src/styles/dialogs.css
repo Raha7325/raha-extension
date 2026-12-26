@@ -541,6 +541,33 @@
   color: var(--accent);
 }
 
+.weekend-section {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.weekend-section > legend {
+  padding: 0;
+}
+
+.weekend-days {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.weekend-day {
+  cursor: pointer;
+}
+
+.weekend-day[aria-pressed="true"] {
+  border-color: rgb(var(--accent-rgb) / 0.5);
+  background: rgb(var(--accent-rgb) / 0.18);
+  color: var(--accent-strong);
+}
+
 .settings-actions {
   display: flex;
   flex-wrap: wrap;

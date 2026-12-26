@@ -60,13 +60,13 @@ App
 | `src/lib/hooks/useNow.ts` | Aligned ticking clock (second or minute boundary) | `useNow(mode)` |
 | `src/features/search/` | Engines, bangs, query resolution, search bar | `resolveQuery`, `SEARCH_ENGINES`-like `BUILTIN_ENGINES`, `BANGS`, `validateCustomTemplate`, `SearchBar` |
 | `src/features/clock/` | Clock card/dialog + pure clock helpers | `formatClockTime`, `greetingForHour`, `greetingText`, `timeZoneDisplayLabel` |
-| `src/features/calendar/` | Gregorian + Jalali grids, labels, card | `buildGregorianMonth`, `buildJalaliMonth`, `resolvePrimaryCalendar`, `weekdayLabels`, `fullDateLabels`, `clockDateLabels`, `CalendarCard` |
+| `src/features/calendar/` | Gregorian + Jalali grids, labels, weekend highlighting, card | `buildGregorianMonth`, `buildJalaliMonth`, `resolvePrimaryCalendar`, `weekdayLabels`, `weekdayLongLabels`, `fullDateLabels`, `clockDateLabels`, `CalendarCard` |
 | `src/features/links/` | Shortcuts store, favicon, bookmarks, card + dialog | `normalizeLinks`, `defaultLinks`, `linkGridColumns`, `faviconUrl`, `letterFor`, `readBookmarksFromTree`, `useBookmarkLinks` |
 | `src/features/weather/` | Open-Meteo API, WMO mapping, cache contract, card/dialog/art | `WEATHER_TTL_MS`, `searchCities`, `fetchWeather`, `parseForecast`, `wmoCondition`, `normalizeWeatherCache` |
 | `src/features/markets/` | Frankfurter API + parsing, cache contract, card/dialog/sparkline | `MARKET_TTL_MS`, `CURRENCIES_TTL_MS`, `parseSeries`, `fetchMarketSeries`, `fetchCurrencies`, `currencyName` |
 | `src/features/reading/` | Feed store/cache, RSS/Atom parser, fetch API, card/dialog | `parseFeed`, `stripHtml`, `refreshFeedEntry`, `mergeFeedCache`, `FeedsDialog`, `ReadingCard` |
 | `src/features/network/` | `api.ipmyp.ir` IP/latency API, cache contract, card/dialog | `NETWORK_ORIGIN`, `NETWORK_TTL_MS`, `parseIpResponse`, `fetchNetwork`, `normalizeNetworkCache`, `NetworkCard`, `NetworkDialog` |
-| `src/features/companion/` | Pet art, mood faces, card/dialog, logic + store | `CatArt`, `MoodFaces`, `normalizeCompanion`, `dayNumber`, `lastSevenDays`, `bubbleKey`, `withMood` |
+| `src/features/companion/` | Cat/dog pet art, mood faces, card/dialog, random replies, logic + store | `CatArt`, `DogArt`, `MoodFaces`, `normalizeCompanion`, `dayNumber`, `lastSevenDays`, `bubbleKey`, `pickPetReply`, `PET_REPLY_KEYS`, `withMood` |
 | `src/features/layout/` | Pure grid/pointer math, layout store re-export, BentoGrid (DOM + pointer/keyboard editing) | `WIDGET_IDS`, `WIDGET_LIMITS`, `defaultLayout`, `resolveLayout`, `moveWidget`, `resizeWidget`, `hideWidget`, `showWidget`, `normalizeLayout`, `moveColumnFromPointer`, `resizeWidthFromPointer`, `BentoGrid` |
 | `src/features/appearance/` | Theme apply/provider, palettes/scenes metadata, scene components, WallpaperLayer, upload pipeline, AppearancePanel | see §4 |
 | `src/features/settings/` | Settings types/defaults/normalizer, provider, SettingsDialog + five panels | `SETTINGS_KEY`, `Settings`, `defaultSettings`, `normalizeSettings`, `useSettings` |

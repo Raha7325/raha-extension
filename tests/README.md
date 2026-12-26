@@ -5,13 +5,13 @@ Quick orientation for the test suites. Full descriptions of what each test pins,
 ```
 tests/
   unit/                  Vitest (jsdom) specs: pure logic, normalizers, parsers, token contrast
-  e2e/app.spec.ts        Playwright preview-mode flows (13 tests, static server, localStorage-backed storage)
+  e2e/app.spec.ts        Playwright preview-mode flows (14 tests, static server, localStorage-backed storage)
   e2e/extension.spec.ts  Playwright test loading the real built extension in Chromium (1 test)
   e2e/serve.mjs          Tiny static server for .output/chrome-mv3 (port 4173)
   e2e/visual.mjs         Screenshot generator (not part of playwright test; seed demo data → docs/screenshots)
 ```
 
-At this snapshot: **126 unit tests**, **14 Playwright tests**, **20 screenshots**.
+At this snapshot: **128 unit tests**, **15 Playwright tests**, **20 screenshots**.
 
 ## Commands
 
@@ -68,12 +68,12 @@ Browser setup: `pnpm exec playwright install chromium`. If the default Playwrigh
 ## Screenshots (`tests/e2e/visual.mjs`)
 
 - Run with `pnpm screenshots` while `serve.mjs` is running on port 4173 with a fresh build. It uses Playwright Chromium headless (`chromium.launch({ headless: true })`) and a new context per scenario.
-- `demoSeed('en' | 'fa')` builds seeded settings + weather/markets/network/feeds cache entries + companion mood history using `Date.now()`-relative times, so shots look populated without any network. Each shot sets localStorage through `addInitScript`, navigates to `/newtab.html`, optionally clicks controls (Layout, Settings tabs, dialogs), then captures `docs/screenshots/NN-name.png`.
+- `demoSeed('en' | 'fa')` builds seeded settings + weather/markets/network/feeds cache entries + companion mood history using `Date.now()`-relative times, so shots look populated without any network. English demo shots use the dog pet and Persian shots the cat. Each shot sets localStorage through `addInitScript`, navigates to `/newtab.html`, optionally clicks controls (Layout, Settings tabs, dialogs), then captures `docs/screenshots/NN-name.png`.
 - Current output: 20 PNGs (`01`…`20`); see `docs/TESTING.md` §5 for names and `README.md` for a few highlights. It prints `ERRORS []` if no console/page errors occurred. Screenshots are artifacts for human review; there are no pixel baselines.
 - If you add/rename a screenshot, update `docs/TESTING.md` §5 (and README/CONTEXT if the count changes).
 
 ## Keeping docs in sync
 
-- Test counts appear in `README.md`, `AGENTS.md`, `docs/CONTEXT.md`, `docs/TESTING.md` and this file (`126` unit / `14` E2E at this snapshot). Update all when counts change.
+- Test counts appear in `README.md`, `AGENTS.md`, `docs/CONTEXT.md`, `docs/TESTING.md` and this file (`128` unit / `15` E2E at this snapshot). Update all when counts change.
 - New behaviour worth testing: add a unit test file/section or E2E test, then note it in `docs/TESTING.md` §2/§3 and update `CONTEXT.md` “What is verified automatically”.
 - New manual dependence (permission prompt, real favicon, long TTL, etc.) belongs in the “Manual verification checklist” in `docs/TESTING.md` and `docs/CONTEXT.md`.

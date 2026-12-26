@@ -121,6 +121,7 @@ All scenes live in `src/features/appearance/scenes.tsx` (pure SVG/CSS, no images
 | Weather | `max-width: 300px` | smaller meta text/gaps |
 | Calendar | `max-height: 410px` / `345px` | compacts padding/footer; hides footer |
 | Calendar | `max-width: 320px` | reduces padding/title/Today button |
+| Calendar | weekend styling | headers and day cells with `data-weekend="true"` use `--accent-strong` (today keeps `--on-accent`); colors come from tokens |
 | Quick links | `max-height: 240px` | compacts padding/gaps, 42 px tiles, tighter rows and note so the default two rows fit |
 | Quick links | `max-height: 205px` | hides lock note |
 | Quick links | `max-width: 330px` | tighter grid gaps, 10 px labels, smaller favicon/letter |
@@ -128,8 +129,9 @@ All scenes live in `src/features/appearance/scenes.tsx` (pure SVG/CSS, no images
 | Reading | `max-height: 330px` | hides snippets, compact rows and 13 px titles |
 | Markets | `max-width: 330px` | hides sparkline column (2-column rows) |
 | Markets | `max-height: 230px` | compacts padding/rows/footer |
-| Companion | `max-width: 360px` | narrower art column (100 px art), 112 px cat, 24 px mood buttons, smaller copy/edit button |
-| Companion | `max-height: 260px` / `205px` | hides hint/dots; then hides bubble/labels/caption and shrinks cat to 104 px |
+| Companion | `max-width: 360px` | compact row, 24 px mood buttons, smaller bubble/labels/edit button, fluid art capped at 128 px |
+| Companion | `max-height: 260px` / `205px` | hides hint/dots and tightens rows; then hides bubble/labels/caption and caps art at 88 px |
+| Companion | `max-width: 340px` and `min-height: 280px` | switched to a centered vertical layout: fluid pet on top, info underneath, pencil pinned to the head’s inline-end |
 
 Rules when editing these: use `cqw`/`cqh` only on descendants of `.widget-shell`; the container itself cannot query itself; never `transition-all` on a `cq`-sized element; always check the widget at its minimum w×h and at wide/tall extremes.
 
@@ -143,10 +145,10 @@ Rules when editing these: use `cqw`/`cqh` only on descendants of `.widget-shell`
 - **Switch:** 40×24 px pill, thumb 18 px, accent fill + `--on-accent` thumb when on; RTL slides the thumb the opposite way. `.switch-row` lays out label/description + switch with 16 px gap; `.is-disabled` drops opacity to .62.
 - **Segmented:** a `<fieldset>` reset into an inline pill group; active option uses accent fill + on-accent text + accent shadow. Inside `.settings-section` it aligns to the start rather than stretching.
 - **Dialog content blocks:** `.dialog-head` (title 17 px/700 + close icon; bottom hairline), `.dialog-body` (padding 18px 22px, scrollable), `.dialog-foot` (flex-end actions, 14/18 padding, top hairline). `.dialog-foot-split` places the destructive action at the inline start with `.dialog-foot-actions` pushed to the end. `.form-grid` is a 2-column grid, `.form-stack` a 14 px-gap column; `.dialog-section` separates blocks by 18 px with `.dialog-section-title` 13 px/700. `.dialog-message` is 13.5 px muted with `white-space: pre-line` for summary lists.
-- **Settings:** `.settings-layout` grid 214 px sidebar + flexible content; `.settings-tab` buttons 36 px with `data-on` active using `--tab-active-bg/text`; `.settings-brand` pinned at the sidebar bottom (Lalezar wordmark + tagline). Sections use `.settings-section` blocks (20 px stack gap) with `.settings-section-title` 13 px/700. Palette cards are 2-column micro-grids (three 12×30 px swatches spanning two rows + name/description) with accent ring when active. Scene options are 104 px-min thumbnail buttons; selected gets accent border/tint/ring. Widget toggle rows show a 34 px accent-tinted icon tile + copy + switch. Privacy lead text is 14 px/650, the request table sits in a rounded hairline container with `.privacy-table` (min-width 520 px, horizontal scroll on narrow).
+- **Settings:** `.settings-layout` grid 214 px sidebar + flexible content; `.settings-tab` buttons 36 px with `data-on` active using `--tab-active-bg/text`; `.settings-brand` pinned at the sidebar bottom (Lalezar wordmark + tagline). Sections use `.settings-section` blocks (20 px stack gap) with `.settings-section-title` 13 px/700. Weekend day choices are `.weekend-day` chips in a flex-wrap group inside a borderless `fieldset.weekend-section`; pressed chips use accent tint/border/text. Palette cards are 2-column micro-grids (three 12×30 px swatches spanning two rows + name/description) with accent ring when active. Scene options are 104 px-min thumbnail buttons; selected gets accent border/tint/ring. Widget toggle rows show a 34 px accent-tinted icon tile + copy + switch. Privacy lead text is 14 px/650, the request table sits in a rounded hairline container with `.privacy-table` (min-width 520 px, horizontal scroll on narrow).
 - **Wallpaper thumbnails:** `.wp-thumb` has `aspect-ratio: 16/10`, 12 px radius, overflow hidden; scenes render inside at 100% size. Custom thumb is a background-image div; empty custom slot is a dashed placeholder with an image-plus icon.
 - **Edit overlay:** `.edit-chip` and `.edit-hide` use `--edit-chip-bg`, accent line, blur(12px), 0 6px 16px shadow, 11 px/650 label; `.resize-handle` uses the same surface with a diagonal-line SVG. `touch-action: none` on editing shells and handles.
-- **Icons:** `lucide-react` only, size 12–26 px, stroke 1.6–2.2; pin/icon accents use `--accent` or `--accent-strong`. Weather icons are lucide art inheriting accent-strong. Cat art is inline SVG (`CatArt`) with cream gradients and an accent-gradient collar; hearts use `#f08a7d` (the only fixed accent-like hex in widget CSS).
+- **Icons:** `lucide-react` only, size 12–26 px, stroke 1.6–2.2; pin/icon accents use `--accent` or `--accent-strong`. Weather icons are lucide art inheriting accent-strong. Cat and dog art are inline SVGs (`CatArt`, `DogArt`, both class `.pet-art`) with cream/golden gradients and an accent-gradient collar; fluid size from `clamp(96px, 52cqh, 196px)` with its aspect ratio preserved; hearts use `#f08a7d` (the only fixed accent-like hex in widget CSS).
 - **Scrollbars:** `.scroll-thin` (6 px, token-coloured thumb, transparent track); applied to lists, dialog bodies, settings content and the timezone list.
 
 ## 6. Motion

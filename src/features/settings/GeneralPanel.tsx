@@ -1,6 +1,7 @@
 import { Clock3 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Segmented } from '@/components/ui/Segmented'
+import { weekdayLongLabels, weekStartForLang } from '@/features/calendar/calendar-logic'
 import { useI18n } from '@/lib/i18n'
 import { stripControlChars } from '@/lib/text'
 import { useSettings } from './SettingsProvider'
@@ -13,8 +14,20 @@ import {
 
 export function GeneralPanel() {
   const { settings, update } = useSettings()
-  const { t } = useI18n()
+  const { t, lang } = useI18n()
   const [name, setName] = useState(settings.userName)
+  const weekStart = weekStartForLang(lang)
+  const weekdayLabels = weekdayLongLabels(weekStart, lang)
+  const weekendDays = new Set(settings.weekendDays)
+
+  const toggleWeekendDay = (day: number) => {
+    update((previous) => {
+      const next = new Set(previous.weekendDays)
+      if (next.has(day)) next.delete(day)
+      else next.add(day)
+      return { ...previous, weekendDays: [...next].sort((a, b) => a - b) }
+    })
+  }
 
   useEffect(() => {
     setName(settings.userName)
@@ -88,6 +101,28 @@ export function GeneralPanel() {
         </div>
         <p className="hint">{t('settings.general.calendarHint')}</p>
       </section>
+
+      <fieldset className="settings-section weekend-section">
+        <legend className="label">{t('settings.general.weekends')}</legend>
+        <div className="weekend-days">
+          {weekdayLabels.map((label, index) => {
+            const day = (weekStart + index) % 7
+            const active = weekendDays.has(day)
+            return (
+              <button
+                key={day}
+                type="button"
+                className="chip weekend-day"
+                aria-pressed={active}
+                onClick={() => toggleWeekendDay(day)}
+              >
+                {label}
+              </button>
+            )
+          })}
+        </div>
+        <p className="hint">{t('settings.general.weekendsHint')}</p>
+      </fieldset>
 
       <section className="settings-section">
         <div className="settings-note">

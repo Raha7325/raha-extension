@@ -8,7 +8,7 @@ export function CatArt({ className = '' }: { className?: string }) {
 
   return (
     <svg
-      className={`cat-art ${className}`.trim()}
+      className={`pet-art cat-art ${className}`.trim()}
       viewBox="0 0 180 180"
       aria-hidden="true"
       focusable="false"

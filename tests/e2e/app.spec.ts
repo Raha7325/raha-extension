@@ -557,7 +557,19 @@ test('clock timezone and favourite mood persist', async ({ page }) => {
   await expect(moodButton).toHaveAttribute('aria-pressed', 'true')
   await expect(page.locator('.companion-card .mood-caption')).toContainText('Great')
   await page.locator('.companion-card .pet-button').click()
-  await expect(page.locator('.companion-card .companion-bubble')).toContainText('That’s the spot!')
+  const firstReply = await page.locator('.companion-card .companion-bubble').textContent()
+  expect(firstReply).toBeTruthy()
+  await page.locator('.companion-card .pet-button').click()
+  const secondReply = await page.locator('.companion-card .companion-bubble').textContent()
+  expect(secondReply).toBeTruthy()
+  expect(secondReply).not.toBe(firstReply)
+
+  await page.locator('.companion-card .companion-edit').click()
+  const companionDialog = page.locator('dialog[open]')
+  await companionDialog.getByRole('button', { name: 'Dog' }).click()
+  await companionDialog.getByRole('button', { name: 'Save' }).click()
+  await expect(page.locator('.companion-art')).toHaveAttribute('data-pet', 'dog')
+  await expect(page.locator('.companion-art .dog-art')).toBeVisible()
 
   await page.reload()
   await expect(page.locator('.clock-tz-btn')).toContainText('Tokyo')
@@ -566,6 +578,37 @@ test('clock timezone and favourite mood persist', async ({ page }) => {
     'true',
   )
   await expect(page.locator('.companion-card .mood-caption')).toContainText('Great')
+  await expect(page.locator('.companion-art')).toHaveAttribute('data-pet', 'dog')
+  await expect(page.locator('.companion-art .dog-art')).toBeVisible()
+})
+
+test('weekend day selection updates settings and highlights calendar days', async ({ page }) => {
+  await page.goto('/newtab.html')
+  await expect(page.locator('.cal-week span[data-weekend="true"]')).toHaveText(['Sat', 'Sun'])
+  await expect(page.locator('.cal-cell[data-weekend="true"]')).not.toHaveCount(0)
+
+  await openSettings(page)
+  const weekendGroup = page.getByRole('group', { name: 'Weekend days' })
+  await expect(weekendGroup.getByRole('button', { name: 'Sat' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
+  await expect(weekendGroup.getByRole('button', { name: 'Sun' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
+  await weekendGroup.getByRole('button', { name: 'Sat' }).click()
+  await weekendGroup.getByRole('button', { name: 'Sun' }).click()
+  await weekendGroup.getByRole('button', { name: 'Mon' }).click()
+  await weekendGroup.getByRole('button', { name: 'Fri' }).click()
+  const stored = await page.evaluate(() =>
+    JSON.parse(localStorage.getItem('raha.preview.raha.settings') ?? '{}'),
+  )
+  expect(stored.weekendDays).toEqual([1, 5])
+  await closeSettings(page)
+
+  await expect(page.locator('.cal-week span[data-weekend="true"]')).toHaveText(['Mon', 'Fri'])
+  await expect(page.locator('.cal-cell[data-weekend="true"]')).not.toHaveCount(0)
 })
 
 test('backup export, import and reset round-trip', async ({ page }) => {

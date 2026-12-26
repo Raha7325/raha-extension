@@ -37,6 +37,7 @@ interface Settings {
   language: 'auto' | 'en' | 'fa'              // default 'auto'
   userName: string                             // default '', max 24 after clean
   calendarPrimary: 'auto' | 'gregorian' | 'jalali' // default 'auto'
+  weekendDays: number[]                         // unique JS weekdays 0=Sun..6=Sat sorted; default [0,6] en / [4,5] fa (empty allowed)
   clock: {
     timezone: 'local' | string                 // IANA zone or 'local' (default)
     use24h: boolean                            // default true
@@ -65,7 +66,10 @@ interface Settings {
     quotes: string[]                           // 1..4 unique 3-letter codes, excluding base; default ['EUR','GBP','JPY']
   }
   reading: { maxItems: number }                // integer clamped 3..12, default 6
-  companion: { name: string }                  // default localized: 'Mochi' (en) / 'موچی' (fa), max 24
+  companion: {
+    name: string                               // default localized: 'Mochi' (en) / 'موچی' (fa), max 24
+    kind: 'cat' | 'dog'                        // default 'cat'
+  }
   links: { showBookmarks: boolean }            // default false; mirrors granted bookmarks permission
   network: { enabled: boolean }                // default false; Network widget opt-in (also needs api.ipmyp.ir host permission)
 }
@@ -90,6 +94,8 @@ interface City {
 - `weather.enabled` can only be `true` when `weather.city` normalizes to a valid city. The city's timezone falls back to `'UTC'` if invalid. Weather does **not** require a clock timezone sync; that's an explicit checkbox in the dialog.
 - `markets.base` must match `/^[A-Z]{3}$/` after uppercasing; otherwise `'USD'`. Quotes are uppercased, filtered to 3-letter codes, deduplicated, exclude the base, truncated to 4; if none remain, the first two codes from `BUILTIN_CURRENCIES` other than the base are used.
 - `reading.maxItems` is rounded and clamped 3..12, default 6 on non-finite input.
+- `weekendDays`: when missing/non-array → locale default (`[0,6]` for en, `[4,5]` Thu+Fri for fa); an explicit empty array is preserved (no weekend highlight); entries are filtered to integer `0..6` (Sunday=0), deduplicated and sorted; an array with no valid entries falls back to the locale default.
+- `companion.kind` accepts `'cat'` or `'dog'` (constants `COMPANION_KINDS`), default `'cat'`; invalid values fall back. `companion.name` stays independent of kind.
 - `network.enabled` accepts only a boolean, default `false`. Actual fetching additionally requires the optional `https://api.ipmyp.ir/*` host permission; if that permission is missing while enabled, `NetworkCard` turns the flag back off.
 - Defaults use `settings.version = 1`; `version` is ignored when normalizing (no migration layer yet — see §10).
 
@@ -263,6 +269,8 @@ interface BackupFile {
 | `NETWORK_TTL_MS` | 5 min | `network/network-api.ts` |
 | `MAX_MOOD_HISTORY_DAYS` | 730 | `companion/companion-store.ts` |
 | `reading.maxItems` | 3..12, default 6 | `settings.ts` |
+| `weekendDays` default | `[0,6]` en / `[4,5]` fa | `settings.ts` |
+| `COMPANION_KINDS` | `['cat', 'dog']` | `settings.ts` |
 | `MAX_WALLPAPER_UPLOAD_BYTES` / `MAX_WALLPAPER_EDGE` | 12 MB / 2560 px | `appearance/upload.ts` |
 | `MAX_BACKUP_BYTES` / `MAX_BACKUP_WALLPAPER_BYTES` | 12 MB / 4 MB | `backup/backup-schema.ts` |
 | Backup schema / app id | `1` / `'raha'` | `backup/backup-schema.ts` |
