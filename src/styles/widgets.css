@@ -681,7 +681,7 @@ html[dir="rtl"] .links-scroll {
 .link-grid {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
+  justify-content: flex-start;
   align-items: flex-start;
   gap: 10px 6px;
 }

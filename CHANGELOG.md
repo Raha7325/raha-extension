@@ -7,7 +7,7 @@ All notable changes to Raha are recorded here. Format loosely follows [Keep a Ch
 ### Added
 
 - **Network widget** (`network`, default 4×2): opt-in public IP and HTTP latency from `https://api.ipmyp.ir/`, 5-minute cache, manual refresh, stale/error/loading states, a Network dialog with turn-off, a privacy-panel switch and request-table row, and cache clearing. Because the endpoint sends no CORS headers, enabling it requests the optional `https://api.ipmyp.ir/*` host permission from the click and turning it off releases it. Fetches nothing while off.
-- Quick links row grouping: the default five shortcuts now occupy two balanced rows (3 + 2); up to 8 links use two rows and more use three (capped at 6 columns), with compact tile sizing at short card heights.
+- Quick links row grouping: the default five shortcuts now occupy two balanced rows (3 + 2); up to 8 links use two rows and more use three (capped at 6 columns), aligned to the inline start (left in LTR, right in RTL), with compact tile sizing at short card heights.
 - LTR/RTL pointer math for grid editing (`layout/pointer-math.ts`), so drag-to-move and corner resize follow the visual direction in Persian RTL and mirror the resize cursor.
 - **Companion pets:** choose a cat (`CatArt`) or dog (`DogArt`) in the companion dialog; `settings.companion.kind` persists and is backed up. The companion card now scales its art and info fluidly, centers wide cards, and switches to a vertical centered layout for narrow-tall boxes; pet hearts animate only after a click.
 - **Pet click replies:** eight localized messages (`PET_REPLY_KEYS`), picked randomly each click with an immediate-repeat guard (`pickPetReply`), replacing the two-message alternation.
