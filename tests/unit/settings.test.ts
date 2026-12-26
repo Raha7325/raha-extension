@@ -20,7 +20,13 @@ describe('normalizeSettings', () => {
       pattern: true,
     })
     expect(settings.weather).toEqual({ enabled: false, city: null, units: 'metric' })
-    expect(settings.markets).toEqual({ enabled: false, base: 'USD', quotes: ['EUR', 'GBP', 'JPY'] })
+    expect(settings.markets).toEqual({
+      enabled: false,
+      source: 'iran',
+      base: 'USD',
+      quotes: ['EUR', 'GBP', 'JPY'],
+      assets: ['dollar', 'euro', 'gold', 'coin'],
+    })
     expect(settings.reading.maxItems).toBe(6)
     expect(settings.links.showBookmarks).toBe(false)
     expect(settings.network.enabled).toBe(false)
@@ -158,20 +164,28 @@ describe('normalizeSettings', () => {
     ).toBe('UTC')
   })
 
-  it('sanitizes market pairs', () => {
+  it('sanitizes market pairs and Iran market assets', () => {
     const settings = normalizeSettings({
       markets: {
         enabled: true,
+        source: 'global',
         base: 'eur',
         quotes: ['usd', 'USD', 'eur', 'gbp', 'jpy', 'chf', 'bad'],
+        assets: ['dollar', 'nope', 'dollar', 'gold', 'euro', 'coin', 'tether'],
       },
     })
+    expect(settings.markets.source).toBe('global')
     expect(settings.markets.base).toBe('EUR')
     expect(settings.markets.quotes).toEqual(['USD', 'GBP', 'JPY', 'CHF'])
+    expect(settings.markets.assets).toEqual(['dollar', 'gold', 'euro', 'coin'])
 
-    const fallback = normalizeSettings({ markets: { base: 'EUR', quotes: ['EUR', 'x'] } })
+    const fallback = normalizeSettings({
+      markets: { source: 'mars', base: 'EUR', quotes: ['EUR', 'x'], assets: [] },
+    })
+    expect(fallback.markets.source).toBe('iran')
     expect(fallback.markets.quotes.length).toBeGreaterThan(0)
     expect(fallback.markets.quotes).not.toContain('EUR')
+    expect(fallback.markets.assets).toEqual(['dollar', 'euro', 'gold', 'coin'])
   })
 
   it('defaultSettings and normalizeSettings agree for each language', () => {

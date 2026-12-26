@@ -11,7 +11,7 @@ tests/
   e2e/visual.mjs         Screenshot generator (not part of playwright test; seed demo data → docs/screenshots)
 ```
 
-At this snapshot: **128 unit tests**, **15 Playwright tests**, **20 screenshots**.
+At this snapshot: **130 unit tests**, **15 Playwright tests**, **20 screenshots**.
 
 ## Commands
 
@@ -63,17 +63,17 @@ Browser setup: `pnpm exec playwright install chromium`. If the default Playwrigh
 - Launches `chromium.launchPersistentContext(tempDir, { channel: 'chromium', headless: true, args: ['--disable-extensions-except=…', '--load-extension=…'] })`. **Do not use branded Chrome** (`channel: 'chrome'`)—it ignores `--load-extension` in current versions and lands on `chrome://new-tab-page/` instead of the extension.
 - `page.goto('chrome://newtab/')` triggers Chrome’s new-tab override and ends on `chrome-extension://<id>/newtab.html`. The test asserts the URL, title, widgets, exact manifest permissions/optional lists, no background script, newtab override, zero external HTTP(S) requests on fresh load, and real `chrome.storage.local` persistence after switching to Persian and reloading.
 - Chrome APIs in the page are evaluated with string scripts (`page.evaluate('chrome.runtime.getManifest()')`) so Node-side TypeScript doesn't need `chrome` types.
-- Real permission prompts (bookmarks, RSS host) are **not** automated; see the manual checklist.
+- Real permission prompts (bookmarks, RSS host, Network and Markets Iran hosts) are **not** automated; see the manual checklist.
 
 ## Screenshots (`tests/e2e/visual.mjs`)
 
 - Run with `pnpm screenshots` while `serve.mjs` is running on port 4173 with a fresh build. It uses Playwright Chromium headless (`chromium.launch({ headless: true })`) and a new context per scenario.
-- `demoSeed('en' | 'fa')` builds seeded settings + weather/markets/network/feeds cache entries + companion mood history using `Date.now()`-relative times, so shots look populated without any network. English demo shots use the dog pet and Persian shots the cat. Each shot sets localStorage through `addInitScript`, navigates to `/newtab.html`, optionally clicks controls (Layout, Settings tabs, dialogs), then captures `docs/screenshots/NN-name.png`.
+- `demoSeed('en' | 'fa')` builds seeded settings + weather/Iran-market/global-market/network/feeds cache entries + companion mood history using `Date.now()`-relative times, so shots look populated without any network. English demo shots use the dog pet and Persian shots the cat. Each shot sets localStorage through `addInitScript`, navigates to `/newtab.html`, optionally clicks controls (Layout, Settings tabs, dialogs), then captures `docs/screenshots/NN-name.png`.
 - Current output: 20 PNGs (`01`…`20`); see `docs/TESTING.md` §5 for names and the README for a few highlights. It prints `ERRORS []` if no console/page errors occurred. Screenshots are artifacts for human review; there are no pixel baselines.
 - If you add/rename a screenshot, update `docs/TESTING.md` §5 (and README/CONTEXT if the count changes).
 
 ## Keeping docs in sync
 
-- Test counts appear in `AGENTS.md`, `docs/CONTEXT.md`, `docs/TESTING.md` and this file (`128` unit / `15` E2E at this snapshot). Update all when counts change; the README stays a high-level overview.
+- Test counts appear in `AGENTS.md`, `docs/CONTEXT.md`, `docs/TESTING.md` and this file (`130` unit / `15` E2E at this snapshot). Update all when counts change; the README stays a high-level overview.
 - New behaviour worth testing: add a unit test file/section or E2E test, then note it in `docs/TESTING.md` §2/§3 and update `CONTEXT.md` “What is verified automatically”.
 - New manual dependence (permission prompt, real favicon, long TTL, etc.) belongs in the “Manual verification checklist” in `docs/TESTING.md` and `docs/CONTEXT.md`.

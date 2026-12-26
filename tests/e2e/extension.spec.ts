@@ -30,7 +30,7 @@ test('unpacked extension overrides new tab, keeps minimal permissions and makes 
     await expect(page).toHaveTitle('Raha')
     await expect(page.locator('.widget-shell')).toHaveCount(8)
     await expect(page.locator('.weather-card')).toContainText("Today's weather")
-    await expect(page.locator('.market-card')).toContainText('ECB reference rates')
+    await expect(page.locator('.market-card')).toContainText('Iran market rates')
     await expect(page.locator('.reading-card')).toContainText('Your feeds, without the algorithm')
 
     const manifest = (await page.evaluate('chrome.runtime.getManifest()')) as {

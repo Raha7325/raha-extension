@@ -10,7 +10,7 @@ A working list for future sessions. Nothing here is promised; any item must resp
 - [ ] **Run `pnpm zip` once** and record the artifact path/size in `DEVELOPMENT.md`; confirm WXT zip excludes `src/**/*.md`-like extras if needed (currently default WXT zip).
 - [ ] **Smoke `pnpm dev`** on a normal desktop and note any WXT/browser caveats in `DEVELOPMENT.md`.
 - [ ] **Localize default shortcut titles:** default links are Latin brands in fa UI; either map `default:*` ids to catalog labels or keep as brand names and document the choice. Ensure user-edited titles remain data.
-- [ ] **Docs drift check:** grep for outdated test counts (`128`, `15 Playwright`), line references and screenshots after changes; consider a script that asserts counts in CONTEXT/TESTING/AGENTS match `vitest`/`playwright` output.
+- [ ] **Docs drift check:** grep for outdated test counts (`130`, `15 Playwright`), line references and screenshots after changes; consider a script that asserts counts in CONTEXT/TESTING/AGENTS match `vitest`/`playwright` output.
 - [ ] **Watch file sizes:** `src` is ~10k lines of TS/TSX + ~4k lines CSS; keep an eye on files growing unwieldy (`BentoGrid.tsx`, `widgets.css`, `dialogs.css`, message catalogs). Splitting message catalogs by feature (still imported into the same typed object) could help.
 - [ ] **Accessibility audit:** run axe/Lighthouse once, fix findings; add a lightweight automated a11y smoke test if feasible without adding heavy deps.
 
@@ -30,10 +30,10 @@ A working list for future sessions. Nothing here is promised; any item must resp
 
 ## 3. Feature candidates (bigger)
 
-### 3.1 Markets: Toman / gold / crypto
-- [ ] **Manual-rate watchlist:** user-maintained rates (e.g., USD→Toman) stored locally with a “last edited” time; zero network, fully offline; label clearly as manual. Fits privacy invariants and is easy to test.
-- [ ] **Opt-in provider:** allow a user-supplied API endpoint/key for Toman/gold/crypto; store the key only in `chrome.storage.local`, never export by default, never log; default off; privacy table row; per-provider parser with fixtures. Needs careful threat/privacy docs.
-- [ ] **Clarify data labels:** distinguish ECB reference vs market rates in UI and docs so users aren’t misled.
+### 3.1 Markets: Iran market follow-ups
+- [ ] **History / sparkline for Iran market:** `nerkh.jahankhahan.shop/data/live.json` returns a single latest snapshot plus `change`; add a trend view only if the provider exposes history (or optionally accumulate local snapshots with a clear cache label).
+- [ ] **Asset metadata polish:** add explicit units/karat labels or grouping (currencies / gold & coins / crypto) if the provider publishes them; keep the supported list synced with API keys.
+- [ ] **Additional providers:** any new keyless provider should follow the Markets source pattern (own cache, TTL, Privacy panel rows, optional host permission when CORS is absent).
 
 ### 3.2 More widgets (follow `ARCHITECTURE.md` §11.1)
 - [ ] **Tasks / notes / habits** local-only boards (the reference extension’s productivity widgets). Note current scope explicitly excluded them; adding one is a new approved feature, not a default.
@@ -77,7 +77,7 @@ A working list for future sessions. Nothing here is promised; any item must resp
 
 1. Backup wallpaper edge case + migration kit note + CI workflow (small, reduces risk).
 2. One UX polish item with visible benefit: calendar keyboard roving, localized default link titles, or push animation (pick with the user).
-3. Ask the user which bigger capability matters most: **Toman/gold manual rates**, **tasks/notes**, **store publication**, or **Firefox support**. Each is a small project of its own; write a plan/design delta before building.
+3. Ask the user which bigger capability matters most: **Iran-market history/sparkline**, **tasks/notes**, **store publication**, or **Firefox support**. Each is a small project of its own; write a plan/design delta before building.
 4. Re-run `pnpm check && pnpm e2e`, regenerate screenshots, update `CONTEXT.md`/`CHANGELOG.md` (and the README overview if needed), commit.
 
 ## 6. Definition of done for any roadmap item

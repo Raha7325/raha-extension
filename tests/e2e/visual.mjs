@@ -20,7 +20,13 @@ function makeSettings(overrides = {}) {
       pattern: true,
     },
     weather: { enabled: false, city: null, units: 'metric' },
-    markets: { enabled: false, base: 'USD', quotes: ['EUR', 'GBP', 'JPY'] },
+    markets: {
+      enabled: false,
+      source: 'iran',
+      base: 'USD',
+      quotes: ['EUR', 'GBP', 'JPY'],
+      assets: ['dollar', 'euro', 'gold', 'coin'],
+    },
     reading: { maxItems: 6 },
     calendarPrimary: 'auto',
     companion: { name: 'Mochi', kind: 'cat' },
@@ -55,7 +61,13 @@ function demoSeed(lang = 'en') {
   const settings = makeSettings({
     language: lang === 'fa' ? 'fa' : 'en',
     weather: { enabled: true, city, units: 'metric' },
-    markets: { enabled: true, base: 'USD', quotes: ['EUR', 'GBP', 'JPY'] },
+    markets: {
+      enabled: true,
+      source: 'iran',
+      base: 'USD',
+      quotes: ['EUR', 'GBP', 'JPY'],
+      assets: ['dollar', 'euro', 'gold', 'coin'],
+    },
     companion: { name: fa ? 'موچی' : 'Mochi', kind: fa ? 'cat' : 'dog' },
     network: { enabled: true },
   })
@@ -78,6 +90,31 @@ function demoSeed(lang = 'en') {
       isDay: true,
       high: 17.1,
       low: 7.9,
+    },
+  }
+  const iranMarketCache = {
+    version: 1,
+    key: 'iran',
+    fetchedAt: now,
+    data: {
+      date: '1405/10/05',
+      time: '19:38',
+      rates: {
+        dollar: 286200,
+        euro: 307920,
+        gold: 24690400,
+        coin: 248690000,
+        tether: 290288,
+        pound: 367320,
+      },
+      changes: {
+        dollar: -1.23,
+        euro: -1.07,
+        gold: -0.98,
+        coin: -1.18,
+        tether: 0,
+        pound: -1.08,
+      },
     },
   }
   const marketsCache = {
@@ -175,6 +212,7 @@ function demoSeed(lang = 'en') {
     extra: {
       'raha.cache.weather': weatherCache,
       'raha.cache.markets': marketsCache,
+      'raha.cache.iranMarket': iranMarketCache,
       'raha.cache.network': networkCache,
       'raha.feeds': { version: 1, items: feeds },
       'raha.cache.feeds': feedCache,

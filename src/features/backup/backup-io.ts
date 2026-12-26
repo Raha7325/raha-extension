@@ -3,6 +3,7 @@ import { COMPANION_KEY, normalizeCompanion } from '@/features/companion/companio
 import { LAYOUT_KEY, normalizeLayout } from '@/features/layout/layout-store'
 import { LINKS_KEY, normalizeLinks } from '@/features/links/links-store'
 import { CURRENCIES_CACHE_KEY, MARKETS_CACHE_KEY } from '@/features/markets/frankfurter'
+import { IRAN_MARKET_CACHE_KEY } from '@/features/markets/iran-market'
 import { NETWORK_CACHE_KEY } from '@/features/network/network-api'
 import { FEEDS_CACHE_KEY, FEEDS_KEY, normalizeFeeds } from '@/features/reading/feeds-store'
 import { normalizeSettings, SETTINGS_KEY } from '@/features/settings/settings'
@@ -95,6 +96,7 @@ export async function clearOnlineCaches(): Promise<void> {
   await removeStored([
     WEATHER_CACHE_KEY,
     MARKETS_CACHE_KEY,
+    IRAN_MARKET_CACHE_KEY,
     CURRENCIES_CACHE_KEY,
     FEEDS_CACHE_KEY,
     NETWORK_CACHE_KEY,

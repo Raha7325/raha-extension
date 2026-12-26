@@ -19,7 +19,7 @@ Everything a developer needs to set up, run, debug and extend Raha. For task rec
 ```bash
 pnpm install                 # runs postinstall: wxt prepare (creates .wxt/tsconfig.json + types)
 pnpm build                   # emits .output/chrome-mv3
-pnpm test                    # 128 unit tests
+pnpm test                    # 130 unit tests
 pnpm e2e                     # 15 Playwright tests (needs Playwright Chromium)
 ```
 
@@ -98,14 +98,14 @@ See `TESTING.md` for what each test covers, patterns for mocking routes (must ad
 
 - `tests/e2e/extension.spec.ts` shows the only reliable automated launch: `chromium.launchPersistentContext(tempUserDataDir, { channel: 'chromium', headless: true, args: ['--disable-extensions-except=<abs>', '--load-extension=<abs>'] })`, then `page.goto('chrome://newtab/')` (navigates to the overridden `chrome-extension://<id>/newtab.html`). Branded Google Chrome ignores `--load-extension` since Chrome ~137; do not switch the channel to `'chrome'`.
 - Inside that page, storage is real `chrome.storage.local`; from `page.evaluate` you can run `chrome.storage.local.get(null)`, `chrome.runtime.getManifest()`, `chrome.permissions.contains({ permissions: ['bookmarks'] })`, etc. (Chrome extension APIs are available in the page origin.)
-- Automated runs cannot drive the native permission prompts for bookmarks/RSS/Network host; exercise those in a headed browser profile. The permission helper code lives in `src/lib/permissions.ts` and dialogs call it synchronously from the click handler (this is required by Chrome's user-gesture rule).
+- Automated runs cannot drive the native permission prompts for bookmarks/RSS/Network/Iran-market hosts; exercise those in a headed browser profile. The permission helper code lives in `src/lib/permissions.ts` and dialogs call it synchronously from the click handler (this is required by Chrome's user-gesture rule).
 - To inspect UI states manually in the extension: open a new tab, use the Layout/Settings controls, and watch **DevTools → Application → Storage → Extension Storage → Local** for the `raha.*` keys. Cache clearing is in Settings › Privacy & network.
 
 ### Debugging network and caches
 
-- Freshness TTLs (weather 20 min, reading 15 min, markets 6 h, currencies 7 days, network 5 min) are checked with `Date.now()`; a fresh cache prevents a fetch on reload. To force a refetch in devtools: delete the relevant `raha.preview.raha.cache.*` keys (preview) or `chrome.storage.local.remove('raha.cache.weather')` (extension), or click the widget's refresh button, or use the Privacy panel's Clear caches. For deterministic E2E, prefer fresh contexts or route mocks.
+- Freshness TTLs (weather 20 min, reading 15 min, markets 6 h, Iran market 10 min, currencies 7 days, network 5 min) are checked with `Date.now()`; a fresh cache prevents a fetch on reload. To force a refetch in devtools: delete the relevant `raha.preview.raha.cache.*` keys (preview) or `chrome.storage.local.remove('raha.cache.weather')` (extension), or click the widget's refresh button, or use the Privacy panel's Clear caches. For deterministic E2E, prefer fresh contexts or route mocks.
 - Routes for cross-origin fetches must include `access-control-allow-origin: '*'` (see `CORS_JSON` in `tests/e2e/app.spec.ts`) because the page origin is `http://127.0.0.1:4173` in preview.
-- To confirm API CORS from the real extension origin (done manually in the original build), load the extension page and evaluate a `fetch(url, { credentials: 'omit' })` for `https://api.open-meteo.com/...`, `https://geocoding-api.open-meteo.com/...`, `https://api.frankfurter.dev/v1/...`; all should return 200 without host permissions. `api.ipmyp.ir` returns plain-text IP without CORS headers, so the Network widget requests the optional host permission `https://api.ipmyp.ir/*` from the enable click; if a future API lacks CORS, follow that pattern (see `lib/permissions.ts`, `wxt.config.ts` optional host patterns) rather than adding `host_permissions`.
+- To confirm API CORS from the real extension origin (done manually in the original build), load the extension page and evaluate a `fetch(url, { credentials: 'omit' })` for `https://api.open-meteo.com/...`, `https://geocoding-api.open-meteo.com/...`, `https://api.frankfurter.dev/v1/...`; all should return 200 without host permissions. `api.ipmyp.ir` (Network) and `nerkh.jahankhahan.shop/data/live.json` (Markets Iran source) return data without CORS headers, so their widgets request optional host permission for the exact origin from the enabling click; if a future API lacks CORS, follow that pattern (see `lib/permissions.ts`, `wxt.config.ts` optional host patterns) rather than adding `host_permissions`.
 
 ## 5. Tooling details and gotchas
 

@@ -13,6 +13,15 @@ import {
   parseSeries,
 } from '@/features/markets/frankfurter'
 import {
+  fetchIranMarket,
+  IRAN_MARKET_CACHE_ID,
+  IRAN_MARKET_TTL_MS,
+  IRAN_MARKET_URL,
+  iranMarketCacheFresh,
+  normalizeIranMarketCache,
+  parseIranMarket,
+} from '@/features/markets/iran-market'
+import {
   buildForecastUrl,
   buildGeocodeUrl,
   normalizeWeatherCache,
@@ -250,5 +259,78 @@ describe('markets module', () => {
     expect(currencyName('EUR', 'en', FALLBACK_CURRENCIES).toLowerCase()).toContain('euro')
     expect(currencyName('USD', 'fa', FALLBACK_CURRENCIES)).not.toBe('USD')
     expect(currencyName('ZZZ', 'en', {})).toBe('ZZZ')
+  })
+})
+
+describe('Iran market module', () => {
+  const sample = {
+    date: '1405/10/05',
+    time: '19:38',
+    rates: {
+      dollar: 286200,
+      euro: 307920,
+      gold: 24690400,
+      coin: 248690000,
+      iqd: 184.3,
+      unknown: 999,
+      broken: -1,
+    },
+    changes: {
+      dollar: -1.23,
+      euro: 0,
+      iqd: 0.5,
+      unknown: 2,
+      broken: 1,
+    },
+  }
+
+  it('parses live.json payloads and filters unsupported or invalid assets', () => {
+    expect(IRAN_MARKET_URL).toBe('https://nerkh.jahankhahan.shop/data/live.json')
+    const data = parseIranMarket(sample)
+    expect(data.date).toBe('1405/10/05')
+    expect(data.time).toBe('19:38')
+    expect(data.rates).toEqual({
+      dollar: 286200,
+      euro: 307920,
+      gold: 24690400,
+      coin: 248690000,
+      iqd: 184.3,
+    })
+    expect(data.changes.dollar).toBe(-1.23)
+    expect(data.changes.euro).toBe(0)
+    expect(data.changes.gold).toBeNull()
+    expect(data.rates.unknown).toBeUndefined()
+    expect(data.rates.broken).toBeUndefined()
+
+    const missingChanges = parseIranMarket({ rates: { dollar: 100 } })
+    expect(missingChanges).toEqual({
+      date: null,
+      time: null,
+      rates: { dollar: 100 },
+      changes: { dollar: null },
+    })
+    expect(() => parseIranMarket({})).toThrow()
+    expect(() => parseIranMarket({ rates: { dollar: 0 } })).toThrow()
+    expect(() => parseIranMarket({ rates: { unknown: 5 } })).toThrow()
+    expect(() => parseIranMarket(null)).toThrow()
+  })
+
+  it('normalizes caches and exposes 10-minute freshness', () => {
+    const cache = normalizeIranMarketCache({
+      version: 1,
+      key: IRAN_MARKET_CACHE_ID,
+      fetchedAt: 5000,
+      data: sample,
+    })
+    expect(cache?.data.rates.dollar).toBe(286200)
+    expect(cache?.data.changes.dollar).toBe(-1.23)
+    expect(iranMarketCacheFresh(cache, 5000 + IRAN_MARKET_TTL_MS - 1)).toBe(true)
+    expect(iranMarketCacheFresh(cache, 5000 + IRAN_MARKET_TTL_MS)).toBe(false)
+    expect(iranMarketCacheFresh(cache, 0)).toBe(false)
+    expect(normalizeIranMarketCache(null)).toBeNull()
+    expect(normalizeIranMarketCache({ ...cache, key: 'other' })).toBeNull()
+    expect(normalizeIranMarketCache({ ...cache, fetchedAt: 0 })).toBeNull()
+    expect(normalizeIranMarketCache({ ...cache, data: { rates: {} } })).toBeNull()
+    expect(typeof fetchIranMarket).toBe('function')
   })
 })

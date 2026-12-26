@@ -18,7 +18,7 @@ Raha replaces Chrome's default new tab with a quiet bento dashboard: the informa
 - **Calm by default.** No popups, onboarding tours, notifications or clutter. The page opens instantly.
 - **Light, dark and automatic themes** with four palettes and five offline wallpaper scenes, plus a custom wallpaper slot.
 - **English and Persian** with instant switching, full RTL layout and Gregorian + Jalali calendars side by side.
-- **Useful widgets:** search, quick links with optional Chrome bookmarks, clock & date, weather, calendar with configurable weekend days, RSS/Atom reader, currency watchlist, network IP/latency, and a cat or dog companion with daily mood check-ins.
+- **Useful widgets:** search, quick links with optional Chrome bookmarks, clock & date, weather, calendar with configurable weekend days, RSS/Atom reader, Iran market and global currency rates, network IP/latency, and a cat or dog companion with daily mood check-ins.
 - **Private by default.** Settings, links, feeds, mood history and layouts live in local Chrome storage. Online features are opt-in, and every outbound request is listed in the app under **Settings › Privacy & network**.
 
 | Dusk Glass, dark | Porcelain Ink, light |
@@ -90,7 +90,7 @@ The user-facing overview lives here. Technical details are in [`docs/`](docs/REA
 
 - Bundled fonts (SIL Open Font License): **Manrope**, **Vazirmatn**, **Lalezar** via Fontsource.
 - Icons: [Lucide](https://lucide.dev). Jalali conversion: [jalaali-js](https://github.com/jalaali/jalaali-js).
-- Weather data: [Open-Meteo](https://open-meteo.com). Currency data: [Frankfurter](https://frankfurter.dev) / European Central Bank reference rates. Network info: `api.ipmyp.ir`.
+- Weather data: [Open-Meteo](https://open-meteo.com). Iran market data: `nerkh.jahankhahan.shop`. Global currency data: [Frankfurter](https://frankfurter.dev) / European Central Bank reference rates. Network info: `api.ipmyp.ir`.
 
 ## License
 

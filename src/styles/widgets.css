@@ -1092,6 +1092,10 @@ html[dir="rtl"] .links-scroll {
   padding: 6px 0;
 }
 
+.market-row-iran {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
 .market-pair {
   display: flex;
   flex-direction: column;

@@ -9,6 +9,12 @@ import {
   type WallpaperId,
 } from '@/features/appearance/palettes'
 import {
+  DEFAULT_IRAN_ASSETS,
+  isIranMarketAsset,
+  MARKET_SOURCES,
+  type MarketSource,
+} from '@/features/markets/market-config'
+import {
   isSearchEngineId,
   type SearchEngineId,
   validateCustomTemplate,
@@ -75,8 +81,10 @@ export interface Settings {
   }
   markets: {
     enabled: boolean
+    source: MarketSource
     base: string
     quotes: string[]
+    assets: string[]
   }
   reading: {
     maxItems: number
@@ -157,8 +165,10 @@ export function defaultSettings(lang: Lang = 'en'): Settings {
     },
     markets: {
       enabled: false,
+      source: 'iran',
       base: 'USD',
       quotes: ['EUR', 'GBP', 'JPY'],
+      assets: [...DEFAULT_IRAN_ASSETS],
     },
     reading: {
       maxItems: 6,
@@ -271,6 +281,7 @@ export function normalizeSettings(raw: unknown): Settings {
   const units = pickEnum(weather.units, WEATHER_UNITS, base.weather.units)
   const weatherEnabled = pickBool(weather.enabled, false) && city !== null
 
+  const marketSource = pickEnum(markets.source, MARKET_SOURCES, base.markets.source)
   const marketBase = cleanCurrency(markets.base) ?? base.markets.base
   const rawQuotes = Array.isArray(markets.quotes) ? markets.quotes : base.markets.quotes
   const quotes: string[] = []
@@ -289,6 +300,15 @@ export function normalizeSettings(raw: unknown): Settings {
       if (fallbackCount >= 2) break
     }
   }
+
+  const rawAssets = Array.isArray(markets.assets) ? markets.assets : base.markets.assets
+  const assets: string[] = []
+  for (const entry of rawAssets) {
+    if (!isIranMarketAsset(entry) || assets.includes(entry)) continue
+    if (assets.length >= 4) break
+    assets.push(entry)
+  }
+  if (assets.length === 0) assets.push(...DEFAULT_IRAN_ASSETS)
 
   const maxItemsRaw =
     typeof reading.maxItems === 'number' ? reading.maxItems : Number(reading.maxItems)
@@ -328,8 +348,10 @@ export function normalizeSettings(raw: unknown): Settings {
     },
     markets: {
       enabled: pickBool(markets.enabled, false),
+      source: marketSource,
       base: marketBase,
       quotes,
+      assets,
     },
     reading: {
       maxItems,

@@ -72,7 +72,7 @@ test('fresh load renders all widgets with zero external requests and no errors',
   await expect(page.locator('.widget-shell')).toHaveCount(8)
   await expect(page.locator('.weather-card')).toContainText("Today's weather")
   await expect(page.locator('.reading-card')).toContainText('Your feeds, without the algorithm')
-  await expect(page.locator('.market-card')).toContainText('ECB reference rates')
+  await expect(page.locator('.market-card')).toContainText('Iran market rates')
   await expect(page.locator('.network-card')).toContainText('Your IP and latency')
   await expect(page.locator('.calendar-card, .cal-card')).toBeVisible()
   await expect(page.locator('.clock-card .clock-time')).not.toBeEmpty()
@@ -418,9 +418,35 @@ test('weather opt-in: geocoding only in dialog, forecast once, cached on reload'
   expect(geocodeCalls).toBe(1)
 })
 
-test('markets opt-in: enable, edit watchlist, cache and no fetches while off', async ({ page }) => {
+test('markets: Iran default, edit assets, switch to global, cache and no fetches while off', async ({
+  page,
+}) => {
+  let iranCalls = 0
   let seriesCalls = 0
   let currencyCalls = 0
+  await page.route('https://nerkh.jahankhahan.shop/**', async (route) => {
+    iranCalls += 1
+    await json(route, {
+      date: '1405/10/05',
+      time: '19:38',
+      rates: {
+        dollar: 286200,
+        euro: 307920,
+        gold: 24690400,
+        coin: 248690000,
+        pound: 367320,
+        tether: 290288,
+      },
+      changes: {
+        dollar: -1.23,
+        euro: -1.07,
+        gold: -0.98,
+        coin: -1.18,
+        pound: -1.08,
+        tether: 0,
+      },
+    })
+  })
   await page.route('https://api.frankfurter.dev/**', async (route) => {
     const url = new URL(route.request().url())
     if (url.pathname.endsWith('/currencies')) {
@@ -440,36 +466,73 @@ test('markets opt-in: enable, edit watchlist, cache and no fetches while off', a
   })
 
   await page.goto('/newtab.html')
+  expect(iranCalls).toBe(0)
   expect(seriesCalls).toBe(0)
   expect(currencyCalls).toBe(0)
+  await expect(page.locator('.market-card')).toContainText('Iran market rates')
 
   await page.locator('.market-card').getByRole('button', { name: 'Turn on markets' }).click()
   const rows = page.locator('.market-row')
+  await expect(rows).toHaveCount(4)
+  await expect(page.locator('.market-card')).toContainText('US Dollar')
+  await expect(page.locator('.market-card')).toContainText('286,200')
+  await expect(page.locator('.market-card')).toContainText('−1.23%')
+  await expect(page.locator('.market-card')).toContainText('Iran market')
+  await expect(page.locator('.market-card')).toContainText('Updated 1405/10/05 · 19:38')
+  expect(iranCalls).toBe(1)
+  expect(seriesCalls).toBe(0)
+  expect(currencyCalls).toBe(0)
+
+  // Edit Iran assets; currencies are not fetched for the Iran market.
+  await page.locator('.market-card .widget-actions .icon-btn').nth(1).click()
+  const dialog = page.locator('dialog[open]')
+  await expect(dialog.getByRole('button', { name: 'Iran market' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
+  await expect(dialog.locator('.quote-row')).toHaveCount(4)
+  expect(currencyCalls).toBe(0)
+  await dialog.getByRole('button', { name: 'Remove asset' }).last().click()
+  await expect(dialog.locator('.quote-row')).toHaveCount(3)
+  await dialog.getByRole('button', { name: 'Add asset' }).click()
+  await expect(dialog.locator('.quote-row')).toHaveCount(4)
+  await dialog.locator('.quote-row select').last().selectOption('tether')
+  await dialog.locator('.dialog-foot-actions .btn-primary').click()
+  await expect(rows).toHaveCount(4)
+  await expect(page.locator('.market-card')).toContainText('Tether')
+  expect(iranCalls).toBe(1)
+
+  // Switch to the global ECB source; currencies load only for the dialog, series once.
+  await page.locator('.market-card .widget-actions .icon-btn').nth(1).click()
+  const globalDialog = page.locator('dialog[open]')
+  await globalDialog.getByRole('button', { name: 'Global (ECB)' }).click()
+  await expect.poll(() => currencyCalls).toBe(1)
+  await globalDialog.locator('.dialog-foot-actions .btn-primary').click()
   await expect(rows).toHaveCount(3)
   await expect(page.locator('.market-card')).toContainText('USD → EUR')
   await expect(page.locator('.market-card')).toContainText('0.9350')
   await expect(page.locator('.market-card')).toContainText('+0.12%')
   await expect(page.locator('.market-card')).toContainText('ECB daily')
   expect(seriesCalls).toBe(1)
+  const stored = await page.evaluate(() =>
+    JSON.parse(localStorage.getItem('raha.preview.raha.settings') ?? '{}'),
+  )
+  expect(stored.markets.source).toBe('global')
 
-  // Open the watchlist editor; currencies list is fetched only for the dialog.
-  await page.locator('.market-card .widget-actions .icon-btn').nth(1).click()
-  const dialog = page.locator('dialog[open]')
-  await expect(dialog.locator('.quote-row')).toHaveCount(3)
-  await expect.poll(() => currencyCalls).toBe(1)
-  const addButton = dialog.getByRole('button', { name: 'Add pair' })
-  await expect(addButton).toBeEnabled()
-  await addButton.click()
-  await expect(dialog.locator('.quote-row')).toHaveCount(4)
-  await dialog.locator('.dialog-foot-actions .btn-primary').click()
-  await expect(rows).toHaveCount(4)
-  await expect(page.locator('.market-card')).toContainText('USD → AUD')
-
-  seriesCalls = 0
   await page.reload()
-  await expect(page.locator('.market-row')).toHaveCount(4)
+  await expect(page.locator('.market-row')).toHaveCount(3)
   await page.waitForTimeout(300)
-  expect(seriesCalls).toBe(0)
+  expect(seriesCalls).toBe(1)
+
+  // Switching back to Iran reuses its cached snapshot (still inside the 10-minute TTL).
+  await page.locator('.market-card .widget-actions .icon-btn').nth(1).click()
+  const iranDialog = page.locator('dialog[open]')
+  await iranDialog.getByRole('button', { name: 'Iran market' }).click()
+  await iranDialog.locator('.dialog-foot-actions .btn-primary').click()
+  await expect(page.locator('.market-card')).toContainText('Tether')
+  await expect(rows).toHaveCount(4)
+  await page.waitForTimeout(300)
+  expect(iranCalls).toBe(1)
 })
 
 test('reading: add feed only after dialog flow, renders stories, cached on reload', async ({

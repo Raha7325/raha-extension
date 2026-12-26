@@ -6,7 +6,7 @@ Everything Raha persists, where it lives, what limits apply, and how values are 
 
 | Backend | Used when | Details |
 | --- | --- | --- |
-| `chrome.storage.local` | Real extension | Keys prefixed `raha.` — settings, layout, links, feeds, companion, and five cache keys. `onChanged` events keep open tabs in sync. |
+| `chrome.storage.local` | Real extension | Keys prefixed `raha.` — settings, layout, links, feeds, companion, and six cache keys. `onChanged` events keep open tabs in sync. |
 | IndexedDB database `raha`, version 1, object store `wallpapers` | Real extension and preview | One key: `custom` → `{ blob: Blob, width: number, height: number }`. No other records. Created by `src/lib/idb.ts`. |
 | `localStorage` keys `raha.preview.<sliceKey>` | Preview mode (no `chrome.storage`) | Used by Playwright and the static preview. An in-memory Map is the fallback when `localStorage` throws. Same-tab change events use `window` CustomEvent `raha-storage:<sliceKey>`; cross-tab uses native `storage` events. |
 
@@ -23,6 +23,7 @@ Preview keys look like `raha.preview.raha.settings`, `raha.preview.raha.cache.we
 | `COMPANION_KEY` | `raha.companion` | `CompanionState` | `normalizeCompanion(raw, todayKey)` (`companion-store.ts`) | yes |
 | `WEATHER_CACHE_KEY` | `raha.cache.weather` | `WeatherCache \| null` | `normalizeWeatherCache` (`weather-api.ts`) | no |
 | `MARKETS_CACHE_KEY` | `raha.cache.markets` | `MarketsCache \| null` | `normalizeMarketsCache` (`frankfurter.ts`) | no |
+| `IRAN_MARKET_CACHE_KEY` | `raha.cache.iranMarket` | `IranMarketCache \| null` | `normalizeIranMarketCache` (`iran-market.ts`) | no |
 | `CURRENCIES_CACHE_KEY` | `raha.cache.currencies` | `CurrenciesCache \| null` | `normalizeCurrenciesCache` (`frankfurter.ts`) | no |
 | `FEEDS_CACHE_KEY` | `raha.cache.feeds` | `FeedCache` | `normalizeFeedCache` (`feeds-store.ts`) | no |
 | `NETWORK_CACHE_KEY` | `raha.cache.network` | `NetworkCache \| null` | `normalizeNetworkCache` (`network-api.ts`) | no |
@@ -62,8 +63,10 @@ interface Settings {
   }
   markets: {
     enabled: boolean                           // default false
-    base: string                               // 3 uppercase letters, default 'USD'
+    source: 'iran' | 'global'                  // default 'iran'
+    base: string                               // 3 uppercase letters, default 'USD' (global source)
     quotes: string[]                           // 1..4 unique 3-letter codes, excluding base; default ['EUR','GBP','JPY']
+    assets: string[]                           // 1..4 unique Iran asset keys; default ['dollar','euro','gold','coin']
   }
   reading: { maxItems: number }                // integer clamped 3..12, default 6
   companion: {
@@ -92,7 +95,7 @@ interface City {
 - `clock.timezone`: `'local'` or valid IANA zone, otherwise `'local'`.
 - `search.customTemplate`: kept only if `validateCustomTemplate` returns a valid HTTPS template containing `%s`; otherwise `''`. Invalid engine id → `'duckduckgo'`.
 - `weather.enabled` can only be `true` when `weather.city` normalizes to a valid city. The city's timezone falls back to `'UTC'` if invalid. Weather does **not** require a clock timezone sync; that's an explicit checkbox in the dialog.
-- `markets.base` must match `/^[A-Z]{3}$/` after uppercasing; otherwise `'USD'`. Quotes are uppercased, filtered to 3-letter codes, deduplicated, exclude the base, truncated to 4; if none remain, the first two codes from `BUILTIN_CURRENCIES` other than the base are used.
+- `markets.source` is `'iran'` or `'global'` (`MARKET_SOURCES`), default `'iran'`; invalid values fall back. `markets.base` must match `/^[A-Z]{3}$/` after uppercasing; otherwise `'USD'`. Quotes are uppercased, filtered to 3-letter codes, deduplicated, exclude the base, truncated to 4; if none remain, the first two codes from `BUILTIN_CURRENCIES` other than the base are used. `markets.assets` are filtered to `IRAN_MARKET_ASSETS`, deduplicated, capped at 4, and fall back to `DEFAULT_IRAN_ASSETS` (`['dollar','euro','gold','coin']`) when no valid entries remain. Global and Iran settings are normalized independently and preserved when switching source. Iran source fetching also requires the optional `https://nerkh.jahankhahan.shop/*` host permission; if missing while enabled, `MarketsCard` turns `markets.enabled` off.
 - `reading.maxItems` is rounded and clamped 3..12, default 6 on non-finite input.
 - `weekendDays`: when missing/non-array → locale default (`[0,6]` for en, `[4,5]` Thu+Fri for fa); an explicit empty array is preserved (no weekend highlight); entries are filtered to integer `0..6` (Sunday=0), deduplicated and sorted; an array with no valid entries falls back to the locale default.
 - `companion.kind` accepts `'cat'` or `'dog'` (constants `COMPANION_KINDS`), default `'cat'`; invalid values fall back. `companion.name` stays independent of kind.
@@ -159,7 +162,7 @@ interface FeedCache { version: 1; entries: Record<string, FeedCacheEntry> } // M
 - `FeedCache`: `normalizeFeedCache` walks `raw.entries` (max 60 keys, sliced to 80 chars); per entry `fetchedAt` finite else 0, `items` array up to 30 validated (`title` non-empty plain ≤200, `link` valid http(s), `publishedAt` parsed to ISO or null, `summary` whitespace-collapsed ≤240, id fallback link), `error` boolean. Invalid entries are skipped. Cache entries for removed feeds are deleted explicitly by the dialog; stale entries are harmless.
 - **Reading cache semantics (runtime, not just stored shape):** cache is keyed by feed id, not URL. `refreshFeedEntry` returns `{ ok: true, entry }` on parse success or `{ ok: false }` on any failure; `mergeFeedCache(previous, feedId, result)` writes a success entry or, on failure, `{ fetchedAt: Date.now(), items: existing?.items ?? [], error: true }` (so old items survive and the entry counts as attempted for TTL purposes). `removeFeedEntry` deletes one key. `ReadingCard` collects items from all feeds, attaches `feedId`/`feedTitle` (`feed.title || hostOf(feed.url)`), sorts newest-first (null dates last), dedupes by link, then slices `settings.reading.maxItems`.
 
-## 7. Caches (weather, markets, currencies, network)
+## 7. Caches (weather, markets, Iran market, currencies, network)
 
 ### Weather
 
@@ -189,7 +192,23 @@ interface CurrenciesCache { version: 1; fetchedAt: number; currencies: Record<st
 - Markets key: `marketsCacheKey(base, quotes) = "${base}|${quotes.join(',')}"` (quote order matters). TTL 6 h (`MARKET_TTL_MS`). Currencies cache TTL 7 days (`CURRENCIES_TTL_MS`).
 - `MarketSeries` comes from `parseSeries`: dates in `rates` sorted lexicographically (YYYY-MM-DD); per quote, points with finite positive values; `rate` = latest, `previous` = second-latest or null, `changePct = (rate / previous − 1) × 100` or null, `spark` = last ≤14 values; `latestDate` = max date among all quotes with data. If no quote has data → throws `invalid-series` (treated as fetch error; cache untouched).
 - `normalizeMarketsCache`: requires key, finite positive `fetchedAt`, series object with non-empty valid `pairs` (≤8 entries, quote `/^[A-Z]{3}$/`, numeric fields finite or null, spark finite numbers ≤30). `normalizeCurrenciesCache` requires finite `fetchedAt` and at least one valid 3-letter code → trimmed name (≤80).
-- Currencies list is fetched only when the Markets edit dialog opens and its cache is stale or missing; fallback names come from `FALLBACK_CURRENCIES` (30 currencies).
+- Currencies list is fetched only when the Markets edit dialog is open with the Global source selected and its cache is stale or missing; fallback names come from `FALLBACK_CURRENCIES` (30 currencies).
+
+### Iran market
+
+```ts
+interface IranMarketData {
+  date: string | null                  // API Jalali date, e.g. '1405/10/05'
+  time: string | null                  // API local time, e.g. '19:38'
+  rates: Record<string, number>        // supported asset key → positive Toman rate
+  changes: Record<string, number | null> // supported asset key → percent change or null
+}
+interface IranMarketCache { version: 1; key: 'iran'; fetchedAt: number; data: IranMarketData }
+```
+
+- Key is always `'iran'` (selecting different assets does not invalidate the full snapshot); TTL 10 min (`IRAN_MARKET_TTL_MS`). `date`/`time` are trimmed to 24/16 chars; `rates`/`changes` keep only keys in `IRAN_MARKET_ASSETS` with finite positive rates; missing/invalid change becomes `null`. At least one valid rate is required (`parseIranMarket` throws `invalid-iran-market` otherwise).
+- `normalizeIranMarketCache` requires `key === 'iran'`, finite positive `fetchedAt`, object `data`, and a valid parsed snapshot. `iranMarketCacheFresh` checks the 10-minute TTL. Cache is cleared by “Clear online caches” and backup import; switching source preserves both global and Iran caches.
+- Endpoint `https://nerkh.jahankhahan.shop/data/live.json` has no CORS headers (rate values are in Toman); fetch requires optional host permission `https://nerkh.jahankhahan.shop/*`, requested only from user clicks and released on turn-off / switching away from Iran.
 
 ### Network
 
@@ -266,6 +285,8 @@ interface BackupFile {
 | `FEEDS_TTL_MS` | 15 min | `reading/feeds-api.ts` |
 | `WEATHER_TTL_MS` | 20 min | `weather/weather-api.ts` |
 | `MARKET_TTL_MS` / `CURRENCIES_TTL_MS` | 6 h / 7 days | `markets/frankfurter.ts` |
+| `IRAN_MARKET_TTL_MS` | 10 min | `markets/iran-market.ts` |
+| `IRAN_MARKET_ASSETS` / defaults | 28 keys; default `dollar,euro,gold,coin` | `markets/market-config.ts` |
 | `NETWORK_TTL_MS` | 5 min | `network/network-api.ts` |
 | `MAX_MOOD_HISTORY_DAYS` | 730 | `companion/companion-store.ts` |
 | `reading.maxItems` | 3..12, default 6 | `settings.ts` |

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Button } from '@/components/ui/Button'
 import { SwitchRow } from '@/components/ui/Switch'
 import { clearOnlineCaches } from '@/features/backup/backup-io'
+import { IRAN_MARKET_ORIGIN } from '@/features/markets/iran-market'
 import { NETWORK_ORIGIN } from '@/features/network/network-api'
 import { FEEDS_KEY, normalizeFeeds } from '@/features/reading/feeds-store'
 import { type MessageKey, useI18n } from '@/lib/i18n'
@@ -19,6 +20,11 @@ const REQUEST_ROWS: ReadonlyArray<[MessageKey, MessageKey, MessageKey]> = [
     'settings.privacy.reqGeocode',
     'settings.privacy.reqGeocodeWhere',
     'settings.privacy.reqGeocodeWhen',
+  ],
+  [
+    'settings.privacy.reqIranMarkets',
+    'settings.privacy.reqIranMarketsWhere',
+    'settings.privacy.reqIranMarketsWhen',
   ],
   [
     'settings.privacy.reqMarkets',
@@ -56,9 +62,37 @@ export function PrivacyPanel() {
   const [clearing, setClearing] = useState(false)
   const [networkBusy, setNetworkBusy] = useState(false)
   const [networkDenied, setNetworkDenied] = useState(false)
+  const [marketsBusy, setMarketsBusy] = useState(false)
+  const [marketsDenied, setMarketsDenied] = useState(false)
 
   const weatherCity = settings.weather.city
   const feedHosts = Array.from(new Set(feedsSlice.value.items.map((feed) => feed.origin)))
+
+  const setMarketsEnabled = async (next: boolean) => {
+    if (marketsBusy) return
+    setMarketsDenied(false)
+    if (!next) {
+      update((previous) => ({
+        ...previous,
+        markets: { ...previous.markets, enabled: false },
+      }))
+      if (settings.markets.source === 'iran') await removeOriginAccess(IRAN_MARKET_ORIGIN)
+      return
+    }
+    if (settings.markets.source === 'iran') {
+      setMarketsBusy(true)
+      const granted = await requestOriginAccess(IRAN_MARKET_ORIGIN)
+      setMarketsBusy(false)
+      if (!granted) {
+        setMarketsDenied(true)
+        return
+      }
+    }
+    update((previous) => ({
+      ...previous,
+      markets: { ...previous.markets, enabled: true },
+    }))
+  }
 
   const setNetworkEnabled = async (next: boolean) => {
     if (networkBusy) return
@@ -116,13 +150,16 @@ export function PrivacyPanel() {
         <SwitchRow
           label={t('settings.privacy.marketsToggle')}
           checked={settings.markets.enabled}
-          onChange={(next) =>
-            update((previous) => ({
-              ...previous,
-              markets: { ...previous.markets, enabled: next },
-            }))
-          }
+          disabled={marketsBusy}
+          onChange={(next) => {
+            void setMarketsEnabled(next)
+          }}
         />
+        {marketsDenied ? (
+          <p className="field-error" role="status">
+            {t('markets.permissionDenied')}
+          </p>
+        ) : null}
         <SwitchRow
           label={t('settings.privacy.networkToggle')}
           checked={settings.network.enabled}
