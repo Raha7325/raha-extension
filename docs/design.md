@@ -1,6 +1,6 @@
 # Raha — design document
 
-Revision 2 · 2026-12-26 · status: awaiting approval
+Revision 2 · 2026-12-26 · status: approved and implemented (see §11 for post-build notes)
 Working name: **Raha** («رها» — free, unbound)
 
 ## Revision 2 changes (from your feedback)

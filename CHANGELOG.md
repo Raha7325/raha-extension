@@ -1,0 +1,39 @@
+# Changelog
+
+All notable changes to Raha are recorded here. Format loosely follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions use [Semantic Versioning](https://semver.org/). The manifest version comes from `package.json`; bump it there, add an entry below, and update `docs/CONTEXT.md` when releasing.
+
+## [0.1.0] — 2026-12-26
+
+First complete version of Raha, a quiet, personal, bilingual Chrome new-tab extension built with WXT, React 19, TypeScript and Tailwind 4.
+
+### Added
+
+- **New-tab override** with no background worker, content scripts, popups or remote code.
+- **Free-form bento layout:** 12-column grid (64 px rows, 14 px gap, 24-row cap), pointer drag-to-move and corner resize with push-down collision (no compaction), keyboard nudge/resize/hide, `Esc` to finish, live grid guide, persisted layout, reset layout, hidden-widget management from Settings › Widgets.
+- **Appearance:** Auto / Light / Dark themes; four built-in palettes (Lapis & Brass, Dusk Glass, Golestan, Porcelain Ink); five offline token-driven wallpaper scenes (Lapis Night, Dusk Glass, Golestan, Saffron Dawn, Minimal) with optional girih pattern; backdrop dim; one custom wallpaper slot (client-side resize to ≤2560 px, WebP/JPEG stored in IndexedDB).
+- **Bilingual English / Persian UI** with instant language and RTL/LTR switching, logical CSS layout, localized digits/numbers/dates and a typed message catalog (~400 keys per language).
+- **Search bar:** DuckDuckGo default; Google, Brave, Startpage, Ecosia, Bing, Wikipedia and validated custom HTTPS engine; bangs `!g !d !b !w !yt !gh` with hint strip; direct URL/host detection; `/` and Ctrl/Cmd+K shortcuts; no remote suggestions or history.
+- **Widgets:**
+  - Clock & date with searchable IANA time zone picker, 24h/12h, seconds, optional name greeting, and dual Gregorian/Jalali date line.
+  - Weather via Open-Meteo: opt-in city search, °C/°F units, optional clock time-zone sync, current conditions, high/low, feels-like, wind, humidity, 20-minute cache with stale/error/loading states.
+  - Calendar with Gregorian + Jalali grids side by side, week start by language, dual day numbers, today highlight, day selection with full dual-date footer, month navigation.
+  - Quick links: editable/reorderable shortcuts (defaults Gmail, GitHub, YouTube, Wikipedia, DuckDuckGo), Chrome favicons via `_favicon` with letter-tile fallback, optional Chrome bookmarks bar integration via on-click permission (≤24 bookmarks).
+  - Reading (RSS/Atom): opt-in feeds with per-origin host permission, RSS 2.0/RDF/Atom parser, HTML stripping, starter feeds, per-feed status/refresh/remove, 15-minute cache, keep-stale-items on failure, newest-first deduped list.
+  - Markets: opt-in ECB reference rates via Frankfurter, base + up to 4 quote currencies, 20-day series → rate/daily change/14-day sparkline, currency list cache with fallback, 6-hour cache.
+  - Companion (pet + mood): inline SVG cat with petting hearts and rotate-through replies, five-level daily mood check-in, seven-day mood dots, days-together caption, editable name, 730-day mood retention.
+- **Settings:** General, Appearance, Widgets, Privacy & network (opt-in controls, active feed hosts, cache clearing, complete outbound-request table), Data (export JSON, validated import with confirmation summary, erase all data).
+- **Local-first storage:** `chrome.storage.local` slices with pure normalizers and `onChanged` sync; IndexedDB for the custom wallpaper; no Chrome Sync.
+- **Backup format** (`app: "raha"`, `schema: 1`) including settings, layout, links, feeds, companion state and custom wallpaper (base64); caches excluded; strict validation with typed error codes.
+- **Manifest permissions:** `storage` + `favicon` only; optional `bookmarks`; optional host `https://*/*` requested per RSS origin at runtime; no host permissions or background script.
+- **Icons:** lapis/brass arch mark rendered to 16/32/48/128 PNGs from `public/icon/icon.svg`.
+- **Documentation:** README, AGENTS.md, docs/CONTEXT.md, ARCHITECTURE, DATA-MODEL, WIDGETS, DESIGN-SYSTEM, DEVELOPMENT, TESTING, DECISIONS, ROADMAP, design spec + implementation notes, folder READMEs, 20 screenshots and the original visual boards.
+- **Tests:** 119 Vitest unit tests and 12 Playwright tests covering pure logic, contrast, preview flows and a real unpacked-extension smoke test; all green at release.
+
+### Known limitations
+
+- Markets cover ECB fiat reference rates only (no Toman/IRR, gold, crypto or stocks).
+- No Google Calendar integration, calendar events, tasks, notes, habits or Pomodoro widgets in this version.
+- No background refresh; online data refreshes while a new tab is open when stale or on manual refresh.
+- Desktop-first layout; layout editing is available at ≥900 px and the page stacks below that.
+- A custom wallpaper larger than 4 MB is skipped by backup export (downgraded to ambient in the backup copy). See `docs/ROADMAP.md`.
+- Real permission prompts, real favicons and long-TTL refreshes were not automated; see `docs/CONTEXT.md` manual checklist.

@@ -1,0 +1,115 @@
+# Decision log
+
+Chronological-ish record of the choices that shape Raha, with context and consequences. If you reverse or change one, add a new entry with a date and mark the old one superseded. The earlier dialogue and boards are in [`design.md`](design.md) and [`../design/boards/`](../design/boards/).
+
+---
+
+### D-01 · Name and identity — “Raha” («رها»)
+**Decision:** Working name Raha (Persian for free/unbound), tagline “a quieter new tab”. Icon is a brass arched doorway with a sun disc on lapis, generated from `public/icon/icon.svg`.
+**Why:** Short, bilingual-friendly, and matches the goal: freeing the new tab from clutter. The user approved it.
+**Consequence:** Name appears in manifest, page title, settings brand and docs; easy to rename later (no storage keys depend on it).
+
+### D-02 · Stack: WXT + React 19 + TypeScript + Tailwind 4
+**Decision:** Build with WXT 0.21 (`srcDir: 'src'`), React 19, strict TypeScript 7, Tailwind CSS 4 via `@tailwindcss/vite`, Biome 2 for lint/format, Vitest 5 + jsdom for unit tests, Playwright 1.66 for E2E. Runtime dependencies limited to `react`, `react-dom`, `lucide-react`, `jalaali-js`.
+**Why:** WXT handles MV3 manifest/entrypoint generation with minimal config (same foundation as the reference extension); React has predictable state for a dashboard; Tailwind gives reset/utility support while semantic CSS carries the bespoke visual language. No UI kit/state library/date library/RSS parser was added to keep bundle, audit surface and styling control tight.
+**Consequence:** New dependencies need strong justification; `src/` holds all source (entrypoints live under `src/entrypoints/` because `srcDir` is set); `@` resolves to `src/` via WXT/tsconfig/Vitest.
+
+### D-03 · Chrome MV3, single new-tab entrypoint, no background worker
+**Decision:** Only `src/entrypoints/newtab` exists. No service worker, no content scripts, no popup, no options page; settings live in the new-tab page as a native dialog. Manifest is generated in `wxt.config.ts`; version is read from `package.json` at build time.
+**Why:** Everything needed can happen while the tab is open; no background process means no idle cost to reason about, no hidden state, and one less place where data could move.
+**Consequence:** No background refresh, no badges, no toolbar action. Feeds/weather/markets refresh only while a new-tab page is open and stale. Adding an action/background later is a deliberate architectural change.
+
+### D-04 · Personal unpacked build first, minimal permissions
+**Decision:** Target Chrome MV3 unpacked for personal use (Chrome 109+). Manifest permissions are exactly `['storage', 'favicon']`; `bookmarks` is optional; `optional_host_permissions` is `['https://*/*']` but only exact RSS feed origins are ever requested at runtime. No `host_permissions`, `tabs`, `history`, `cookies`, `geolocation`, etc.
+**Why:** The user wanted a personal, privacy-safe tool without store friction. Keeping `permissions` minimal avoids Chrome’s “extension disabled until you accept new permissions” update behaviour (see Widgetify’s own hard rule) and keeps install clean.
+**Consequence:** `tests/e2e/extension.spec.ts` asserts the manifest; any new required permission breaks users on update and should instead be optional and requested from a click. Weather and markets rely on CORS-enabled APIs (verified `*` from the extension origin); if a future API lacks CORS, add an optional host permission requested only when enabling that feature.
+
+### D-05 · Zero telemetry, zero accounts, no ads/promos/push
+**Decision:** No analytics, event logging, crash reporting, accounts, backend, ads, partner widgets, mini-apps, gift/reward prompts, tooltips/tours, release notes dialogs, sounds or push notifications. All copy is static and local.
+**Why:** The reference extension’s growth machinery (GA4, Firebase push, ad/gift cards, mobile promo, partner catalog/sync, onboarding dialogs) was exactly what made it annoying. Raha’s value is quietness.
+**Consequence:** The privacy panel lists every outbound request; `README.md` has the canonical table. Do not add a “help us improve” or optional analytics switch. Any future server-backed feature would be a major scope change and needs explicit user approval.
+
+### D-06 · Local-only data with JSON export/import
+**Decision:** `chrome.storage.local` for settings/layout/links/feeds/companion/caches, IndexedDB (`raha` → `wallpapers` → `custom`) for one custom wallpaper blob. No `chrome.storage.sync`. Backup is a single JSON file containing settings, layout, links, feeds, companion state and custom wallpaper base64 (caches excluded), validated strictly and replace-all on import after confirmation + reload. Reset wipes all `raha.*` keys + IDB.
+**Why:** The user asked for local-only + export/import. Sync would send data through Google’s infrastructure and adds conflict handling; backups are the portable path.
+**Consequence:** Data does not move between machines automatically. `file ≤ 12 MB`, `wallpaper ≤ 4 MB` in backups. Known edge: a custom wallpaper larger than 4 MB is skipped in backup (with a downgraded wallpaperId in the backup copy only) — see `ROADMAP.md`.
+
+### D-07 · Local-first network model: opt-in, direct, cached, no background work
+**Decision:** Weather, markets and reading start off/empty and only fetch after an explicit user action (set up city / turn on markets / add feed). Requests go directly from the browser to the data source (no proxy), with cache-first rendering, TTLs (weather 20 min, reading 15 min, markets 6 h, currencies 7 d), inline stale markers on failure, and manual refresh. City geocoding happens only while the weather dialog is open. No auto timers after mount; no periodic refresh while the page stays open.
+**Why:** No telemetry and no surprise traffic; offline core; simple and honest. The user explicitly allowed online data for future data widgets as long as there is no telemetry/ads.
+**Consequence:** Data can be slightly stale on a long-lived tab until refresh/reopen. New online features must follow the same cache-first + opt-in pattern and update the privacy table.
+
+### D-08 · Visual direction: blend boards A + C, plus a daylight theme
+**Decision:** Use the A (Dusk Glass) wallpaper-first frosted bento composition with C (Golestan Modern) lapis/brass/ivory palette, hairline top edges and restrained girih pattern. Extend with a light “Porcelain Glass” expression. Registry-driven CSS variables for both themes and four palettes; no free-form hex picker in v1.
+**Why:** User picked “Blend A + C”, then asked for light/dark themes and built-in palettes. Dark-first blends the two boards; the light theme uses milky frosted cards + ink text over dawn-toned versions of the same scenes. CSS variables let 4 palettes × 2 themes × 5 scenes render from one code path with no external art.
+**Consequence:** Colour/theme changes go through `theme.css`; contrast is guarded by `theme-contrast.test.ts`. Board B’s editorial newspaper look was not carried over. Palettes are curated; a custom accent picker is future work.
+
+### D-09 · Wallpapers: five token-driven scenes + one custom upload
+**Decision:** Five offline scenes (`ambient`, `dusk`, `golestan`, `dawn`, `minimal`) built as SVG/CSS using palette/theme tokens, with girih pattern as an optional layer on `ambient` and `golestan` only. One custom wallpaper slot processed client-side (≤12 MB input, ≤2560 px, WebP/JPEG), stored as a blob in IndexedDB. No remote wallpaper API (e.g., Bing daily).
+**Why:** Offline, zero-network, fully local and consistent across palettes/themes; token-based scenes scale to thumbnails and avoid shipping bitmaps. A single upload slot keeps backup/storage simple.
+**Consequence:** Scenes must only use `--wp-*` tokens; no bundled photos. Custom uploads are not tinted by palette (only veil/grain/vignette). Light-theme-specific illustration art and multiple custom slots are future ideas.
+
+### D-10 · Free-form grid with push-down collision; custom engine, no dnd-kit
+**Decision:** Widgets have explicit `(x, y, w, h)` rects on a 12-column, 64 px-row grid (gap 14, max 24 rows). Collisions resolve by pushing affected widgets down (no compaction); active widget is placed first, others processed in `(y, x)` order; overflow past 24 rows rejects the edit. Implemented as a pure engine plus pointer/keyboard code in `BentoGrid`; `@dnd-kit` was dropped. Layout editing works from 900 px wide; below that the grid stacks. Hide/show goes through Settings › Widgets; reset layout restores defaults.
+**Why:** User explicitly asked to adjust both widget size and position in the grid. dnd-kit handles sortable lists, not 2D rect collision; writing a small pure engine enabled deterministic tests and keyboard editing. Push-down without compaction is predictable and avoids surprising reflows (same approach Widgetify found necessary).
+**Consequence:** Card contents must tolerate arbitrary sizes within min/max → container queries and internal scrolling are mandatory. Grid placements aren’t animated during drag. LayoutState is stored as absolute rects, so changing default rects later doesn’t move existing users’ saved layouts unless normalized/migrated.
+
+### D-11 · Search: DuckDuckGo default, no remote suggestions, bangs
+**Decision:** Default engine DuckDuckGo (privacy-leaning); engines Google/Brave/Startpage/Ecosia/Bing/Wikipedia/custom HTTPS template; bangs `!g !d !b !w !yt !gh`; raw URL/host-like input navigates directly; keyboard `/` and Ctrl/Cmd+K focus, Escape clears/blurs; no autocomplete/history/suggestions. Engine menu includes inline custom template editor.
+**Why:** Privacy-safe default and zero requests while typing. Bangs and URL detection keep search fast without a backend.
+**Consequence:** No rich suggestions; other engines (e.g., Kagi, YouTube) can be added via custom template or `engines.ts`. Custom engine options only appear when a valid template is stored.
+
+### D-12 · Time zone model: one effective clock zone + separate weather city
+**Decision:** `settings.clock.timezone` is `'local'` or an IANA zone; this effective timezone governs the clock, calendar “today”/day calculations and companion mood date keys. Weather has its own saved city (typed/searched, no geolocation permission) and unit; saving a city optionally sets the clock timezone to that city's zone (unchecked by default). Weather daily min/max use the API's own `timezone=auto`. No multiple cities/world-clock list in v1.
+**Why:** User asked for timezone and city preferences for weather and clock. One effective zone keeps calendar/clock/companion consistent; keeping weather independent avoids weather choice silently changing your clock unless asked.
+**Consequence:** Time/date code must never use raw local `new Date()` for app “today”; use `effectiveTimeZone` + `zonedParts`. Adding a world clock means more zones per clock widget, not changing this model.
+
+### D-13 · Companion combines pet + mood
+**Decision:** Pet (SVG cat, default names Mochi/موچی, editable) and daily mood check-in share one card. Moods are 1–5, stored per effective-timezone day key (730-day retention). Pet interaction is pure delight: hearts, alternating reply bubble for 2.5s, `pets` counter, `lastPettedAt`; no hunger, currency, streak pressure, notifications or guilt copy. Adopted date is persisted on first visit.
+**Why:** The approved boards pair them; mood is a two-second daily action that fits naturally beside the pet. Keeps the widget count and layout calm.
+**Consequence:** The `companion` widget id represents both; splitting per-widget visibility of pet vs mood is not supported. Splitting later needs a layout migration.
+
+### D-14 · Weather via Open-Meteo, city-typed, database-free
+**Decision:** Open-Meteo geocoding + forecast; no API key, no account, no geolocation permission. City search in the dialog only, 450 ms debounce, results deduped; units °C default / °F switch; cache 20 min; stale marker + inline error/Retry pattern.
+**Why:** Keyless, privacy-respecting, CORS-enabled (`*`), no billing/account; typed city avoids permission prompts and works anywhere.
+**Consequence:** No “use my location”; city names search uses Open-Meteo with `language=en` (Persian queries rely on GeoNames alternate names). One city only. Outdoor data can be stale up to 20 min or until refresh.
+
+### D-15 · Markets: ECB fiat reference rates only (no Toman/gold/crypto)
+**Decision:** Use Frankfurter (`api.frankfurter.dev/v1`) for base + up to 4 quote currencies among ~30 ECB fiat currencies; default USD → EUR/GBP/JPY. Fetch a 20-day date range once per refresh and derive latest rate, daily change vs previous available day and a 14-point sparkline. Currencies list cached 7 days with a 30-currency fallback map. Exclude IRR/Toman, gold, crypto and stocks from v1.
+**Why:** During design research no trustworthy, keyless, privacy-respecting source for Toman/gold/crypto was found; scraping is fragile and proxies add a server (contra local-first). Frankfurter is official ECB data, CORS-enabled, no key.
+**Consequence:** Users wanting USD→Toman or gold cannot do that yet. A future manual-rate or user-provided provider option is a planned extension, not a silent data-source swap. Rates update on ECB business days only.
+
+### D-16 · Reading: direct RSS/Atom with per-origin permission
+**Decision:** Users add HTTPS feed URLs; no default feeds. Adding asks Chrome for access to that exact origin (`optional_host_permissions: https://*/*`), fetches and parses directly in the page, stores feed + first cache entry; removing the last feed on an origin releases the permission. Starter chips (HN, BBC World, The Verge, BBC Persian) use the same flow. Parser supports RSS 2.0, RDF/RSS 1.0 and Atom; strips HTML; caps items at 30 per feed, 40 feeds; TTL 15 min; failures keep old items (`error: true`). No RSS proxy service.
+**Why:** Direct fetch keeps reading data out of third-party hands; public RSS-to-JSON proxies would see all feed URLs. Per-origin permission avoids an install-time warning.
+**Consequence:** Feed hosts need CORS or host permission — the runtime permission handles both. Permission prompts can only be automated partially; manual check needed. No full-text extraction, read state, folders or OPML yet (see ROADMAP). Feed content is treated strictly as text.
+
+### D-17 · Backup schema: replace-all, strict, no caches
+**Decision:** `{ app:'raha', schema:1, exportedAt, data:{settings,layout,links,feeds,companion,wallpaper} }`; file ≤12 MB; custom wallpaper embedded as base64 (≤4 MB, WebP/JPEG/PNG); caches excluded. Import requires all five slices, runs normalizers, validates wallpaper separately, confirms with summary, replaces everything, clears caches and reloads. No merge/partial import. Reset wipes all.
+**Why:** Predictable, easy to reason about and test; avoids complex merge semantics for a personal tool. Including the wallpaper (usually <1–2 MB WebP) makes a backup truly complete.
+**Consequence:** Importing is destructive (confirmation required). Known edge for >4 MB wallpapers (currently omitted/downgraded in the backup copy; see ROADMAP). No encryption in the backup file — users should treat it as private data (docs mention).
+
+### D-18 · i18n architecture: typed catalogs + locale registry, Persian confined to i18n
+**Decision:** `messages.en.ts` defines `MessageKey`; `messages.fa.ts` is typed against it; a test enforces key/placeholder parity and scans `src/` for Persian/Arabic characters outside `src/lib/i18n/`. A locale registry (`locales.ts` + `LANGS`) and `resolveLanguage` support adding locales; strings are flat dot keys, not ICU. All copy uses `t()`; numbers/dates via format helpers and `Intl`; `lang`/`dir` set on `<html>`; layout uses logical properties. Persian digits and `٪` come only from helpers. Calendar Gregorian formatting for `fa` uses `fa-IR-u-ca-gregory`.
+**Why:** Prevents hardcoded strings and broken RTL as features grow; keeps catalogs reviewable and machine-checkable without adding an i18n library/runtime loader. User wanted multi-locale with Persian and English initially.
+**Consequence:** Adding a locale touches several lists (see ARCHITECTURE §11.4); plural rules are manual (mostly `{count}` phrasing neutral in both languages); Persian-only-in-i18n test means locale data (month/weekday names) lives in `src/lib/i18n/calendar-data.ts`.
+
+### D-19 · Native dialogs, inline feedback, no toasts/onboarding
+**Decision:** Single `Dialog` component around native `<dialog>` with `showModal`, Escape/backdrop/close handling and focus restore; `ConfirmDialog` for destructive actions; per-widget dialogs for configuration; no toast library, no global notifications, no welcome tour, no default browser permission prompts, no splash/loading hero, no entrance animations.
+**Why:** Native dialog gives focus trapping/backdrop semantics for free; inline errors stay attached to the field/state that caused them; the quietness principle rejects transient popups. Consistent with user complaints about popups/dialogs in Widgetify.
+**Consequence:** Save confirmations are implicit (dialog closes + widget updates) or inline status text; closed ConfirmDialogs in the settings DOM complicate selectors; opening animations are limited to 180 ms dialog/popover transitions.
+
+### D-20 · Preview mode lives in the foundation layers, not in components
+**Decision:** `lib/browser.ts` (`isExtension`), `lib/storage.ts`, `lib/permissions.ts`, `links/favicon.ts` and `links/bookmarks.ts` transparently fall back when Chrome APIs are absent: localStorage-backed slices under `raha.preview.*`, auto-granted permissions, no favicons, empty bookmarks. Components never branch on extension vs preview. E2E tests run against the production build served statically; only `extension.spec.ts` loads the real extension.
+**Why:** Makes UI/flows fully testable in any Chromium, including CI, without mocks for chrome.*; keeps components clean. `visual.mjs` uses the same mechanism with seeded storage for deterministic screenshots.
+**Consequence:** Preview tests cannot prove real Chrome permission prompts or favicon/bookmark behaviour; those stay manual. Preview localStorage keys differ from extension storage keys (documented). `isExtension()` is checked per call, so tests can simulate either mode.
+
+### D-21 · Test & lint tooling choices
+**Decision:** Vitest with jsdom for pure logic, including CSS token contrast parsing as a unit test. Playwright with preview + real-extension tests; screenshot generator as a standalone script. Biome over ESLint/Prettier, with two deliberate exceptions: `useExhaustiveDependencies` off and an a11y override for `BentoGrid.tsx`. `pnpm check` = typecheck + lint + unit tests + build; `pnpm e2e` separate.
+**Why:** Biome is fast and zero-config for formatting/lint; hook-deps lint conflicts with deliberate derived-key effect patterns (cache keys, ready flags, refs) and would need many suppressions; the drag surface has handlers/keyboard support that generic static-element rules cannot see. Keeping E2E separate keeps `pnpm check` fast and usable without a browser build.
+**Consequence:** Contributors must reason about effect dependencies manually; new lint suppressions should be rare and explained in `AGENTS.md`. E2E needs a built extension and Playwright Chromium; docs must be updated when test counts change.
+
+### D-22 · Project documentation is part of the deliverable
+**Decision:** Maintain a layered documentation set (README, AGENTS, docs/CONTEXT, ARCHITECTURE, DATA-MODEL, WIDGETS, DESIGN-SYSTEM, DEVELOPMENT, TESTING, DECISIONS, ROADMAP, CHANGELOG, folder READMEs). `docs/design.md` and the plan are kept as historical records with status updated and §11 notes for post-build deltas.
+**Why:** The user explicitly asked for enough documentation/context to continue in another session; future coding agents read AGENTS/CONTEXT first, and docs-as-code keeps decisions discoverable.
+**Consequence:** Behaviour changes should update matching docs in the same commit (see AGENTS.md table); test counts/scripts in docs need manual sync. `docs/CONTEXT.md` is the canonical handoff snapshot.

@@ -1,0 +1,263 @@
+# Data model
+
+Everything Raha persists, where it lives, what limits apply, and how values are validated. Types in code are the source of truth; this file explains the contract and the reasoning behind each slice. For runtime flow see [`ARCHITECTURE.md`](ARCHITECTURE.md).
+
+## 1. Storage locations
+
+| Backend | Used when | Details |
+| --- | --- | --- |
+| `chrome.storage.local` | Real extension | Keys prefixed `raha.` — settings, layout, links, feeds, companion, and four cache keys. `onChanged` events keep open tabs in sync. |
+| IndexedDB database `raha`, version 1, object store `wallpapers` | Real extension and preview | One key: `custom` → `{ blob: Blob, width: number, height: number }`. No other records. Created by `src/lib/idb.ts`. |
+| `localStorage` keys `raha.preview.<sliceKey>` | Preview mode (no `chrome.storage`) | Used by Playwright and the static preview. An in-memory Map is the fallback when `localStorage` throws. Same-tab change events use `window` CustomEvent `raha-storage:<sliceKey>`; cross-tab uses native `storage` events. |
+
+Preview keys look like `raha.preview.raha.settings`, `raha.preview.raha.cache.weather`, etc. There is no `raha.ui` key and no session storage.
+
+## 2. Storage slice keys
+
+| Constant | Key string | Value | Normalizer | Backup? |
+| --- | --- | --- | --- | --- |
+| `SETTINGS_KEY` | `raha.settings` | `Settings` | `normalizeSettings` (`settings.ts`) | yes |
+| `LAYOUT_KEY` | `raha.layout` | `LayoutState` | `normalizeLayout` (`grid-engine.ts`, re-exported by `layout-store.ts`) | yes |
+| `LINKS_KEY` | `raha.links` | `LinksState` | `normalizeLinks` (`links-store.ts`) | yes |
+| `FEEDS_KEY` | `raha.feeds` | `FeedsState` | `normalizeFeeds` (`feeds-store.ts`) | yes |
+| `COMPANION_KEY` | `raha.companion` | `CompanionState` | `normalizeCompanion(raw, todayKey)` (`companion-store.ts`) | yes |
+| `WEATHER_CACHE_KEY` | `raha.cache.weather` | `WeatherCache \| null` | `normalizeWeatherCache` (`weather-api.ts`) | no |
+| `MARKETS_CACHE_KEY` | `raha.cache.markets` | `MarketsCache \| null` | `normalizeMarketsCache` (`frankfurter.ts`) | no |
+| `CURRENCIES_CACHE_KEY` | `raha.cache.currencies` | `CurrenciesCache \| null` | `normalizeCurrenciesCache` (`frankfurter.ts`) | no |
+| `FEEDS_CACHE_KEY` | `raha.cache.feeds` | `FeedCache` | `normalizeFeedCache` (`feeds-store.ts`) | no |
+
+Custom wallpaper lives in IndexedDB (above), not under a storage key; `Settings.appearance.wallpaperId === 'custom'` references it. `raha.cache.*` keys are removed by the Privacy panel's "Clear online caches" and by `applyBackupImport`; `resetAllData` removes **all** `raha.*` keys and the IDB entry.
+
+## 3. Settings
+
+```ts
+interface Settings {
+  version: 1
+  language: 'auto' | 'en' | 'fa'              // default 'auto'
+  userName: string                             // default '', max 24 after clean
+  calendarPrimary: 'auto' | 'gregorian' | 'jalali' // default 'auto'
+  clock: {
+    timezone: 'local' | string                 // IANA zone or 'local' (default)
+    use24h: boolean                            // default true
+    showSeconds: boolean                       // default false
+    showGreeting: boolean                      // default true
+  }
+  search: {
+    engine: 'duckduckgo'|'google'|'brave'|'startpage'|'ecosia'|'bing'|'wikipedia'|'custom' // default duckduckgo
+    customTemplate: string                     // default ''; valid HTTPS template containing %s or ''
+  }
+  appearance: {
+    theme: 'auto' | 'light' | 'dark'           // default 'auto'
+    palette: 'lapis' | 'dusk' | 'golestan' | 'porcelain' // default 'lapis'
+    wallpaperId: 'ambient' | 'dusk' | 'golestan' | 'dawn' | 'minimal' | 'custom' // default 'ambient'
+    dim: 'soft' | 'medium' | 'deep'            // default 'medium'
+    pattern: boolean                           // default true; only has visible effect on scenes that support it
+  }
+  weather: {
+    enabled: boolean                           // default false
+    city: City | null                          // default null
+    units: 'metric' | 'imperial'               // default 'metric'
+  }
+  markets: {
+    enabled: boolean                           // default false
+    base: string                               // 3 uppercase letters, default 'USD'
+    quotes: string[]                           // 1..4 unique 3-letter codes, excluding base; default ['EUR','GBP','JPY']
+  }
+  reading: { maxItems: number }                // integer clamped 3..12, default 6
+  companion: { name: string }                  // default localized: 'Mochi' (en) / 'موچی' (fa), max 24
+  links: { showBookmarks: boolean }            // default false; mirrors granted bookmarks permission
+}
+
+interface City {
+  name: string                                 // required, non-empty, ≤80
+  admin1?: string                              // optional ≤80
+  country: string                              // ≤80 (can be empty if upstream has none)
+  countryCode?: string                         // optional 2 uppercase letters
+  latitude: number                             // finite, −90..90
+  longitude: number                            // finite, −180..180
+  timezone: string                             // valid IANA id, else 'UTC'
+}
+```
+
+`normalizeSettings(raw)` rules (`src/features/settings/settings.ts`):
+
+- Non-object input → `defaultSettings` (with the default pet name matching the resolved language when `language` is explicit en/fa; otherwise browser language via `resolveLanguage`).
+- Unknown enum values fall back to defaults per field; booleans only accept booleans; `userName` and companion name are control-character-stripped, trimmed and truncated; empty companion name uses the localized default.
+- `clock.timezone`: `'local'` or valid IANA zone, otherwise `'local'`.
+- `search.customTemplate`: kept only if `validateCustomTemplate` returns a valid HTTPS template containing `%s`; otherwise `''`. Invalid engine id → `'duckduckgo'`.
+- `weather.enabled` can only be `true` when `weather.city` normalizes to a valid city. The city's timezone falls back to `'UTC'` if invalid. Weather does **not** require a clock timezone sync; that's an explicit checkbox in the dialog.
+- `markets.base` must match `/^[A-Z]{3}$/` after uppercasing; otherwise `'USD'`. Quotes are uppercased, filtered to 3-letter codes, deduplicated, exclude the base, truncated to 4; if none remain, the first two codes from `BUILTIN_CURRENCIES` other than the base are used.
+- `reading.maxItems` is rounded and clamped 3..12, default 6 on non-finite input.
+- Defaults use `settings.version = 1`; `version` is ignored when normalizing (no migration layer yet — see §10).
+
+`Theme`, palette, scene and language constants live in `src/features/appearance/palettes.ts`, `src/features/search/engines.ts` and `settings.ts` (`LANGUAGE_SETTINGS`, `CALENDAR_PRIMARY_MODES`, `WEATHER_UNITS`, `BUILTIN_CURRENCIES`). When adding an enum value, update both the constant array and the matching type/normalizer; `SETTINGS` normalizers reject unknown values silently.
+
+## 4. Layout
+
+```ts
+interface Rect { x: number; y: number; w: number; h: number }        // 0-based grid cells, integers
+interface WidgetPlacement extends Rect { visible: boolean }
+interface LayoutState { version: 1; widgets: Record<WidgetId, WidgetPlacement> }
+type WidgetId = 'clock' | 'weather' | 'calendar' | 'links' | 'reading' | 'markets' | 'companion'
+```
+
+`WIDGET_IDS` is the canonical order (used for tie-breaks and DOM order during editing). Limits (`WIDGET_LIMITS` in `grid-engine.ts`):
+
+| Widget | Default `(x,y,w,h)` | Min | Max |
+| --- | --- | --- | --- |
+| clock | 0,0,4,3 | 3×2 | 12×4 |
+| weather | 4,0,4,3 | 3×2 | 8×4 |
+| calendar | 8,0,4,6 | 3×5 | 6×8 |
+| links | 0,3,4,3 | 3×2 | 12×5 |
+| reading | 4,3,4,7 | 3×4 | 12×10 |
+| markets | 0,6,4,4 | 3×3 | 8×6 |
+| companion | 8,6,4,4 | 3×3 | 8×5 |
+
+Constants: `GRID_COLS = 12`, `MAX_ROWS = 24`, `ROW_UNIT = 64` (px), `GRID_GAP = 14` (px). Default layout occupies rows 0..9 (10 rows). Visible widgets must not overlap; hidden widgets keep their remembered rect and are ignored for collisions.
+
+`normalizeLayout(raw)` accepts either `{ version, widgets }` or a bare widget map; missing widgets get defaults; each present placement is clamped to integers/limits/grid bounds (visible defaults true). Visible placements are then packed in `(y, x, WIDGET_IDS order)` order using push-down until no overlaps; if that would exceed 24 rows, the whole layout falls back to `defaultLayout()`. Unknown widget ids are dropped. It is idempotent on valid layouts.
+
+## 5. Links
+
+```ts
+interface Shortcut { id: string; title: string; url: string }
+interface LinksState { version: 1; items: Shortcut[] }   // MAX_MANUAL_LINKS = 16
+```
+
+- Defaults (`defaultLinks()`): `default:gmail` → `https://mail.google.com/`, `default:github` → `https://github.com/`, `default:youtube` → `https://www.youtube.com/`, `default:wikipedia` → `https://www.wikipedia.org/`, `default:duckduckgo` → `https://duckduckgo.com/`. Titles are the Latin brand names.
+- `normalizeLinks(raw)`: if `raw` is not an object or `raw.items` is not an array → `defaultLinks()`. An explicit empty array stays empty (deliberately removed defaults stay removed). Each entry: URL normalized via `normalizeHttpUrl` (only `http:`/`https:`; missing scheme gets `https://`; host-like rule); invalid/duplicate URLs dropped; title cleaned, max 80, fallback `displayHost(url)`; id from input (max 80) or `uid('link_')`, duplicate ids replaced; list capped at 16.
+- Chrome bookmarks are **not** stored in this slice. `bookmarks.ts` reads Chrome's bookmark tree live: root children are searched for `folderType === 'bookmarks-bar'` (or id `'1'`), falling back to the first root child; recursion collects valid `http(s)` bookmarks up to 24 (`MAX_BOOKMARKS`), mapping id `bm:<chrome id>`, cleaned title (fallback host). Bookmark change events trigger a reload while enabled. `settings.links.showBookmarks` mirrors the optional `bookmarks` permission; if the permission is missing when `LinksCard`/`LinksDialog` mounts, the flag is flipped back to false.
+
+## 6. Feeds and feed cache
+
+```ts
+interface Feed { id: string; url: string; origin: string; title?: string; addedAt: string }
+interface FeedsState { version: 1; items: Feed[] }            // MAX_FEEDS = 40
+
+interface FeedItem {
+  id: string
+  title: string            // plain text, ≤200
+  link: string             // normalized http(s)
+  publishedAt: string | null // ISO string or null
+  summary?: string         // plain text, ≤240
+}
+interface FeedCacheEntry { fetchedAt: number; items: FeedItem[]; error: boolean }
+interface FeedCache { version: 1; entries: Record<string, FeedCacheEntry> } // MAX_CACHE_ENTRIES = 60, ≤30 items each
+```
+
+- `FeedsState`: `normalizeFeeds` requires `items` array; URLs must start with `https://` (plain http rejected) and normalize cleanly; origin is recomputed from the URL (ignores any stored origin); duplicate URLs dropped; max 40; title optional, cleaned, ≤120; `addedAt` must parse as a date else `new Date().toISOString()`; id from entry (max 80) or `uid('feed_')`. Missing/invalid raw → empty list (no default feeds).
+- `FeedCache`: `normalizeFeedCache` walks `raw.entries` (max 60 keys, sliced to 80 chars); per entry `fetchedAt` finite else 0, `items` array up to 30 validated (`title` non-empty plain ≤200, `link` valid http(s), `publishedAt` parsed to ISO or null, `summary` whitespace-collapsed ≤240, id fallback link), `error` boolean. Invalid entries are skipped. Cache entries for removed feeds are deleted explicitly by the dialog; stale entries are harmless.
+- **Reading cache semantics (runtime, not just stored shape):** cache is keyed by feed id, not URL. `refreshFeedEntry` returns `{ ok: true, entry }` on parse success or `{ ok: false }` on any failure; `mergeFeedCache(previous, feedId, result)` writes a success entry or, on failure, `{ fetchedAt: Date.now(), items: existing?.items ?? [], error: true }` (so old items survive and the entry counts as attempted for TTL purposes). `removeFeedEntry` deletes one key. `ReadingCard` collects items from all feeds, attaches `feedId`/`feedTitle` (`feed.title || hostOf(feed.url)`), sorts newest-first (null dates last), dedupes by link, then slices `settings.reading.maxItems`.
+
+## 7. Caches (weather, markets, currencies)
+
+### Weather
+
+```ts
+interface WeatherData {
+  temperature: number; apparent: number; humidity: number; windSpeed: number
+  weatherCode: number; isDay: boolean; high: number; low: number
+}
+interface WeatherCache { version: 1; key: string; fetchedAt: number; data: WeatherData }
+```
+
+- Key: `weatherCacheKey(city, units) = "${lat.toFixed(3)},${lon.toFixed(3)}|${units}"`. A cache whose key does not match current settings is ignored (treated as no cache) and overwritten on the next successful fetch.
+- `normalizeWeatherCache` returns `null` unless key is a string, `fetchedAt` is finite > 0 and all numeric data fields are finite; `isDay` is strictly `true`. `isFresh` requires `0 ≤ now − fetchedAt < WEATHER_TTL_MS` (20 min); negative age counts as stale.
+- Units are baked into the cached numbers (imperial requests Fahrenheit/mph); changing units changes the key and triggers a fetch.
+- Weather is written only by `WeatherCard` (successful fetch) and removed by cache clearing.
+
+### Markets / currencies
+
+```ts
+interface MarketPair { quote: string; rate: number | null; previous: number | null; changePct: number | null; spark: number[] }
+interface MarketSeries { base: string; latestDate: string | null; pairs: MarketPair[] }
+interface MarketsCache { version: 1; key: string; fetchedAt: number; series: MarketSeries }
+
+interface CurrenciesCache { version: 1; fetchedAt: number; currencies: Record<string, string> }
+```
+
+- Markets key: `marketsCacheKey(base, quotes) = "${base}|${quotes.join(',')}"` (quote order matters). TTL 6 h (`MARKET_TTL_MS`). Currencies cache TTL 7 days (`CURRENCIES_TTL_MS`).
+- `MarketSeries` comes from `parseSeries`: dates in `rates` sorted lexicographically (YYYY-MM-DD); per quote, points with finite positive values; `rate` = latest, `previous` = second-latest or null, `changePct = (rate / previous − 1) × 100` or null, `spark` = last ≤14 values; `latestDate` = max date among all quotes with data. If no quote has data → throws `invalid-series` (treated as fetch error; cache untouched).
+- `normalizeMarketsCache`: requires key, finite positive `fetchedAt`, series object with non-empty valid `pairs` (≤8 entries, quote `/^[A-Z]{3}$/`, numeric fields finite or null, spark finite numbers ≤30). `normalizeCurrenciesCache` requires finite `fetchedAt` and at least one valid 3-letter code → trimmed name (≤80).
+- Currencies list is fetched only when the Markets edit dialog opens and its cache is stale or missing; fallback names come from `FALLBACK_CURRENCIES` (30 currencies).
+
+## 8. Companion
+
+```ts
+type MoodLevel = 1 | 2 | 3 | 4 | 5
+interface CompanionState {
+  version: 1
+  adoptedAt: string                         // local date key YYYY-MM-DD
+  moodHistory: Record<string, MoodLevel>    // keyed by effective-timezone date key
+  pets: number                              // 0..1_000_000
+  lastPettedAt?: number                     // epoch ms
+}
+```
+
+- `normalizeCompanion(raw, todayKey)`: non-object → `{ version:1, adoptedAt: todayKey, moodHistory:{}, pets:0 }`. `adoptedAt` must be a valid date key not in the future (`todayKey` in the effective timezone), else `todayKey`. Mood entries are kept only when the key is a valid date and the value is one of 1..5, and `pruneMoodHistory` keeps keys whose age relative to `todayKey` is within `[−1, 730]` days (future keys up to one day are tolerated; older than 730 dropped). `pets` is rounded/clamped; `lastPettedAt` kept only if a finite number.
+- Initialization: `CompanionCard` waits for the slice to be ready, then checks `readRaw(COMPANION_KEY)`; if it is `undefined` (first ever visit) it writes the current default state so `adoptedAt` is fixed from day one. Guarded with a ref because effects can re-run.
+- The card calls `normalizeCompanion` through a `useCallback` depending on `todayKey` (effective time zone + date), so a timezone change that crosses midnight changes which mood is "today". Existing `moodHistory` keys are date strings and remain untouched.
+- `withMood(state, todayKey, mood)` writes today's entry and prunes via `pruneMoodHistory`.
+
+## 9. Backup format and import validation
+
+```ts
+interface BackupFile {
+  app: 'raha'
+  schema: 1
+  exportedAt: string       // ISO timestamp
+  data: {
+    settings: Settings
+    layout: LayoutState
+    links: LinksState
+    feeds: FeedsState
+    companion: CompanionState
+    wallpaper: { mime: 'image/webp' | 'image/jpeg' | 'image/png'; dataBase64: string; width: number; height: number } | null
+  }
+}
+```
+
+- Limits: backup file ≤ 12 MB (`MAX_BACKUP_BYTES`, checked by the file input handler before reading), wallpaper decoded ≤ 4 MB (`MAX_BACKUP_WALLPAPER_BYTES`), wallpaper dimensions positive finite ≤ 10 000, base64 strict (`^[A-Za-z0-9+/]+={0,2}$`, length divisible by 4, `atob` must succeed).
+- `validateBackup(raw, todayKey)` checks in order: object → `app === 'raha'` (`wrongApp`) → `schema === 1` (`unsupportedSchema`) → `data` object with `settings`, `layout.widgets`, `links.items` (array), `feeds.items` (array), `companion` present (`invalidData`) → normalize each slice with its normalizer → validate wallpaper if present (`invalidWallpaper`, `wallpaperTooLarge`, `badBase64`) → if valid: if no wallpaper and `settings.appearance.wallpaperId === 'custom'`, downgrade to `'ambient'`. Returns `{ ok: true, data, summary, wallpaperBlob }` or `{ ok: false, errors[] }`.
+- `summary`: `{ shortcuts, feeds, moodDays, visibleWidgets, hasWallpaper }` — displayed in the confirmation dialog with localized digits.
+- `validateBackupText(text, todayKey)` maps `JSON.parse` failures to `invalidJson`. File read failures (`read`) and oversized files (`fileTooLarge`) are handled by `DataPanel` before parsing.
+- `createBackup()` normalizes each slice from `readAllRaha()`; if IDB has a wallpaper ≤ 4 MB it embeds it (`bytesToBase64`, width/height from IDB), otherwise it skips it and downgrades the backup copy's `wallpaperId` to `'ambient'` (live settings are unchanged). Caches, search history (none), and preview-only state are excluded.
+- `applyBackupImport` writes the five slices via `writeStored`, stores or deletes the IDB wallpaper, dispatches `raha:wallpaper`, clears `raha.cache.*`, and the caller reloads the page.
+- All import errors map to `import.error.<code>` keys in both catalogs; UI shows the title `settings.data.importErrorTitle` plus a list.
+
+## 10. Versioning and migrations
+
+- Every slice carries `version: 1`; backup files carry `app: 'raha', schema: 1`. There is currently **no migration framework**: normalizers accept missing/garbage fields and fill defaults.
+- Before adding a breaking shape change:
+  1. Bump the slice's `version` (and backup `schema` if backup format changes).
+  2. Add a pure `migrate<Slice>(raw)` that upgrades old versions before normalization; `readStored` callers currently call `normalize*` directly — wrap or branch inside the owning normalizer (keep the migration pure and tested) or add a `migrate` step in `useStorageSlice`/`readStored`. Document the change here and add fixture tests for the old shape.
+  3. Keep `app: 'raha'` and stable key strings; never rename an existing storage key, widget id or message key that is data without a compatibility path. Message keys are type-checked; storage keys and widget ids are plain strings.
+- Preview keys don't need migrations across versions (tests use fresh contexts), but `localStorage` may hold old values in a developer's browser; normalizers make this harmless.
+
+## 11. Constants and limits (quick reference)
+
+| Constant | Value | Where |
+| --- | --- | --- |
+| `GRID_COLS` / `MAX_ROWS` / `ROW_UNIT` / `GRID_GAP` | 12 / 24 / 64 px / 14 px | `layout/grid-engine.ts` |
+| `MAX_MANUAL_LINKS` | 16 | `links/links-store.ts` |
+| `MAX_BOOKMARKS` | 24 | `links/bookmarks.ts` |
+| `MAX_FEEDS` / `MAX_ITEMS_PER_FEED` / `MAX_CACHE_ENTRIES` | 40 / 30 / 60 | `reading/feeds-store.ts` |
+| `FEEDS_TTL_MS` | 15 min | `reading/feeds-api.ts` |
+| `WEATHER_TTL_MS` | 20 min | `weather/weather-api.ts` |
+| `MARKET_TTL_MS` / `CURRENCIES_TTL_MS` | 6 h / 7 days | `markets/frankfurter.ts` |
+| `MAX_MOOD_HISTORY_DAYS` | 730 | `companion/companion-store.ts` |
+| `reading.maxItems` | 3..12, default 6 | `settings.ts` |
+| `MAX_WALLPAPER_UPLOAD_BYTES` / `MAX_WALLPAPER_EDGE` | 12 MB / 2560 px | `appearance/upload.ts` |
+| `MAX_BACKUP_BYTES` / `MAX_BACKUP_WALLPAPER_BYTES` | 12 MB / 4 MB | `backup/backup-schema.ts` |
+| Backup schema / app id | `1` / `'raha'` | `backup/backup-schema.ts` |
+| IDB database / version / store / key | `raha` / 1 / `wallpapers` / `custom` | `lib/idb.ts` |
+| Relative-time fallback | ≥ 7 days shows short date | `lib/i18n/format.ts` |
+| Settings version | 1 | `settings.ts` |
+
+## 12. Consistency rules for contributors
+
+- **Every read is normalized**; do not consume raw `chrome.storage` values. New keys need a key constant, a type, a normalizer, a unit test for invalid inputs, and registration in backup if appropriate.
+- **Writes are whole objects.** No in-place mutation of objects stored in state or storage.
+- **Caches are disposable.** Any widget must remain functional when its cache is `null` (show empty/off or refetch). Never put user-authored data only in a cache.
+- **Do not store derived data** (e.g., computed sparkline change, formatted labels, timezone-adjusted times) unless it is an external API payload shape that is cached as received/parsed (as with `MarketSeries`/`WeatherData`).
+- **Keep secrets out.** There are no API keys today; if a future feature adds one, store it only in `chrome.storage.local` (never sync, never exported by default, never logged) and document it here.

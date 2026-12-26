@@ -1,0 +1,97 @@
+# AGENTS.md — working on Raha
+
+Raha is a personal Chrome Manifest V3 new-tab extension: calm, bilingual (English/Persian), local-first, with zero telemetry, ads, accounts or background work. Current version 0.1.0. Source is TypeScript/React under `src/`, built with WXT into `.output/chrome-mv3`.
+
+This file is the operating manual for any future coding session (human or AI). Read these in order before changing code:
+
+1. `docs/CONTEXT.md` — current state, what is verified, open threads, a ready-to-paste next-session prompt
+2. `docs/ARCHITECTURE.md` — how the page, storage, theming, grid and online data work; recipes for adding things
+3. `docs/DATA-MODEL.md` — when touching storage, caches, backups or settings
+4. `docs/DESIGN-SYSTEM.md` — when touching UI, CSS, palettes, scenes, layout or accessibility
+5. `docs/TESTING.md` — when adding or changing tests
+6. `docs/design.md` — the approved design spec; `docs/DECISIONS.md` — why things are the way they are
+
+Folder-level guides: `src/README.md`, `src/features/README.md`, `src/styles/README.md`, `tests/README.md`.
+
+## Commands
+
+```bash
+pnpm install                 # install deps; postinstall runs wxt prepare (generates .wxt/)
+pnpm dev                     # WXT dev mode (needs a real Chrome; not used in headless CI)
+pnpm build                   # production extension in .output/chrome-mv3
+pnpm typecheck               # tsc --noEmit
+pnpm lint                    # Biome check, must report no errors or warnings
+pnpm format                  # Biome write (run before finishing)
+pnpm test                    # Vitest unit tests (jsdom)
+pnpm e2e                     # Playwright tests; needs pnpm build + Playwright Chromium
+pnpm screenshots             # regenerate docs/screenshots (needs preview server, see docs/DEVELOPMENT.md)
+pnpm icons                   # re-render public/icon/{16,32,48,128}.png from icon.svg (ImageMagick)
+pnpm check                   # typecheck + lint + unit tests + build
+```
+
+Playwright's browser must be installed once: `pnpm exec playwright install chromium`. If the default download host is blocked, use a mirror (`PLAYWRIGHT_DOWNLOAD_HOST=https://cdn.npmmirror.com/binaries/playwright` worked in this environment). Tests need `.output/chrome-mv3` built; `pnpm e2e` starts its own preview server on port 4173.
+
+## Non-negotiables
+
+### Privacy, permissions and network
+
+- **Manifest permissions are exactly** `permissions: ['storage', 'favicon']`, `optional_permissions: ['bookmarks']`, `optional_host_permissions: ['https://*/*']`. No `host_permissions`, no background/service worker, no content scripts. Adding a required permission is a breaking change for installed users (Chrome disables updated extensions that gain permissions); prefer optional permissions requested from a direct user click. `tests/e2e/extension.spec.ts` pins this manifest.
+- **Zero telemetry**: no analytics, ads, accounts, crash reporting, remote logging, remote fonts/scripts, cookies or fingerprinting. Never add a request without a direct user benefit and explicit opt-in.
+- **All non-favicon network calls go through `src/lib/online.ts`** (`fetchText`/`fetchJson`: HTTPS only, `credentials: 'omit'`, `cache: 'no-store'`, timeout, abort). The only other outbound mechanism is Chrome's `_favicon` endpoint via `faviconUrl()`.
+- **Nothing fetches at rest.** Online features (weather, markets, reading) are off or empty by default. Mount effects fetch only when the feature is enabled, cache is stale/missing, and a tab is open. City geocoding runs only while the weather dialog is open and the person types. No background timers. Manual refresh is explicit.
+- **Every new outbound request must be documented** in `PrivacyPanel.tsx` (`REQUEST_ROWS`), `README.md` (outbound table), `docs/WIDGETS.md` and `docs/CONTEXT.md`; tests must cover that it does not fire while disabled.
+- Treat all stored, imported, bookmarked and feed data as untrusted: pass every read/import through a `normalize*` function; validate URLs (`http`/`https` only); strip HTML with `stripHtml` (no `dangerouslySetInnerHTML`, no `eval`).
+- Chrome APIs are accessed only via `src/lib/browser.ts` (`getChrome()`, `isExtension()`) and `src/lib/permissions.ts`; both have safe preview fallbacks used by tests.
+
+### UI, i18n and time
+
+- **All user-visible copy goes through `t(key)`** with keys in both `messages.en.ts` and `messages.fa.ts` (same keys, same `{placeholders}`; tested). Never leave user-facing literals in components; error strings are keys too.
+- **No Persian/Arabic characters in code outside `src/lib/i18n/`** (tested, including Persian digits and `٪`). Use `toLocaleDigits`, `formatNumber`, `formatPercentWhole`, `formatPercentChange`, or the catalogs. Dynamic keys must satisfy `MessageKey`: `` t(`widget.${id}.title` as MessageKey) ``.
+- **Calendar dates are different from locale formatting.** Use `calendar-logic.ts` helpers (`fullDateLabels`, `clockDateLabels`, `monthTitle`, `secondaryRangeLabel`), which force `fa-IR-u-ca-gregory` for Gregorian dates. `localeOf('fa')` is `fa-IR` whose default calendar is Persian — do not use it for Gregorian month/day names.
+- Use logical CSS properties (`padding-inline`, `inset-inline`, `margin-inline-start`, etc.); wrap Latin/numeric runs inside RTL text with `<bdi className="ltr">` or `dir="ltr"`. Test both `dir="ltr"` and `dir="rtl"`.
+- **Time zone rule:** clock, calendar "today", relative-day math and companion mood keys all use `effectiveTimeZone(settings.clock.timezone)`. Use `zonedParts(now, tz)` from `src/lib/time.ts`; never derive "today" from local `new Date()` directly for those features. Weather uses its city's time zone only for its own daily min/max.
+- **Theme rule:** colours come from CSS variables in `src/styles/theme.css`. No raw hex values in components/CSS beyond `PALETTES[].preview` swatches and the icon SVG. A new token must be defined for both themes and all palettes that need it.
+- **Container queries:** `.widget-shell` is the size container (`container-type: size`). Use `cqw`/`cqh` only on its descendants (not on `.widget-shell` itself). Never use `transition-all` on a container-query-sized element. Widgets must work at their min and max rects and scroll internally rather than clip critical controls.
+- **Dialogs:** use `src/components/ui/Dialog.tsx` (native `<dialog>`, `showModal`, focus restore) and `ConfirmDialog` for destructive confirmations. No `alert`/`confirm`/`prompt`, no toast library — feedback is inline text or immediate UI change. Settings panels contain closed `ConfirmDialog`s in the DOM, so Playwright selectors should use `getByRole('dialog', { name })` or `dialog[open] > .settings-dialog …`.
+- Visual changes should be checked at 1440×900 and at narrow/stacked widths, in light and dark, English and Persian. Regenerate `docs/screenshots/` when the look changes.
+- Respect `prefers-reduced-motion`; no entrance animations on new-tab open; no automatic popups, tours, notifications or sounds.
+
+### Code conventions
+
+- Strict TypeScript. Biome formats (single quotes, no semicolons, trailing commas, 100 cols). `pnpm lint` must be clean (warnings count as diagnostics in our standard). Two deliberate overrides exist in `biome.json`: `useExhaustiveDependencies` is off (effects intentionally use derived keys like `cacheKey`, `hasCache`, `cacheSlice.ready` — think about deps yourself), and a11y interaction rules are relaxed only for `BentoGrid.tsx`'s custom drag surface.
+- Runtime dependencies are only `react`, `react-dom`, `lucide-react`, `jalaali-js`. Do not add a state library, CSS framework, date library, RSS parser package or fetch wrapper without a strong reason; the project deliberately keeps them tiny and tested.
+- Layout state changes go through pure functions in `src/features/layout/grid-engine.ts`; React components never compute collision logic themselves.
+- Storage reads/writes go through `useStorageSlice` / `readStored` / `writeStored` in `src/lib/storage.ts` with a stable module-level normalizer. Use functional `setValue(prev => …)` when concurrent async completions may write the same slice. Never edit storage values in place.
+- Effects that fetch must follow the patterns in `WeatherCard.tsx` / `MarketsCard.tsx` / `ReadingCard.tsx`: cache-first render, freshness check, `AbortController` + sequence ref guard, keep stale cache on failure, error keyed by cache key, and include `hasCache`/cache value in deps where clearing caches should trigger a refetch. Remember React StrictMode double-invokes effects in dev/preview.
+- Keep pure logic in separately testable files and add unit tests under `tests/unit/` when behaviour has edge cases. Add or extend Playwright tests for user flows in `tests/e2e/app.spec.ts`.
+- Never commit `node_modules/`, `.output/`, `.wxt/`, `test-results/` or `playwright-report/` (already gitignored). Version lives only in `package.json`; `wxt.config.ts` reads it for the manifest.
+
+## Before you say a change is done
+
+1. `pnpm format` then `pnpm check` (typecheck, lint with zero diagnostics, 119+ unit tests, production build).
+2. `pnpm e2e` if UI, storage, permissions, manifest, network, layout or locales changed (12 tests, including the real unpacked-extension test).
+3. If the manifest, permissions, network calls, stored schema, widgets, scripts, test count or file structure changed: update the matching docs in the same commit (`AGENTS.md`, `README.md`, `docs/CONTEXT.md`, `DATA-MODEL.md`, `WIDGETS.md`, `ARCHITECTURE.md`, `TESTING.md`, `DEVELOPMENT.md`, `CHANGELOG.md`).
+4. If visuals changed: regenerate screenshots (`pnpm screenshots`, needs the preview server) and look at the affected shots.
+5. Report what was verified automatically vs what still needs an eyeball check in a real Chrome profile (real permission prompts, real favicons, look on the actual display).
+
+## Known gotchas
+
+- **Branded Google Chrome ignores `--load-extension`** (since Chrome ~137). `tests/e2e/extension.spec.ts` uses Playwright's Chromium with `channel: 'chromium'`, a persistent context and `headless: true`. Do not switch it to `channel: 'chrome'`.
+- **Native dialogs nest in the DOM:** closed `ConfirmDialog`s inside settings have `.dialog-head .icon-btn` too. Use direct-child selectors (`dialog[open] > .settings-dialog > .dialog-head`) or accessible role names.
+- **React normalises inline grid styles to `grid-area: row / col / span h / span w`**; Playwright assertions check `grid-area` or read layout storage instead of `grid-row`.
+- **Preview mode** (used by Playwright and static preview) stores slices in `localStorage` under `raha.preview.raha.*`. Seeding via `page.addInitScript` must pass keys like `'raha.settings'` (without the preview prefix), not `{ settings }`.
+- **Window size quirks in tests:** Playwright defaults to `colorScheme: 'light'`, so theme `auto` resolves light on fresh preview tests. Viewport 1440×900 shows the 12-column desktop grid; below 900 px the grid switches to a single-column stack and edit controls are hidden.
+- **Real favicons** require history/cache; in a fresh test profile Chrome shows generic globe icons from `_favicon`. Fallback letter tiles appear only if the `<img>` errors or is not in an extension.
+- **Screenshots are seeded with demo data** by `tests/e2e/visual.mjs` (localStorage cache entries with `Date.now()`), so they render the same layout without network requests. They are not proof that live APIs are configured.
+
+## Where to put which doc update
+
+| Change | Update |
+| --- | --- |
+| New widget or widget size/behaviour | `docs/WIDGETS.md`, `docs/DATA-MODEL.md` (if stored), `docs/ARCHITECTURE.md` recipes/defaults, `README.md`, `docs/CONTEXT.md` |
+| New palette, scene or theme token | `docs/DESIGN-SYSTEM.md`, `docs/DATA-MODEL.md` enums, contrast test, screenshots |
+| New setting / storage key / cache / backup field | `docs/DATA-MODEL.md`, `docs/ARCHITECTURE.md`, backup tests, `docs/WIDGETS.md` if user-visible |
+| New outbound request / permission | `PrivacyPanel.tsx` rows, `README.md`, `docs/WIDGETS.md`, `docs/CONTEXT.md`, tests proving no fetch while off |
+| New locale / formatting helper | `docs/ARCHITECTURE.md` i18n section, `docs/DEVELOPMENT.md` recipe, tests |
+| New script, test or tooling requirement | `package.json`, `README.md`, `docs/DEVELOPMENT.md`, `docs/TESTING.md` |
+| Release/version bump | `package.json`, `CHANGELOG.md`, `docs/CONTEXT.md` |

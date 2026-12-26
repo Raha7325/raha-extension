@@ -174,7 +174,7 @@ function demoSeed(lang = 'en') {
   }
 }
 
-const browser = await chromium.launch({ channel: 'chrome', headless: true })
+const browser = await chromium.launch({ headless: true })
 const allErrors = []
 
 async function open(seed, { width = 1440, height = 900, colorScheme = 'light' } = {}) {

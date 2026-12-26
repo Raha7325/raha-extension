@@ -166,9 +166,30 @@ Limits worth knowing: up to 16 manual shortcuts, 24 bookmarks, 40 feeds, 30 stor
 | `pnpm e2e` | Playwright end-to-end suite (preview + unpacked-extension test) |
 | `pnpm check` | Typecheck, lint, unit tests and production build |
 | `pnpm screenshots` | Regenerates `docs/screenshots/*` (needs the preview server below) |
+| `pnpm icons` | Re-renders `public/icon/{16,32,48,128}.png` from `public/icon/icon.svg` (needs ImageMagick) |
 
-- E2E needs Playwright's Chromium: `pnpm exec playwright install chromium`. `pnpm e2e` starts its own static preview server on port 4173 and expects a build in `.output/chrome-mv3` (`pnpm build` first).
+- E2E and screenshot generation need Playwright's Chromium: `pnpm exec playwright install chromium` (if the default download host is blocked in your region, set `PLAYWRIGHT_DOWNLOAD_HOST` to a mirror before running it). `pnpm e2e` starts its own static preview server on port 4173 and expects a build in `.output/chrome-mv3` (`pnpm build` first).
 - Screenshots expect the same preview server: `node tests/e2e/serve.mjs .output/chrome-mv3 4173` in one terminal, then `pnpm screenshots` in another.
+
+## Documentation map
+
+| Start here | What it covers |
+| --- | --- |
+| [AGENTS.md](AGENTS.md) | Short operating manual for future coding sessions (human or AI): rules, commands, gotchas |
+| [docs/CONTEXT.md](docs/CONTEXT.md) | Current state, what is verified, open threads and a ready-to-paste next-session prompt |
+| [docs/README.md](docs/README.md) | Index of every document and which one to read for a given task |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Runtime structure, data flow, storage, theming, grid engine and how to add widgets |
+| [docs/DATA-MODEL.md](docs/DATA-MODEL.md) | Every stored shape, key, cache, limit and migration rule |
+| [docs/WIDGETS.md](docs/WIDGETS.md) | Per-widget behavior, states, APIs, TTLs and files |
+| [docs/DESIGN-SYSTEM.md](docs/DESIGN-SYSTEM.md) | Tokens, palettes, wallpaper scenes, layout/container-query rules, accessibility |
+| [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) | Setup, preview mode, extension testing, extension recipes (add widget/locale/scene/feed provider) |
+| [docs/TESTING.md](docs/TESTING.md) | Test map, fixtures, how to add tests, manual verification checklist |
+| [docs/DECISIONS.md](docs/DECISIONS.md) | Why things are the way they are (decision log) |
+| [docs/ROADMAP.md](docs/ROADMAP.md) | Candidate next steps and known gaps |
+| [docs/design.md](docs/design.md) | Approved Revision 2 design spec + post-build notes |
+| [docs/superpowers/plans/2026-12-26-raha-newtab.md](docs/superpowers/plans/2026-12-26-raha-newtab.md) | Original task-by-task implementation plan |
+| [CHANGELOG.md](CHANGELOG.md) | Version history (starts at 0.1.0) |
+| [src/README.md](src/README.md), [src/features/README.md](src/features/README.md), [src/styles/README.md](src/styles/README.md), [tests/README.md](tests/README.md) | Folder-level conventions colocated with the code |
 
 ## Project structure
 
@@ -208,6 +229,7 @@ docs/design.md            # approved design doc, revision 2 + implementation not
 docs/superpowers/plans/   # implementation plan
 docs/screenshots/         # generated previews (see visual.mjs)
 design/boards/            # approved visual direction boards (A / B / C)
+scripts/render-icons.sh   # renders the PNG icons from public/icon/icon.svg
 ```
 
 ## Verification

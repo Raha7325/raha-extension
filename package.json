@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "Raha — a calm, customizable, bilingual new tab. No ads, no telemetry, no accounts.",
+  "description": "Raha \u2014 a calm, customizable, bilingual new tab. No ads, no telemetry, no accounts.",
   "scripts": {
     "dev": "wxt",
     "build": "wxt build",
@@ -16,7 +16,8 @@
     "test:watch": "vitest",
     "e2e": "playwright test",
     "check": "pnpm typecheck && pnpm lint && pnpm test && pnpm build",
-    "screenshots": "node tests/e2e/visual.mjs"
+    "screenshots": "node tests/e2e/visual.mjs",
+    "icons": "bash scripts/render-icons.sh"
   },
   "dependencies": {
     "jalaali-js": "^2.0.1",
