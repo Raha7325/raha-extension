@@ -68,8 +68,8 @@ Playwright's browser must be installed once: `pnpm exec playwright install chrom
 
 ## Before you say a change is done
 
-1. `pnpm format` then `pnpm check` (typecheck, lint with zero diagnostics, 138+ unit tests, production build).
-2. `pnpm e2e` if UI, storage, permissions, manifest, network, layout or locales changed (15 tests, including the real unpacked-extension test).
+1. `pnpm format` then `pnpm check` (typecheck, lint with zero diagnostics, 145+ unit tests, production build).
+2. `pnpm e2e` if UI, storage, permissions, manifest, network, layout or locales changed (16 tests, including the real unpacked-extension test).
 3. If the manifest, permissions, network calls, stored schema, widgets, scripts, test count or file structure changed: update the matching docs in the same commit (`AGENTS.md`, `docs/CONTEXT.md`, `DATA-MODEL.md`, `WIDGETS.md`, `ARCHITECTURE.md`, `TESTING.md`, `DEVELOPMENT.md`, `CHANGELOG.md`; update `README.md` when the user-facing overview, setup or highlights change).
 4. If visuals changed: verify in preview or temporary screenshots; do not regenerate committed `docs/screenshots/` unless the user explicitly asks.
 5. Report what was verified automatically vs what still needs an eyeball check in a real Chrome profile (real permission prompts, real favicons, look on the actual display).
@@ -96,3 +96,16 @@ Playwright's browser must be installed once: `pnpm exec playwright install chrom
 | New locale / formatting helper | `docs/ARCHITECTURE.md` i18n section, `docs/DEVELOPMENT.md` recipe, tests |
 | New script, test or tooling requirement | `package.json`, `README.md`, `docs/DEVELOPMENT.md`, `docs/TESTING.md` |
 | Release/version bump | `package.json`, `CHANGELOG.md`, `docs/CONTEXT.md` |
+
+<!-- antislop:start -->
+## antislop
+For UI, copy, people, mobile layout, code comments, or a pixel clone from a reference, read these installed skill files directly (use these paths even if a same-named global skill exists):
+- Core filter, UI, copy, or code comments: `antislop`: `.agents/skills/antislop/SKILL.md`
+- UI / visual: `antislop-ui`: `.agents/skills/antislop-ui/SKILL.md`
+- Copy & text: `antislop-copywriting`: `.agents/skills/antislop-copywriting/SKILL.md`
+- Code comments: `antislop-code`: `.agents/skills/antislop-code/SKILL.md`
+Before starting UI, web, copy, or code comment work, follow the core's "Two Usage Modes" section in strict order: explicit session instruction first, then global preference, then ask. A session instruction always wins. For a resolved mode, say `antislop active: <mode> (session override).` or `antislop active: <mode> (global preference).` once before presenting findings or making edits, using the actual mode and source. Acknowledging the user's request without naming the source does not replace this notice. For a task with no UI, copy, interface, or comment surface, do not load or apply antislop and do not ask the mode question.
+Only an explicit choice of antislop during or after selects a session mode. A request to review, audit, or avoid file edits does not select a mode; read the global preference in that case. Another skill's mode does not select antislop's mode.
+If the mode is unresolved, ask during/after and end the response; wait for the answer before any UI review, planning, or concept. For read-only tasks, put the active-mode notice only at the start of the final answer, never in progress messages. For editing tasks, announce before the first edit and omit it from the final answer.
+To update antislop later: `npx antislop-ai --update`, or run `npx antislop-ai` and pick Overwrite them.
+<!-- antislop:end -->

@@ -6,7 +6,7 @@ Everything Raha persists, where it lives, what limits apply, and how values are 
 
 | Backend | Used when | Details |
 | --- | --- | --- |
-| `chrome.storage.local` | Real extension | Keys prefixed `raha.` — settings, layout, links, feeds, companion, and six cache keys. `onChanged` events keep open tabs in sync. |
+| `chrome.storage.local` | Real extension | Keys prefixed `raha.` — settings, layout, links, feeds, companion, notes, and six cache keys. `onChanged` events keep open tabs in sync. |
 | IndexedDB database `raha`, version 1, object store `wallpapers` | Real extension and preview | One key: `custom` → `{ blob: Blob, width: number, height: number }`. No other records. Created by `src/lib/idb.ts`. |
 | `localStorage` keys `raha.preview.<sliceKey>` | Preview mode (no `chrome.storage`) | Used by Playwright and the static preview. An in-memory Map is the fallback when `localStorage` throws. Same-tab change events use `window` CustomEvent `raha-storage:<sliceKey>`; cross-tab uses native `storage` events. |
 
@@ -21,6 +21,7 @@ Preview keys look like `raha.preview.raha.settings`, `raha.preview.raha.cache.we
 | `LINKS_KEY` | `raha.links` | `LinksState` | `normalizeLinks` (`links-store.ts`) | yes |
 | `FEEDS_KEY` | `raha.feeds` | `FeedsState` | `normalizeFeeds` (`feeds-store.ts`) | yes |
 | `COMPANION_KEY` | `raha.companion` | `CompanionState` | `normalizeCompanion(raw, todayKey)` (`companion-store.ts`) | yes |
+| `NOTES_KEY` | `raha.notes` | `NotesState` | `normalizeNotes` (`notes-store.ts`) | yes |
 | `WEATHER_CACHE_KEY` | `raha.cache.weather` | `WeatherCache \| null` | `normalizeWeatherCache` (`weather-api.ts`) | no |
 | `MARKETS_CACHE_KEY` | `raha.cache.markets` | `MarketsCache \| null` | `normalizeMarketsCache` (`frankfurter.ts`) | no |
 | `IRAN_MARKET_CACHE_KEY` | `raha.cache.iranMarket` | `IranMarketCache \| null` | `normalizeIranMarketCache` (`iran-market.ts`) | no |
@@ -112,7 +113,7 @@ interface City {
 interface Rect { x: number; y: number; w: number; h: number }        // 0-based grid cells, integers
 interface WidgetPlacement extends Rect { visible: boolean }
 interface LayoutState { version: 1; widgets: Record<WidgetId, WidgetPlacement> }
-type WidgetId = 'clock' | 'weather' | 'calendar' | 'links' | 'reading' | 'markets' | 'companion' | 'network'
+type WidgetId = 'clock' | 'weather' | 'calendar' | 'links' | 'reading' | 'markets' | 'companion' | 'network' | 'notes'
 ```
 
 `WIDGET_IDS` is the canonical order (used for tie-breaks and DOM order during editing). Limits (`WIDGET_LIMITS` in `grid-engine.ts`):
@@ -123,12 +124,13 @@ type WidgetId = 'clock' | 'weather' | 'calendar' | 'links' | 'reading' | 'market
 | weather | 4,0,4,3 | 3×2 | 8×4 |
 | calendar | 4,3,4,5 | 3×5 | 6×8 |
 | links | 0,3,4,3 | 3×2 | 12×5 |
-| reading | 8,0,4,6 | 3×4 | 12×10 |
+| reading | 8,0,4,4 | 3×4 | 12×10 |
 | markets | 0,6,4,4 | 3×3 | 8×6 |
-| companion | 8,6,4,4 | 3×3 | 8×5 |
+| companion | 8,4,4,3 | 3×3 | 8×5 |
 | network | 4,8,4,2 | 3×2 | 8×4 |
+| notes | 8,7,4,3 | 3×3 | 8×6 |
 
-Constants: `GRID_COLS = 12`, `MAX_ROWS = 24`, `ROW_UNIT = 64` (px), `GRID_GAP = 14` (px). Default layout occupies rows 0..9 (10 rows). Visible widgets must not overlap; hidden widgets keep their remembered rect and are ignored for collisions.
+Constants: `GRID_COLS = 12`, `MAX_ROWS = 24`, `ROW_UNIT = 64` (px), `GRID_GAP = 14` (px). Default layout occupies rows 0..9 (10 rows) with three 4-column stacks: clock/links/markets, weather/calendar/network, reading/companion/notes (reading 4 rows, companion 3, notes 3). Visible widgets must not overlap; hidden widgets keep their remembered rect and are ignored for collisions. Existing saved layouts keep their stored geometry; `normalizeLayout` adds missing `notes` at its default rect and pushes overlaps down, so Settings › Widgets › Reset layout adopts the compact 10-row default.
 
 `normalizeLayout(raw)` accepts either `{ version, widgets }` or a bare widget map; missing widgets get defaults; each present placement is clamped to integers/limits/grid bounds (visible defaults true). Visible placements are then packed in `(y, x, WIDGET_IDS order)` order using push-down until no overlaps; if that would exceed 24 rows, the whole layout falls back to `defaultLayout()`. Unknown widget ids are dropped. It is idempotent on valid layouts.
 
@@ -241,7 +243,24 @@ interface CompanionState {
 - The card calls `normalizeCompanion` through a `useCallback` depending on `todayKey` (effective time zone + date), so a timezone change that crosses midnight changes which mood is "today". Existing `moodHistory` keys are date strings and remain untouched.
 - `withMood(state, todayKey, mood)` writes today's entry and prunes via `pruneMoodHistory`.
 
-## 9. Backup format and import validation
+## 9. Notes & tasks
+
+```ts
+interface TodoItem { id: string; text: string; done: boolean }
+interface NotesState {
+  version: 1
+  activeTab: 'notes' | 'todos'   // default 'notes'
+  note: string                    // default '', multiline plain text, max 20,000 chars
+  todos: TodoItem[]               // default [], max 200 items, insertion order
+}
+```
+
+- `normalizeNotes(raw)` (non-object → default empty state): `activeTab` must be `'notes'` or `'todos'`, else `'notes'`. `note` is kept verbatim as user text (leading/trailing whitespace and blank lines preserved), CRLF/CR line endings normalize to LF, tabs and newlines are retained while other C0/DEL control characters are stripped, and it is capped at `MAX_NOTE_LENGTH` (20,000). `todos` must be an array (else empty); entries must be objects with non-blank text: whitespace runs collapse to single spaces, control characters are stripped, text trims and caps at `MAX_TODO_TEXT_LENGTH` (200). `done` is true only when the stored value is `true`; a missing/duplicate id (or id that is not a non-empty string ≤80 chars) gets a fresh `uid('todo_')`; entries are capped at `MAX_TODOS` (200) in order.
+- `makeTodo(text)` returns `null` for blank/control-only input, else `{ id: uid('todo_'), text, done: false }` using the same cleanup/cap rules as the normalizer.
+- `NotesCard` writes the whole slice functionally on every keystroke/add/toggle/delete through `useStorageSlice(NOTES_KEY, normalizeNotes)`, so text survives reloads and syncs across open tabs via `storage.onChanged`. `activeTab` is persisted too, returning to the same tab after reload.
+- No network, no cache, no timers, no background work. Included in backups and erased by reset (`resetAllData` removes all `raha.*` keys).
+
+## 10. Backup format and import validation
 
 ```ts
 interface BackupFile {
@@ -254,20 +273,21 @@ interface BackupFile {
     links: LinksState
     feeds: FeedsState
     companion: CompanionState
+    notes: NotesState
     wallpaper: { mime: 'image/webp' | 'image/jpeg' | 'image/png'; dataBase64: string; width: number; height: number } | null
   }
 }
 ```
 
 - Limits: backup file ≤ 12 MB (`MAX_BACKUP_BYTES`, checked by the file input handler before reading), wallpaper decoded ≤ 4 MB (`MAX_BACKUP_WALLPAPER_BYTES`), wallpaper dimensions positive finite ≤ 10 000, base64 strict (`^[A-Za-z0-9+/]+={0,2}$`, length divisible by 4, `atob` must succeed).
-- `validateBackup(raw, todayKey)` checks in order: object → `app === 'raha'` (`wrongApp`) → `schema === 1` (`unsupportedSchema`) → `data` object with `settings`, `layout.widgets`, `links.items` (array), `feeds.items` (array), `companion` present (`invalidData`) → normalize each slice with its normalizer → validate wallpaper if present (`invalidWallpaper`, `wallpaperTooLarge`, `badBase64`) → if valid: if no wallpaper and `settings.appearance.wallpaperId === 'custom'`, downgrade to `'ambient'`. Returns `{ ok: true, data, summary, wallpaperBlob }` or `{ ok: false, errors[] }`.
-- `summary`: `{ shortcuts, feeds, moodDays, visibleWidgets, hasWallpaper }` — displayed in the confirmation dialog with localized digits.
+- `validateBackup(raw, todayKey)` checks in order: object → `app === 'raha'` (`wrongApp`) → `schema === 1` (`unsupportedSchema`) → `data` object with `settings`, `layout.widgets`, `links.items` (array), `feeds.items` (array), `companion` present and `notes` either absent or an object (`invalidData`) → normalize each slice with its normalizer (an absent `notes` slice from an older backup becomes the empty default state) → validate wallpaper if present (`invalidWallpaper`, `wallpaperTooLarge`, `badBase64`) → if valid: if no wallpaper and `settings.appearance.wallpaperId === 'custom'`, downgrade to `'ambient'`. Returns `{ ok: true, data, summary, wallpaperBlob }` or `{ ok: false, errors[] }`.
+- `summary`: `{ shortcuts, feeds, moodDays, todos, hasNote, visibleWidgets, hasWallpaper }` — displayed in the confirmation dialog with localized digits. `todos` is the normalized task count; `hasNote` is true when the note has non-whitespace text.
 - `validateBackupText(text, todayKey)` maps `JSON.parse` failures to `invalidJson`. File read failures (`read`) and oversized files (`fileTooLarge`) are handled by `DataPanel` before parsing.
-- `createBackup()` normalizes each slice from `readAllRaha()`; if IDB has a wallpaper ≤ 4 MB it embeds it (`bytesToBase64`, width/height from IDB), otherwise it skips it and downgrades the backup copy's `wallpaperId` to `'ambient'` (live settings are unchanged). Caches, search history (none), and preview-only state are excluded.
-- `applyBackupImport` writes the five slices via `writeStored`, stores or deletes the IDB wallpaper, dispatches `raha:wallpaper`, clears `raha.cache.*`, and the caller reloads the page.
+- `createBackup()` normalizes each slice from `readAllRaha()`; if IDB has a wallpaper ≤ 4 MB it embeds it (`bytesToBase64`, width/height from IDB), otherwise it skips it and downgrades the backup copy's `wallpaperId` to `'ambient'` (live settings are unchanged). Caches, search history (none), and preview-only state are excluded. Notes and tasks are included via `raha.notes`.
+- `applyBackupImport` writes the six slices (`settings`, `layout`, `links`, `feeds`, `companion`, `notes`) via `writeStored`, stores or deletes the IDB wallpaper, dispatches `raha:wallpaper`, clears `raha.cache.*`, and the caller reloads the page.
 - All import errors map to `import.error.<code>` keys in both catalogs; UI shows the title `settings.data.importErrorTitle` plus a list.
 
-## 10. Versioning and migrations
+## 11. Versioning and migrations
 
 - Every slice carries `version: 1`; backup files carry `app: 'raha', schema: 1`. There is currently **no migration framework**: normalizers accept missing/garbage fields and fill defaults.
 - Before adding a breaking shape change:
@@ -276,7 +296,7 @@ interface BackupFile {
   3. Keep `app: 'raha'` and stable key strings; never rename an existing storage key, widget id or message key that is data without a compatibility path. Message keys are type-checked; storage keys and widget ids are plain strings.
 - Preview keys don't need migrations across versions (tests use fresh contexts), but `localStorage` may hold old values in a developer's browser; normalizers make this harmless.
 
-## 11. Constants and limits (quick reference)
+## 12. Constants and limits (quick reference)
 
 | Constant | Value | Where |
 | --- | --- | --- |
@@ -291,6 +311,7 @@ interface BackupFile {
 | `IRAN_MARKET_ASSETS` / defaults | 28 keys; default `dollar,euro,gold,coin` | `markets/market-config.ts` |
 | `NETWORK_TTL_MS` | 5 min | `network/network-api.ts` |
 | `MAX_MOOD_HISTORY_DAYS` | 730 | `companion/companion-store.ts` |
+| `MAX_NOTE_LENGTH` / `MAX_TODO_TEXT_LENGTH` / `MAX_TODOS` | 20,000 / 200 / 200 | `notes/notes-store.ts` |
 | `reading.maxItems` | 3..12, default 6 | `settings.ts` |
 | `weekendDays` default | `[0,6]` en / `[4,5]` fa | `settings.ts` |
 | `COMPANION_KINDS` | `['cat', 'dog']` | `settings.ts` |
@@ -301,7 +322,7 @@ interface BackupFile {
 | Relative-time fallback | ≥ 7 days shows short date | `lib/i18n/format.ts` |
 | Settings version | 1 | `settings.ts` |
 
-## 12. Consistency rules for contributors
+## 13. Consistency rules for contributors
 
 - **Every read is normalized**; do not consume raw `chrome.storage` values. New keys need a key constant, a type, a normalizer, a unit test for invalid inputs, and registration in backup if appropriate.
 - **Writes are whole objects.** No in-place mutation of objects stored in state or storage.

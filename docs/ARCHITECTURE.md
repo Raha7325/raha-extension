@@ -22,7 +22,7 @@ App
                      │    ├─ .top-area: SearchBar + PageControls (Layout / Settings / Done)
                      │    ├─ .edit-helper           ← only while editing layout
                      │    └─ BentoGrid              ← layout slice from useStorageSlice(LAYOUT_KEY)
-                     │         └─ one widget-shell per visible widget → ClockCard, WeatherCard, …
+                     │         └─ one widget-shell per visible widget → ClockCard, WeatherCard, …, NotesCard
                      │              └─ each widget owns its own config dialog + data slices
                      └─ SettingsDialog (native modal, mounted even when closed)
                           ├─ GeneralPanel
@@ -66,6 +66,7 @@ App
 | `src/features/markets/` | Iran market + Frankfurter APIs/parsing, cache contracts, card/dialog/sparkline | `MARKET_TTL_MS`, `CURRENCIES_TTL_MS`, `IRAN_MARKET_TTL_MS`, `parseSeries`, `fetchMarketSeries`, `fetchCurrencies`, `parseIranMarket`, `fetchIranMarket`, `normalizeIranMarketCache`, `currencyName` |
 | `src/features/reading/` | Feed store/cache, RSS/Atom parser, fetch API, card/dialog | `parseFeed`, `stripHtml`, `refreshFeedEntry`, `mergeFeedCache`, `FeedsDialog`, `ReadingCard` |
 | `src/features/network/` | `api.ipmyp.ir` IP/latency API, cache contract, card/dialog | `NETWORK_ORIGIN`, `NETWORK_TTL_MS`, `parseIpResponse`, `fetchNetwork`, `normalizeNetworkCache`, `NetworkCard`, `NetworkDialog` |
+| `src/features/notes/` | Persistent scratch note + to-do list with tabbed card | `NOTES_KEY`, `NotesState`, `normalizeNotes`, `makeTodo`, `cleanNoteText`, `cleanTodoText`, `MAX_NOTE_LENGTH`, `MAX_TODO_TEXT_LENGTH`, `MAX_TODOS`, `NotesCard` |
 | `src/features/companion/` | Cat/dog pet art, mood faces, card/dialog, random replies, logic + store | `CatArt`, `DogArt`, `MoodFaces`, `normalizeCompanion`, `dayNumber`, `lastSevenDays`, `bubbleKey`, `pickPetReply`, `PET_REPLY_KEYS`, `withMood` |
 | `src/features/layout/` | Pure grid/pointer math, layout store re-export, BentoGrid (DOM + pointer/keyboard editing) | `WIDGET_IDS`, `WIDGET_LIMITS`, `defaultLayout`, `resolveLayout`, `moveWidget`, `resizeWidget`, `hideWidget`, `showWidget`, `normalizeLayout`, `moveColumnFromPointer`, `resizeWidthFromPointer`, `BentoGrid` |
 | `src/features/appearance/` | Theme apply/provider, palettes/scenes metadata, scene components, WallpaperLayer, upload pipeline, AppearancePanel | see §4 |
@@ -114,7 +115,7 @@ Do not add palette-specific colours outside `theme.css`; `PALETTES` metadata in 
 ### Coordinates and constants (`src/features/layout/grid-engine.ts`)
 
 - 12 columns, row unit 64 px, gap 14 px, max 24 rows. Widget rect `{ x, y, w, h }` uses 0-based column/row indices; `visible` controls occupancy.
-- Default layout (also see `DATA-MODEL.md`): clock `0,0,4,3`; weather `4,0,4,3`; reading `8,0,4,6`; links `0,3,4,3`; calendar `4,3,4,5`; markets `0,6,4,4`; companion `8,6,4,4`; network `4,8,4,2`. Total 10 rows (three 4-column stacks: clock/links/markets, weather/calendar/network, reading/companion).
+- Default layout (also see `DATA-MODEL.md`): clock `0,0,4,3`; weather `4,0,4,3`; calendar `4,3,4,5`; links `0,3,4,3`; reading `8,0,4,4`; markets `0,6,4,4`; companion `8,4,4,3`; network `4,8,4,2`; notes `8,7,4,3`. Total 10 rows (three 4-column stacks: clock/links/markets, weather/calendar/network, reading/companion/notes).
 - `WIDGET_LIMITS` per widget specifies `minW/minH/maxW/maxH/defaultRect` (table in `DATA-MODEL.md`).
 
 ### Pure operations
@@ -224,10 +225,10 @@ class RequestAbortedError extends Error
 
 ## 9. Backup and reset
 
-- Schema: `{ app: 'raha', schema: 1, exportedAt, data: { settings, layout, links, feeds, companion, wallpaper } }`, `wallpaper` is `null` or `{ mime, dataBase64, width, height }`. Limits: backup file ≤ 12 MB, wallpaper ≤ 4 MB, mime in `image/webp|jpeg|png`, dimensions ≤ 10000.
-- `validateBackup(raw, todayKey)`: top-level shape checks (wrong app / unsupported schema / invalid data), requires all five slices to be present and structurally valid (settings object, layout.widgets object, links.items array, feeds.items array, companion object), runs the normalizers, validates/decodes wallpaper base64 strictly, downgrades `wallpaperId='custom'` to `'ambient'` if no valid wallpaper; returns normalized `data`, `summary` counts, and a `Blob`. Error codes are mapped to `import.error.*` message keys in `DataPanel`.
-- `createBackup()` reads `readAllRaha()`, normalizes each slice, reads the custom wallpaper from IDB (skips if > 4 MB and downgrades the backup copy to ambient), and returns the object. `downloadBackup()` wraps it in a Blob download (`raha-backup-YYYY-MM-DD.json`).
-- `applyBackupImport(data, blob)` writes all five slices + wallpaper (or deletes wallpaper), dispatches the wallpaper-changed event, clears all online caches, then `DataPanel` reloads the page. Confirm is required and includes a summary and file name.
+- Schema: `{ app: 'raha', schema: 1, exportedAt, data: { settings, layout, links, feeds, companion, notes, wallpaper } }`, `wallpaper` is `null` or `{ mime, dataBase64, width, height }`. Limits: backup file ≤ 12 MB, wallpaper ≤ 4 MB, mime in `image/webp|jpeg|png`, dimensions ≤ 10000.
+- `validateBackup(raw, todayKey)`: top-level shape checks (wrong app / unsupported schema / invalid data), requires the five original slices to be present and structurally valid (settings object, layout.widgets object, links.items array, feeds.items array, companion object) and accepts `notes` when absent (older backups normalize to an empty state) or an object, runs the normalizers, validates/decodes wallpaper base64 strictly, downgrades `wallpaperId='custom'` to `'ambient'` if no valid wallpaper; returns normalized `data`, `summary` (`shortcuts`, `feeds`, `moodDays`, `todos`, `hasNote`, `visibleWidgets`, `hasWallpaper`), and a `Blob`. Error codes are mapped to `import.error.*` message keys in `DataPanel`.
+- `createBackup()` reads `readAllRaha()`, normalizes each slice (including `raha.notes`), reads the custom wallpaper from IDB (skips if > 4 MB and downgrades the backup copy to ambient), and returns the object. `downloadBackup()` wraps it in a Blob download (`raha-backup-YYYY-MM-DD.json`).
+- `applyBackupImport(data, blob)` writes all six slices (`settings`, `layout`, `links`, `feeds`, `companion`, `notes`) + wallpaper (or deletes wallpaper), dispatches the wallpaper-changed event, clears all online caches, then `DataPanel` reloads the page. Confirm is required and includes a summary and file name.
 - `resetAllData()` → `clearAllRaha()` (every `raha.*` key) + `clearWallpaperDb()` + notify + reload.
 - Caches are never exported.
 
@@ -296,9 +297,10 @@ Edit `public/icon/icon.svg` (512×512, rounded-square lapis/brass arch mark) and
 | `weather` | 4,0,4,3 | 3×2 | 8×4 | yes |
 | `calendar` | 4,3,4,5 | 3×5 | 6×8 | yes |
 | `links` | 0,3,4,3 | 3×2 | 12×5 | yes |
-| `reading` | 8,0,4,6 | 3×4 | 12×10 | yes |
+| `reading` | 8,0,4,4 | 3×4 | 12×10 | yes |
 | `markets` | 0,6,4,4 | 3×3 | 8×6 | yes |
-| `companion` | 8,6,4,4 | 3×3 | 8×5 | yes |
+| `companion` | 8,4,4,3 | 3×3 | 8×5 | yes |
 | `network` | 4,8,4,2 | 3×2 | 8×4 | yes |
+| `notes` | 8,7,4,3 | 3×3 | 8×6 | yes |
 
-Layout constants: 12 columns, row unit 64 px, gap 14 px, max 24 rows, default total 10 rows (`visibleBottom(defaultLayout()) === 10`). All limits live only in `WIDGET_LIMITS`; tests pin the default table. Existing saved layouts that predate the Network widget are normalized by adding Network at its default rect and pushing overlaps down; Settings › Widgets › Reset layout restores the compact 10-row default.
+Layout constants: 12 columns, row unit 64 px, gap 14 px, max 24 rows, default total 10 rows (`visibleBottom(defaultLayout()) === 10`). All limits live only in `WIDGET_LIMITS`; tests pin the default table. Existing saved layouts that predate the Notes widget are normalized by adding Notes at its default rect (pushing overlaps down when the saved right column is still the older taller reading/companion layout); Settings › Widgets › Reset layout restores the compact 10-row default.
