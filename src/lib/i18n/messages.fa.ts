@@ -294,6 +294,7 @@ export const fa: Record<MessageKey, string> = {
   'companion.kindLabel': 'حیوان خانگی',
   'companion.kind.cat': 'گربه',
   'companion.kind.dog': 'سگ',
+  'companion.kind.cockatiel': 'عروس هلندی',
   'companion.nameLabel': 'اسم حیوان خانگی',
   'companion.namePlaceholder': 'مثلاً موچی',
   'companion.petAria': 'نوازش {name}',

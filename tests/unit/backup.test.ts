@@ -44,6 +44,7 @@ function makeValidBackup(overrides: Record<string, unknown> = {}) {
           dim: 'deep',
           pattern: false,
         },
+        companion: { name: 'Coco', kind: 'cockatiel' },
       },
       layout: defaultLayout(),
       links: {
@@ -104,6 +105,7 @@ describe('backup validation', () => {
     })
     expect(result.data.settings.appearance.theme).toBe('dark')
     expect(result.data.settings.appearance.wallpaperId).toBe('custom')
+    expect(result.data.settings.companion).toEqual({ name: 'Coco', kind: 'cockatiel' })
     expect(result.data.links.items).toHaveLength(1)
     expect(result.data.feeds.items[0]?.origin).toBe('https://example.com')
     expect(result.data.companion.moodHistory).toEqual({ '2026-12-25': 4, '2026-12-26': 5 })
@@ -203,7 +205,12 @@ describe('backup IO in preview storage', () => {
   })
 
   it('round-trips settings, layout, links, feeds, companion and notes', async () => {
-    const settings = { ...defaultSettings('fa'), userName: 'سارا', language: 'fa' as const }
+    const settings = {
+      ...defaultSettings('fa'),
+      userName: 'سارا',
+      language: 'fa' as const,
+      companion: { name: 'Coco', kind: 'cockatiel' as const },
+    }
     const links = {
       version: 1 as const,
       items: [{ id: 'x', title: 'Example', url: 'https://example.com/' }],
@@ -235,7 +242,9 @@ describe('backup IO in preview storage', () => {
     if (!imported.ok) return
     await applyBackupImport(imported.data, imported.wallpaperBlob)
 
-    expect(normalizeSettings(await readRaw(SETTINGS_KEY)).language).toBe('fa')
+    const restoredSettings = normalizeSettings(await readRaw(SETTINGS_KEY))
+    expect(restoredSettings.language).toBe('fa')
+    expect(restoredSettings.companion.kind).toBe('cockatiel')
     expect(normalizeLinks(await readRaw(LINKS_KEY)).items).toHaveLength(1)
     expect(normalizeLayout(await readRaw(LAYOUT_KEY)).widgets.clock.visible).toBe(true)
     expect(normalizeFeeds(await readRaw(FEEDS_KEY)).items).toEqual([])

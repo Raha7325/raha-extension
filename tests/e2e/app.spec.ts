@@ -627,8 +627,10 @@ test('reading: add feed only after dialog flow, renders stories, cached on reloa
   await expect(secondDialog.locator('.feed-row')).toHaveCount(1)
 })
 
-test('clock timezone and favourite mood persist', async ({ page }) => {
+test('clock timezone, favourite mood and pet kind persist', async ({ page }) => {
   await page.goto('/newtab.html')
+  await expect(page.locator('.companion-art')).toHaveAttribute('data-pet', 'cat')
+  await expect(page.locator('.companion-art .cat-art')).toBeVisible()
   await page.locator('.clock-tz-btn').click()
   const clockDialog = page.locator('dialog[open]')
   await clockDialog.locator('#clock-tz-search').fill('Tokyo')
@@ -656,6 +658,13 @@ test('clock timezone and favourite mood persist', async ({ page }) => {
   await expect(page.locator('.companion-art')).toHaveAttribute('data-pet', 'dog')
   await expect(page.locator('.companion-art .dog-art')).toBeVisible()
 
+  await page.locator('.companion-card .companion-edit').click()
+  await companionDialog.getByRole('button', { name: 'Cockatiel' }).click()
+  await companionDialog.getByRole('button', { name: 'Save' }).click()
+  await expect(page.locator('.companion-art')).toHaveAttribute('data-pet', 'cockatiel')
+  await expect(page.locator('.companion-art .cockatiel-art')).toBeVisible()
+  await expect(page.locator('.companion-art .dog-art')).toHaveCount(0)
+
   await page.reload()
   await expect(page.locator('.clock-tz-btn')).toContainText('Tokyo')
   await expect(page.locator('.companion-card .mood-btn').nth(4)).toHaveAttribute(
@@ -663,8 +672,8 @@ test('clock timezone and favourite mood persist', async ({ page }) => {
     'true',
   )
   await expect(page.locator('.companion-card .mood-caption')).toContainText('Great')
-  await expect(page.locator('.companion-art')).toHaveAttribute('data-pet', 'dog')
-  await expect(page.locator('.companion-art .dog-art')).toBeVisible()
+  await expect(page.locator('.companion-art')).toHaveAttribute('data-pet', 'cockatiel')
+  await expect(page.locator('.companion-art .cockatiel-art')).toBeVisible()
 })
 
 test('weekend day selection updates settings and highlights calendar days', async ({ page }) => {

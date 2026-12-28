@@ -18,7 +18,7 @@ Raha replaces Chrome's default new tab with a quiet poster-almanac dashboard: co
 - **Calm by default.** No popups, onboarding tours, notifications or clutter. The page opens instantly.
 - **Light, dark and automatic themes** with eight palettes, five offline wallpaper scenes, a custom wallpaper slot, four font choices and three global text sizes.
 - **English and Persian** with instant switching, full RTL layout and Gregorian + Jalali calendars side by side.
-- **Useful widgets:** search, quick links with optional Chrome bookmarks, clock & date, weather, calendar with configurable week start and weekend days, RSS/Atom reader, Iran market and global currency rates, network IP/latency, notes & tasks (a persistent note tab and a to-do list tab), and a cat or dog companion with daily mood check-ins.
+- **Useful widgets:** search, quick links with optional Chrome bookmarks, clock & date, weather, calendar with configurable week start and weekend days, RSS/Atom reader, Iran market and global currency rates, network IP/latency, notes & tasks (a persistent note tab and a to-do list tab), and a cat, dog or cockatiel companion with daily mood check-ins.
 - **Private by default.** Settings, links, feeds, moods, notes, tasks and layouts live in local Chrome storage. Online features are opt-in, and every outbound request is listed in the app under **Settings › Privacy & network**.
 
 | Dusk Glass, dark | Porcelain Ink, light |

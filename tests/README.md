@@ -11,7 +11,7 @@ tests/
   e2e/visual.mjs         Screenshot generator (not part of playwright test; seed demo data → docs/screenshots)
 ```
 
-At this snapshot: **147 unit tests**, **17 Playwright tests**, **24 committed screenshots** (predating Notes & tasks; refresh is opt-in).
+At this snapshot: **148 unit tests**, **17 Playwright tests**, **24 committed screenshots** (predating Notes & tasks; refresh is opt-in).
 
 ## Commands
 
@@ -74,6 +74,6 @@ Browser setup: `pnpm exec playwright install chromium`. If the default Playwrigh
 
 ## Keeping docs in sync
 
-- Test counts appear in `AGENTS.md`, `docs/CONTEXT.md`, `docs/TESTING.md` and this file (`147` unit / `17` E2E at this snapshot). Update all when counts change; the README stays a high-level overview.
+- Test counts appear in `AGENTS.md`, `docs/CONTEXT.md`, `docs/TESTING.md` and this file (`148` unit / `17` E2E at this snapshot). Update all when counts change; the README stays a high-level overview.
 - New behaviour worth testing: add a unit test file/section or E2E test, then note it in `docs/TESTING.md` §2/§3 and update `CONTEXT.md` “What is verified automatically”.
 - New manual dependence (permission prompt, real favicon, long TTL, etc.) belongs in the “Manual verification checklist” in `docs/TESTING.md` and `docs/CONTEXT.md`.

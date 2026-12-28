@@ -294,6 +294,7 @@ export const en = {
   'companion.kindLabel': 'Pet',
   'companion.kind.cat': 'Cat',
   'companion.kind.dog': 'Dog',
+  'companion.kind.cockatiel': 'Cockatiel',
   'companion.nameLabel': 'Pet name',
   'companion.namePlaceholder': 'e.g. Mochi',
   'companion.petAria': 'Pet {name}',

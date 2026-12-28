@@ -138,6 +138,12 @@ describe('normalizeSettings', () => {
     expect(settings.network.enabled).toBe(true)
   })
 
+  it('accepts a cockatiel companion and round-trips it', () => {
+    const settings = normalizeSettings({ companion: { name: 'Koko', kind: 'cockatiel' } })
+    expect(settings.companion).toEqual({ name: 'Koko', kind: 'cockatiel' })
+    expect(normalizeSettings(settings).companion.kind).toBe('cockatiel')
+  })
+
   it('normalizes week start and preserves auto or any weekday', () => {
     expect(defaultSettings('en').weekStart).toBe('auto')
     expect(defaultSettings('fa').weekStart).toBe('auto')

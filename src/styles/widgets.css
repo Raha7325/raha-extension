@@ -2272,6 +2272,19 @@ html[dir="rtl"] .notes-todo-list {
     padding-inline: 12px;
   }
 
+  .companion-card {
+    gap: 2px;
+    padding-inline: 10px;
+  }
+
+  .companion-art {
+    width: clamp(30px, calc(100cqw - 250px), 128px);
+  }
+
+  .moods {
+    gap: 2px;
+  }
+
   .mood-btn,
   .companion-edit {
     width: 44px !important;

@@ -41,7 +41,7 @@ export type LanguageSetting = (typeof LANGUAGE_SETTINGS)[number]
 export const WEATHER_UNITS = ['metric', 'imperial'] as const
 export type WeatherUnits = (typeof WEATHER_UNITS)[number]
 
-export const COMPANION_KINDS = ['cat', 'dog'] as const
+export const COMPANION_KINDS = ['cat', 'dog', 'cockatiel'] as const
 export type CompanionKind = (typeof COMPANION_KINDS)[number]
 
 export function defaultWeekendDays(lang: Lang): number[] {

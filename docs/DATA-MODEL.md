@@ -75,7 +75,7 @@ interface Settings {
   reading: { maxItems: number }                // integer clamped 3..12, default 6
   companion: {
     name: string                               // default localized: 'Mochi' (en) / 'موچی' (fa), max 24
-    kind: 'cat' | 'dog'                        // default 'cat'
+    kind: 'cat' | 'dog' | 'cockatiel'          // default 'cat'
   }
   links: { showBookmarks: boolean }            // default false; mirrors granted bookmarks permission
   network: { enabled: boolean }                // default false; Network widget opt-in (also needs api.ipmyp.ir host permission)
@@ -103,7 +103,7 @@ interface City {
 - `reading.maxItems` is rounded and clamped 3..12, default 6 on non-finite input.
 - `weekStart`: `'auto'` or an integer `0..6` (Sunday=0 through Saturday=6) is preserved; anything else falls back to `'auto'`. `resolveWeekStart(setting, lang)` returns the stored day, or Monday for `en` and Saturday for `fa` when set to `'auto'`; changing language makes `'auto'` follow the new language without changing an explicit day.
 - `weekendDays`: when missing/non-array → locale default (`[0,6]` for en, `[4,5]` Thu+Fri for fa); an explicit empty array is preserved (no weekend highlight); entries are filtered to integer `0..6` (Sunday=0), deduplicated and sorted; an array with no valid entries falls back to the locale default.
-- `companion.kind` accepts `'cat'` or `'dog'` (constants `COMPANION_KINDS`), default `'cat'`; invalid values fall back. `companion.name` stays independent of kind.
+- `companion.kind` accepts `'cat'`, `'dog'` or `'cockatiel'` (constants `COMPANION_KINDS`), default `'cat'`; invalid values fall back. `companion.name` stays independent of kind.
 - `network.enabled` accepts only a boolean, default `false`. Actual fetching additionally requires the optional `https://api.ipmyp.ir/*` host permission; if that permission is missing while enabled, `NetworkCard` turns the flag back off.
 - Defaults use `settings.version = 1`; `version` is ignored when normalizing (no migration layer yet — see §10).
 
@@ -317,7 +317,7 @@ interface BackupFile {
 | `reading.maxItems` | 3..12, default 6 | `settings.ts` |
 | `weekStart` default | `'auto'` (Monday en / Saturday fa) | `settings.ts`, `calendar-logic.ts` |
 | `weekendDays` default | `[0,6]` en / `[4,5]` fa | `settings.ts` |
-| `COMPANION_KINDS` | `['cat', 'dog']` | `settings.ts` |
+| `COMPANION_KINDS` | `['cat', 'dog', 'cockatiel']` | `settings.ts` |
 | `MAX_WALLPAPER_UPLOAD_BYTES` / `MAX_WALLPAPER_EDGE` | 12 MB / 2560 px | `appearance/upload.ts` |
 | `MAX_BACKUP_BYTES` / `MAX_BACKUP_WALLPAPER_BYTES` | 12 MB / 4 MB | `backup/backup-schema.ts` |
 | Backup schema / app id | `1` / `'raha'` | `backup/backup-schema.ts` |

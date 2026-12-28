@@ -6,6 +6,7 @@ import { type MessageKey, useI18n } from '@/lib/i18n'
 import { readRaw, useStorageSlice } from '@/lib/storage'
 import { effectiveTimeZone, zonedParts } from '@/lib/time'
 import { CatArt } from './CatArt'
+import { CockatielArt } from './CockatielArt'
 import { CompanionDialog } from './CompanionDialog'
 import {
   bubbleKey,
@@ -94,7 +95,7 @@ export function CompanionCard() {
           aria-label={t('companion.petAria', { name })}
           title={t('companion.petAria', { name })}
         >
-          {kind === 'dog' ? <DogArt /> : <CatArt />}
+          {kind === 'dog' ? <DogArt /> : kind === 'cockatiel' ? <CockatielArt /> : <CatArt />}
           {heartBurst > 0 ? (
             <span className="heart-burst" key={heartBurst} aria-hidden="true">
               {HEART_SLOTS.slice(0, HEART_COUNT).map((slot, index) => (
