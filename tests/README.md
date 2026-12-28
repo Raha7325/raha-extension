@@ -5,13 +5,13 @@ Quick orientation for the test suites. Full descriptions of what each test pins,
 ```
 tests/
   unit/                  Vitest (jsdom) specs: pure logic, normalizers, parsers, token contrast
-  e2e/app.spec.ts        Playwright preview-mode flows (15 tests, static server, localStorage-backed storage)
+  e2e/app.spec.ts        Playwright preview-mode flows (16 tests, static server, localStorage-backed storage)
   e2e/extension.spec.ts  Playwright test loading the real built extension in Chromium (1 test)
   e2e/serve.mjs          Tiny static server for .output/chrome-mv3 (port 4173)
   e2e/visual.mjs         Screenshot generator (not part of playwright test; seed demo data → docs/screenshots)
 ```
 
-At this snapshot: **145 unit tests**, **16 Playwright tests**, **24 committed screenshots** (predating Notes & tasks; refresh is opt-in).
+At this snapshot: **147 unit tests**, **17 Playwright tests**, **24 committed screenshots** (predating Notes & tasks; refresh is opt-in).
 
 ## Commands
 
@@ -74,6 +74,6 @@ Browser setup: `pnpm exec playwright install chromium`. If the default Playwrigh
 
 ## Keeping docs in sync
 
-- Test counts appear in `AGENTS.md`, `docs/CONTEXT.md`, `docs/TESTING.md` and this file (`145` unit / `16` E2E at this snapshot). Update all when counts change; the README stays a high-level overview.
+- Test counts appear in `AGENTS.md`, `docs/CONTEXT.md`, `docs/TESTING.md` and this file (`147` unit / `17` E2E at this snapshot). Update all when counts change; the README stays a high-level overview.
 - New behaviour worth testing: add a unit test file/section or E2E test, then note it in `docs/TESTING.md` §2/§3 and update `CONTEXT.md` “What is verified automatically”.
 - New manual dependence (permission prompt, real favicon, long TTL, etc.) belongs in the “Manual verification checklist” in `docs/TESTING.md` and `docs/CONTEXT.md`.

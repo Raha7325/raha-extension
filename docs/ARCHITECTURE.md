@@ -60,7 +60,7 @@ App
 | `src/lib/hooks/useNow.ts` | Aligned ticking clock (second or minute boundary) | `useNow(mode)` |
 | `src/features/search/` | Engines, bangs, query resolution, search bar | `resolveQuery`, `SEARCH_ENGINES`-like `BUILTIN_ENGINES`, `BANGS`, `validateCustomTemplate`, `SearchBar` |
 | `src/features/clock/` | Clock card/dialog + pure clock helpers | `formatClockTime`, `greetingForHour`, `greetingText`, `timeZoneDisplayLabel` |
-| `src/features/calendar/` | Gregorian + Jalali grids, labels, weekend highlighting, card | `buildGregorianMonth`, `buildJalaliMonth`, `resolvePrimaryCalendar`, `weekdayLabels`, `weekdayLongLabels`, `fullDateLabels`, `clockDateLabels`, `CalendarCard` |
+| `src/features/calendar/` | Gregorian + Jalali grids, labels, week start + weekend highlighting, card | `buildGregorianMonth`, `buildJalaliMonth`, `resolvePrimaryCalendar`, `weekStartForLang`, `resolveWeekStart`, `weekdayLabels`, `weekdayLongLabels`, `fullDateLabels`, `clockDateLabels`, `CalendarCard` |
 | `src/features/links/` | Shortcuts store, favicon, bookmarks, card + dialog | `normalizeLinks`, `defaultLinks`, `linkGridColumns`, `faviconUrl`, `letterFor`, `readBookmarksFromTree`, `useBookmarkLinks` |
 | `src/features/weather/` | Open-Meteo API, WMO mapping, cache contract, card/dialog/art | `WEATHER_TTL_MS`, `searchCities`, `fetchWeather`, `parseForecast`, `wmoCondition`, `normalizeWeatherCache` |
 | `src/features/markets/` | Iran market + Frankfurter APIs/parsing, cache contracts, card/dialog/sparkline | `MARKET_TTL_MS`, `CURRENCIES_TTL_MS`, `IRAN_MARKET_TTL_MS`, `parseSeries`, `fetchMarketSeries`, `fetchCurrencies`, `parseIranMarket`, `fetchIranMarket`, `normalizeIranMarketCache`, `currencyName` |
@@ -190,7 +190,7 @@ Every widget card is a `<section className="glass-card widget-card <name>-card">
 
 ### Calendar (`calendar-logic.ts`)
 
-- Systems: `'gregorian' | 'jalali'`; `resolvePrimaryCalendar(setting, lang)` — explicit setting wins, `auto` → `jalali` for `fa`, `gregorian` for `en`. `weekStartForLang`: `fa` → Saturday (6), `en` → Monday (1).
+- Systems: `'gregorian' | 'jalali'`; `resolvePrimaryCalendar(setting, lang)` — explicit setting wins, `auto` → `jalali` for `fa`, `gregorian` for `en`. `weekStartForLang`: `fa` → Saturday (6), `en` → Monday (1). `resolveWeekStart(settings.weekStart, lang)` uses an explicit weekday `0..6` or falls back to `weekStartForLang(lang)` when `weekStart === 'auto'`.
 - `buildGregorianMonth(year, month1, weekStart)`: computes offset from the first day's weekday, total cells rounded up to full weeks (35 or 42), creates each date at local noon (avoids DST midnight issues), converts to Jalali with `toJalaali` for dual labels, marks `inMonth`.
 - `buildJalaliMonth(jy, jm, weekStart)`: month length via `jalaaliMonthLength`, starts from `toGregorian(jy, jm, 1)` at noon, steps ±offset days, converts every cell back to Jalali to get `inMonth` and day fields.
 - `shiftMonth` works in 12-month arithmetic for both systems. `todayInfoFromParts(zonedParts)` gives both calendar representations and keys.

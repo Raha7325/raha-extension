@@ -19,8 +19,8 @@ Everything a developer needs to set up, run, debug and extend Raha. For task rec
 ```bash
 pnpm install                 # runs postinstall: wxt prepare (creates .wxt/tsconfig.json + types)
 pnpm build                   # emits .output/chrome-mv3
-pnpm test                    # 145 unit tests
-pnpm e2e                     # 16 Playwright tests (needs Playwright Chromium)
+pnpm test                    # 147 unit tests
+pnpm e2e                     # 17 Playwright tests (needs Playwright Chromium)
 ```
 
 If `pnpm exec playwright install chromium` fails because the download host is blocked (this happened in the original environment: `cdn.playwright.dev` returned 403), use a mirror:

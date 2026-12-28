@@ -8,6 +8,7 @@ import {
   fullDateLabels,
   monthTitle,
   resolvePrimaryCalendar,
+  resolveWeekStart,
   secondaryRangeLabel,
   shiftMonth,
   todayInfoFromParts,
@@ -98,6 +99,30 @@ describe('calendar logic', () => {
     expect(resolvePrimaryCalendar('gregorian', 'fa')).toBe('gregorian')
     expect(weekStartForLang('en')).toBe(1)
     expect(weekStartForLang('fa')).toBe(6)
+    expect(resolveWeekStart('auto', 'en')).toBe(1)
+    expect(resolveWeekStart('auto', 'fa')).toBe(6)
+  })
+
+  it('builds calendar grids starting on any chosen weekday', () => {
+    const gregorian = buildGregorianMonth(2026, 12, 0)
+    expect(gregorian.weekStart).toBe(0)
+    expect(gregorian.cells[0]).toMatchObject({
+      gy: 2026,
+      gm: 11,
+      gd: 29,
+      weekday: 0,
+      inMonth: false,
+    })
+    expect(gregorian.cells.find((cell) => cell.key === '2026-12-01')).toMatchObject({
+      weekday: 2,
+      inMonth: true,
+    })
+    const jalali = buildJalaliMonth(1405, 10, 0)
+    expect(jalali.weekStart).toBe(0)
+    expect(jalali.cells[0]?.weekday).toBe(0)
+    expect(jalali.cells.filter((cell) => cell.inMonth)).toHaveLength(30)
+    expect(weekdayLabels(0, 'en')).toEqual(['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'])
+    expect(weekdayLongLabels(0, 'fa')[0]).toBe('یکشنبه')
   })
 
   it('builds December 2026 (Monday-first) with dual dates', () => {

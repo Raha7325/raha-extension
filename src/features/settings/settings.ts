@@ -14,6 +14,7 @@ import {
   WALLPAPER_IDS,
   type WallpaperId,
 } from '@/features/appearance/palettes'
+import type { WeekStartSetting } from '@/features/calendar/calendar-logic'
 import {
   DEFAULT_IRAN_ASSETS,
   isIranMarketAsset,
@@ -62,6 +63,7 @@ export interface Settings {
   language: LanguageSetting
   userName: string
   calendarPrimary: CalendarPrimary
+  weekStart: WeekStartSetting
   weekendDays: number[]
   clock: {
     timezone: 'local' | string
@@ -148,6 +150,7 @@ export function defaultSettings(lang: Lang = 'en'): Settings {
     language: 'auto',
     userName: '',
     calendarPrimary: 'auto',
+    weekStart: 'auto',
     weekendDays: defaultWeekendDays(lang),
     clock: {
       timezone: 'local',
@@ -218,6 +221,14 @@ function pickText(value: unknown, fallback: string, maxLength: number): string {
 
 function pickOptionalText(value: unknown, maxLength: number): string {
   return typeof value === 'string' ? cleanText(value, maxLength) : ''
+}
+
+function sanitizeWeekStart(value: unknown): WeekStartSetting {
+  if (value === 'auto') return 'auto'
+  if (typeof value === 'number' && Number.isInteger(value) && value >= 0 && value <= 6) {
+    return value as WeekStartSetting
+  }
+  return 'auto'
 }
 
 function sanitizeWeekendDays(raw: unknown, fallback: number[]): number[] {
@@ -333,6 +344,7 @@ export function normalizeSettings(raw: unknown): Settings {
     language: rawLanguage,
     userName: pickOptionalText(source.userName, 24),
     calendarPrimary: pickEnum(source.calendarPrimary, CALENDAR_PRIMARY_MODES, 'auto'),
+    weekStart: sanitizeWeekStart(source.weekStart),
     weekendDays: sanitizeWeekendDays(source.weekendDays, base.weekendDays),
     clock: {
       timezone,

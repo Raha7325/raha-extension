@@ -16,6 +16,7 @@ All notable changes to Raha are recorded here. Format loosely follows [Keep a Ch
 - **Companion pets:** choose a cat (`CatArt`) or dog (`DogArt`) in the companion dialog; `settings.companion.kind` persists and is backed up. The companion card now scales its art and info fluidly, centers wide cards, and switches to a vertical centered layout for narrow-tall boxes; pet hearts animate only after a click.
 - **Pet click replies:** eight localized messages (`PET_REPLY_KEYS`), picked randomly each click with an immediate-repeat guard (`pickPetReply`), replacing the two-message alternation.
 - **Weekend days setting:** Settings › General lets you toggle any weekday as a weekend day (`settings.weekendDays`, defaults Thursday/Friday in Persian and Saturday/Sunday in English); weekend columns and day cells are highlighted in the calendar with accent colours.
+- **Week start setting:** Settings › General now has a **Week starts on** select (`settings.weekStart`, default `auto`) to start the calendar on any weekday or follow the language default (Monday in English, Saturday in Persian). The calendar grid, weekday headers and the order of weekend-day chips all follow the chosen day. Explicit days persist across reloads and language changes, are included in backups, and are normalized safely from older or malformed data.
 
 ### Changed
 
@@ -26,7 +27,7 @@ All notable changes to Raha are recorded here. Format loosely follows [Keep a Ch
 - README rewritten as a clean project overview with Chrome installation and development instructions; technical specs now live in `docs/`; added MIT `LICENSE` (`package.json` license set to MIT) and a “Made with 🩷” footer.
 - Persian bookmark wording in the Quick links description, bookmarks dialog, lock note and design board now consistently uses **بوک‌مارک**.
 - Default layout now packs 9 widgets (including Notes & tasks) into 10 rows: right column reading 4×4, companion 4×3 (y 4) and notes 4×3 (y 7), with the left and middle columns unchanged. Existing saved layouts keep their geometry; normalization adds Notes at its default rect (pushing overlaps down), and Reset layout adopts the new compact default.
-- Tests: 145 unit tests (14 files, adding `notes.test.ts` and extending grid/backup coverage) and 16 Playwright tests (new notes/tasks flow plus notes persistence in the real-extension test). Committed screenshots were not regenerated for this routine addition (per the screenshot policy); the widget was visually checked with temporary preview captures. Docs updated.
+- Tests: 147 unit tests (14 files) and 17 Playwright tests (new notes/tasks flow, week-start flow, plus notes persistence in the real-extension test). Committed screenshots were not regenerated for these routine additions (per the screenshot policy); the changed views were visually checked with temporary preview captures. Docs updated.
 
 ### Fixed
 

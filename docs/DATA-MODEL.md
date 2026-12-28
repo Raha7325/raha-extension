@@ -39,6 +39,7 @@ interface Settings {
   language: 'auto' | 'en' | 'fa'              // default 'auto'
   userName: string                             // default '', max 24 after clean
   calendarPrimary: 'auto' | 'gregorian' | 'jalali' // default 'auto'
+  weekStart: 'auto' | 0 | 1 | 2 | 3 | 4 | 5 | 6 // default 'auto'; 0=Sun..6=Sat, auto uses Monday en / Saturday fa
   weekendDays: number[]                         // unique JS weekdays 0=Sun..6=Sat sorted; default [0,6] en / [4,5] fa (empty allowed)
   clock: {
     timezone: 'local' | string                 // IANA zone or 'local' (default)
@@ -100,6 +101,7 @@ interface City {
 - `weather.enabled` can only be `true` when `weather.city` normalizes to a valid city. The city's timezone falls back to `'UTC'` if invalid. Weather does **not** require a clock timezone sync; that's an explicit checkbox in the dialog.
 - `markets.source` is `'iran'` or `'global'` (`MARKET_SOURCES`), default `'iran'`; invalid values fall back. `markets.base` must match `/^[A-Z]{3}$/` after uppercasing; otherwise `'USD'`. Quotes are uppercased, filtered to 3-letter codes, deduplicated, exclude the base, truncated to 4; if none remain, the first two codes from `BUILTIN_CURRENCIES` other than the base are used. `markets.assets` are filtered to `IRAN_MARKET_ASSETS`, deduplicated, capped at 4, and fall back to `DEFAULT_IRAN_ASSETS` (`['dollar','euro','gold','coin']`) when no valid entries remain. Global and Iran settings are normalized independently and preserved when switching source. Iran source fetching also requires the optional `https://nerkh.jahankhahan.shop/*` host permission; if missing while enabled, `MarketsCard` turns `markets.enabled` off.
 - `reading.maxItems` is rounded and clamped 3..12, default 6 on non-finite input.
+- `weekStart`: `'auto'` or an integer `0..6` (Sunday=0 through Saturday=6) is preserved; anything else falls back to `'auto'`. `resolveWeekStart(setting, lang)` returns the stored day, or Monday for `en` and Saturday for `fa` when set to `'auto'`; changing language makes `'auto'` follow the new language without changing an explicit day.
 - `weekendDays`: when missing/non-array → locale default (`[0,6]` for en, `[4,5]` Thu+Fri for fa); an explicit empty array is preserved (no weekend highlight); entries are filtered to integer `0..6` (Sunday=0), deduplicated and sorted; an array with no valid entries falls back to the locale default.
 - `companion.kind` accepts `'cat'` or `'dog'` (constants `COMPANION_KINDS`), default `'cat'`; invalid values fall back. `companion.name` stays independent of kind.
 - `network.enabled` accepts only a boolean, default `false`. Actual fetching additionally requires the optional `https://api.ipmyp.ir/*` host permission; if that permission is missing while enabled, `NetworkCard` turns the flag back off.
@@ -313,6 +315,7 @@ interface BackupFile {
 | `MAX_MOOD_HISTORY_DAYS` | 730 | `companion/companion-store.ts` |
 | `MAX_NOTE_LENGTH` / `MAX_TODO_TEXT_LENGTH` / `MAX_TODOS` | 20,000 / 200 / 200 | `notes/notes-store.ts` |
 | `reading.maxItems` | 3..12, default 6 | `settings.ts` |
+| `weekStart` default | `'auto'` (Monday en / Saturday fa) | `settings.ts`, `calendar-logic.ts` |
 | `weekendDays` default | `[0,6]` en / `[4,5]` fa | `settings.ts` |
 | `COMPANION_KINDS` | `['cat', 'dog']` | `settings.ts` |
 | `MAX_WALLPAPER_UPLOAD_BYTES` / `MAX_WALLPAPER_EDGE` | 12 MB / 2560 px | `appearance/upload.ts` |

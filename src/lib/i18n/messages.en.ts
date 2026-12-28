@@ -336,6 +336,8 @@ export const en = {
   'settings.general.name': 'Your name (optional)',
   'settings.general.namePlaceholder': 'e.g. Sara',
   'settings.general.calendar': 'Primary calendar',
+  'settings.general.weekStart': 'Week starts on',
+  'settings.general.weekStartAuto': 'Auto ({day})',
   'settings.general.weekends': 'Weekend days',
 
   'settings.appearance.theme': 'Theme',

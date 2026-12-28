@@ -470,6 +470,11 @@ button.chip:disabled {
 
 .select {
   padding-inline-end: 8px;
+  cursor: pointer;
+}
+
+.select:disabled {
+  cursor: not-allowed;
 }
 
 /* Switch */

@@ -336,6 +336,8 @@ export const fa: Record<MessageKey, string> = {
   'settings.general.name': 'اسم تو (اختیاری)',
   'settings.general.namePlaceholder': 'مثلاً سارا',
   'settings.general.calendar': 'تقویم اصلی',
+  'settings.general.weekStart': 'شروع هفته',
+  'settings.general.weekStartAuto': 'خودکار ({day})',
   'settings.general.weekends': 'روزهای آخر هفته',
 
   'settings.appearance.theme': 'پوسته',

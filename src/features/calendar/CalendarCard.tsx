@@ -12,11 +12,11 @@ import {
   fullDateLabels,
   monthTitle,
   resolvePrimaryCalendar,
+  resolveWeekStart,
   secondaryRangeLabel,
   shiftMonth,
   todayInfoFromParts,
   weekdayLabels,
-  weekStartForLang,
 } from './calendar-logic'
 
 export function CalendarCard() {
@@ -27,7 +27,7 @@ export function CalendarCard() {
   const parts = zonedParts(now, timezone)
   const today = todayInfoFromParts(parts)
   const primary = resolvePrimaryCalendar(settings.calendarPrimary, lang)
-  const weekStart = weekStartForLang(lang)
+  const weekStart = resolveWeekStart(settings.weekStart, lang)
   const weekendDays = settings.weekendDays
 
   const [view, setView] = useState(() => currentMonthFor(primary, parts))

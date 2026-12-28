@@ -32,6 +32,7 @@ describe('normalizeSettings', () => {
     expect(settings.reading.maxItems).toBe(6)
     expect(settings.links.showBookmarks).toBe(false)
     expect(settings.network.enabled).toBe(false)
+    expect(settings.weekStart).toBe('auto')
     expect(settings.weekendDays).toEqual([0, 6])
     expect(settings.companion.kind).toBe('cat')
   })
@@ -104,6 +105,7 @@ describe('normalizeSettings', () => {
         fontSize: 'large',
       },
       reading: { maxItems: 9 },
+      weekStart: 0,
       weekendDays: [5, 4, 5],
       companion: { name: 'ماشی', kind: 'dog' },
       links: { showBookmarks: true },
@@ -128,11 +130,24 @@ describe('normalizeSettings', () => {
       fontSize: 'large',
     })
     expect(settings.reading.maxItems).toBe(9)
+    expect(settings.weekStart).toBe(0)
     expect(settings.weekendDays).toEqual([4, 5])
     expect(settings.companion.name).toBe('ماشی')
     expect(settings.companion.kind).toBe('dog')
     expect(settings.links.showBookmarks).toBe(true)
     expect(settings.network.enabled).toBe(true)
+  })
+
+  it('normalizes week start and preserves auto or any weekday', () => {
+    expect(defaultSettings('en').weekStart).toBe('auto')
+    expect(defaultSettings('fa').weekStart).toBe('auto')
+    expect(normalizeSettings({ weekStart: 'auto' }).weekStart).toBe('auto')
+    for (const day of [0, 1, 2, 3, 4, 5, 6]) {
+      expect(normalizeSettings({ weekStart: day }).weekStart).toBe(day)
+    }
+    for (const invalid of ['monday', '0', 7, -1, 1.5, null, {}]) {
+      expect(normalizeSettings({ weekStart: invalid }).weekStart).toBe('auto')
+    }
   })
 
   it('defaults weekend days by language and preserves an intentional empty list', () => {

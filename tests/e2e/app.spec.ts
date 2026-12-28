@@ -696,6 +696,52 @@ test('weekend day selection updates settings and highlights calendar days', asyn
   await expect(page.locator('.cal-cell[data-weekend="true"]')).not.toHaveCount(0)
 })
 
+test('week start setting reorders calendar columns and persists', async ({ page }) => {
+  await page.goto('/newtab.html')
+  const weekLabels = page.locator('.cal-week span')
+  await expect(weekLabels).toHaveText(['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'])
+  await expect(page.locator('.cal-cell').first()).toHaveAttribute('aria-label', /^Monday,/)
+
+  await openSettings(page)
+  await page.selectOption('#settings-week-start', '0')
+  let stored = await page.evaluate(() =>
+    JSON.parse(localStorage.getItem('raha.preview.raha.settings') ?? '{}'),
+  )
+  expect(stored.weekStart).toBe(0)
+  const weekendGroup = page.getByRole('group', { name: 'Weekend days' })
+  await expect(weekendGroup.getByRole('button').first()).toHaveText('Sunday')
+  await closeSettings(page)
+
+  await expect(weekLabels).toHaveText(['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'])
+  await expect(page.locator('.cal-cell').first()).toHaveAttribute('aria-label', /^Sunday,/)
+  await expect(page.locator('.cal-week span[data-weekend="true"]')).toHaveText(['Sun', 'Sat'])
+
+  await page.reload()
+  await expect(page.locator('.cal-week span')).toHaveText([
+    'Sun',
+    'Mon',
+    'Tue',
+    'Wed',
+    'Thu',
+    'Fri',
+    'Sat',
+  ])
+  await expect(page.locator('.cal-cell').first()).toHaveAttribute('aria-label', /^Sunday,/)
+
+  await openSettings(page)
+  await page.selectOption('#settings-language', 'fa')
+  await expect(page.locator('.cal-week span')).toHaveText(['ی', 'د', 'س', 'چ', 'پ', 'ج', 'ش'])
+  await page.selectOption('#settings-week-start', 'auto')
+  stored = await page.evaluate(() =>
+    JSON.parse(localStorage.getItem('raha.preview.raha.settings') ?? '{}'),
+  )
+  expect(stored.weekStart).toBe('auto')
+  await closeSettings(page)
+
+  await expect(page.locator('.cal-week span')).toHaveText(['ش', 'ی', 'د', 'س', 'چ', 'پ', 'ج'])
+  await expect(page.locator('.cal-cell').first()).toHaveAttribute('aria-label', /^شنبه/)
+})
+
 test('notes and tasks persist across tabs, edits and reload', async ({ page }) => {
   await page.goto('/newtab.html')
   const card = page.locator('.notes-card')

@@ -13,7 +13,8 @@ import { pad2, type ZonedParts } from '@/lib/time'
 
 export type CalendarSystem = 'gregorian' | 'jalali'
 export type CalendarPrimarySetting = 'auto' | CalendarSystem
-export type WeekStart = 0 | 1 | 6
+export type WeekStart = 0 | 1 | 2 | 3 | 4 | 5 | 6
+export type WeekStartSetting = 'auto' | WeekStart
 
 export interface DayCell {
   gy: number
@@ -75,6 +76,10 @@ export function resolvePrimaryCalendar(
 
 export function weekStartForLang(lang: Lang): WeekStart {
   return lang === 'fa' ? 6 : 1
+}
+
+export function resolveWeekStart(setting: WeekStartSetting, lang: Lang): WeekStart {
+  return setting === 'auto' ? weekStartForLang(lang) : setting
 }
 
 export function buildGregorianMonth(year: number, month: number, weekStart: WeekStart): MonthGrid {
