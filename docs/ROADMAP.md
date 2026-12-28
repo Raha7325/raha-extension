@@ -4,13 +4,13 @@ A working list for future sessions. Nothing here is promised; any item must resp
 
 ## 1. Small fixes / maintenance (good first tasks)
 
-- [ ] **Backup wallpaper >4 MB edge case:** `createBackup()` currently omits a custom wallpaper larger than 4 MB and downgrades the backup copy's `wallpaperId` to `ambient`. Either re-encode until ≤4 MB when saving/backing up, raise the import cap, or surface a warning in Data › Export. Add a test for a >4 MB fixture (mock/oversized blob) and document the final rule in `DATA-MODEL.md`.
+- [x] **Backup wallpaper >4 MB edge case:** `createBackup()` re-encodes an oversized wallpaper through `BACKUP_ENCODE_STEPS` (`backup/wallpaper-encode.ts`) and embeds the first result that fits; only when nothing fits is it omitted, downgraded to `'ambient'` in the backup copy and flagged so Data › Export says the backup was created without the custom wallpaper. Tests added (`backup.test.ts`, `wallpaper-encode.test.ts`, one e2e); rule documented in `DATA-MODEL.md`. Done 2026-12-28.
 - [ ] **Storage migration kit:** add a tiny `migrate` step before normalizers and a fixture test pattern for old versions before the first breaking shape change (see `DATA-MODEL.md` §11).
 - [ ] **CI workflow (GitHub Actions or similar):** `pnpm install --frozen-lockfile`, `pnpm exec playwright install chromium`, `pnpm check`, `pnpm build`, `pnpm e2e`. Cache pnpm store and Playwright browsers. Document any secrets-free requirements.
 - [ ] **Run `pnpm zip` once** and record the artifact path/size in `DEVELOPMENT.md`; confirm WXT zip excludes `src/**/*.md`-like extras if needed (currently default WXT zip).
 - [ ] **Smoke `pnpm dev`** on a normal desktop and note any WXT/browser caveats in `DEVELOPMENT.md`.
 - [ ] **Localize default shortcut titles:** default links are Latin brands in fa UI; either map `default:*` ids to catalog labels or keep as brand names and document the choice. Ensure user-edited titles remain data.
-- [ ] **Docs drift check:** grep for outdated test counts (`145`, `16 Playwright`), line references and screenshots after changes; consider a script that asserts counts in CONTEXT/TESTING/AGENTS match `vitest`/`playwright` output.
+- [ ] **Docs drift check:** grep for outdated test counts (`154`, `17 Playwright`), line references and screenshots after changes; consider a script that asserts counts in CONTEXT/TESTING/AGENTS match `vitest`/`playwright` output.
 - [ ] **Watch file sizes:** `src` is ~10k lines of TS/TSX + ~4k lines CSS; keep an eye on files growing unwieldy (`BentoGrid.tsx`, `widgets.css`, `dialogs.css`, message catalogs). Splitting message catalogs by feature (still imported into the same typed object) could help.
 - [ ] **Accessibility audit:** run axe/Lighthouse once, fix findings; add a lightweight automated a11y smoke test if feasible without adding heavy deps.
 

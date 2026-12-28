@@ -463,6 +463,8 @@ export const en = {
     'Settings, layout, links, feeds, moods, notes, tasks and custom wallpaper. Online caches excluded.',
   'settings.data.export': 'Download backup',
   'settings.data.exported': 'Backup file created.',
+  'settings.data.exportedNoWallpaper':
+    'Backup file created without the custom wallpaper. It couldn’t be compressed below 4 MB.',
   'settings.data.exportError': 'Couldn’t create the backup file.',
   'settings.data.lastExport': 'Last export: {when}',
   'settings.data.importTitle': 'Restore from a backup',

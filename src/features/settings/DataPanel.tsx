@@ -29,6 +29,7 @@ export function DataPanel() {
   const [exporting, setExporting] = useState(false)
   const [exported, setExported] = useState(false)
   const [exportFailed, setExportFailed] = useState(false)
+  const [wallpaperOmitted, setWallpaperOmitted] = useState(false)
   const [errors, setErrors] = useState<ImportErrorCode[]>([])
   const [pendingImport, setPendingImport] = useState<PendingImport | null>(null)
   const [busy, setBusy] = useState(false)
@@ -38,8 +39,10 @@ export function DataPanel() {
     setExporting(true)
     setExported(false)
     setExportFailed(false)
+    setWallpaperOmitted(false)
     try {
-      await downloadBackup()
+      const outcome = await downloadBackup()
+      setWallpaperOmitted(outcome.wallpaperOmitted)
       setExported(true)
     } catch {
       setExportFailed(true)
@@ -55,6 +58,7 @@ export function DataPanel() {
     setErrors([])
     setExported(false)
     setExportFailed(false)
+    setWallpaperOmitted(false)
     if (file.size > MAX_BACKUP_BYTES) {
       setErrors(['fileTooLarge'])
       return
@@ -138,7 +142,9 @@ export function DataPanel() {
         </div>
         {exported ? (
           <p className="dialog-success" role="status">
-            {t('settings.data.exported')}
+            {wallpaperOmitted
+              ? t('settings.data.exportedNoWallpaper')
+              : t('settings.data.exported')}
           </p>
         ) : null}
         {exportFailed ? (

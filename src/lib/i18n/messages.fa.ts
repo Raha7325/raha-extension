@@ -464,6 +464,8 @@ export const fa: Record<MessageKey, string> = {
     'تنظیمات، چیدمان، میان‌برها، فیدها، حال‌ها، یادداشت‌ها، کارها و پس‌زمینهٔ سفارشی. داده‌های موقت آنلاین نه.',
   'settings.data.export': 'دریافت فایل پشتیبان',
   'settings.data.exported': 'فایل پشتیبان ساخته شد.',
+  'settings.data.exportedNoWallpaper':
+    'فایل پشتیبان بدون تصویر پس‌زمینهٔ سفارشی ساخته شد. فشرده‌سازی آن به زیر ۴ مگابایت ممکن نشد.',
   'settings.data.exportError': 'ساخت فایل پشتیبان ممکن نشد.',
   'settings.data.lastExport': 'آخرین خروجی: {when}',
   'settings.data.importTitle': 'بازگرداندن از پشتیبان',

@@ -28,6 +28,7 @@ import {
   MAX_BACKUP_WALLPAPER_BYTES,
   validateBackupText,
 } from './backup-schema'
+import { encodeWallpaperWithinBudget } from './wallpaper-encode'
 
 export interface BackupFile {
   app: typeof BACKUP_APP
@@ -36,7 +37,12 @@ export interface BackupFile {
   data: BackupData
 }
 
-export async function createBackup(now: Date = new Date()): Promise<BackupFile> {
+export interface BackupOutcome {
+  file: BackupFile
+  wallpaperOmitted: boolean
+}
+
+export async function createBackup(now: Date = new Date()): Promise<BackupOutcome> {
   const all = await readAllRaha()
   const todayKey = todayKeyIn(systemTimeZone(), now)
   const settings = normalizeSettings(all[SETTINGS_KEY])
@@ -47,19 +53,32 @@ export async function createBackup(now: Date = new Date()): Promise<BackupFile> 
   const notes = normalizeNotes(all[NOTES_KEY])
 
   let wallpaper: BackupWallpaper | null = null
+  let wallpaperOmitted = false
   const stored = await getStoredWallpaper()
   if (stored) {
-    const mime = (ALLOWED_WALLPAPER_MIME as readonly string[]).includes(stored.blob.type)
-      ? stored.blob.type
-      : 'image/webp'
-    const bytes = new Uint8Array(await stored.blob.arrayBuffer())
+    let blob = stored.blob
+    let width = stored.width
+    let height = stored.height
+    if (blob.size > MAX_BACKUP_WALLPAPER_BYTES) {
+      const shrunk = await encodeWallpaperWithinBudget(blob, MAX_BACKUP_WALLPAPER_BYTES)
+      if (shrunk) {
+        blob = shrunk.blob
+        width = shrunk.width
+        height = shrunk.height
+      }
+    }
+    const bytes = new Uint8Array(await blob.arrayBuffer())
     if (bytes.byteLength <= MAX_BACKUP_WALLPAPER_BYTES) {
       wallpaper = {
-        mime,
+        mime: (ALLOWED_WALLPAPER_MIME as readonly string[]).includes(blob.type)
+          ? blob.type
+          : 'image/webp',
         dataBase64: bytesToBase64(bytes),
-        width: stored.width,
-        height: stored.height,
+        width,
+        height,
       }
+    } else {
+      wallpaperOmitted = true
     }
   }
   if (!wallpaper && settings.appearance.wallpaperId === 'custom') {
@@ -67,27 +86,31 @@ export async function createBackup(now: Date = new Date()): Promise<BackupFile> 
   }
 
   return {
-    app: BACKUP_APP,
-    schema: BACKUP_SCHEMA,
-    exportedAt: now.toISOString(),
-    data: { settings, layout, links, feeds, companion, notes, wallpaper },
+    file: {
+      app: BACKUP_APP,
+      schema: BACKUP_SCHEMA,
+      exportedAt: now.toISOString(),
+      data: { settings, layout, links, feeds, companion, notes, wallpaper },
+    },
+    wallpaperOmitted,
   }
 }
 
-export async function downloadBackup(): Promise<void> {
-  const backup = await createBackup()
-  const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' })
+export async function downloadBackup(): Promise<BackupOutcome> {
+  const outcome = await createBackup()
+  const blob = new Blob([JSON.stringify(outcome.file, null, 2)], { type: 'application/json' })
   const url = URL.createObjectURL(blob)
   try {
     const anchor = document.createElement('a')
     anchor.href = url
-    anchor.download = `raha-backup-${backup.exportedAt.slice(0, 10)}.json`
+    anchor.download = `raha-backup-${outcome.file.exportedAt.slice(0, 10)}.json`
     document.body.appendChild(anchor)
     anchor.click()
     anchor.remove()
   } finally {
     setTimeout(() => URL.revokeObjectURL(url), 5_000)
   }
+  return outcome
 }
 
 export function importBackupText(text: string, now: Date = new Date()): ImportResult {

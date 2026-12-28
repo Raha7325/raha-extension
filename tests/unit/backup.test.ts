@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   applyBackupImport,
   createBackup,
@@ -9,9 +9,11 @@ import {
   BACKUP_APP,
   BACKUP_SCHEMA,
   bytesToBase64,
+  MAX_BACKUP_WALLPAPER_BYTES,
   validateBackup,
   validateBackupText,
 } from '@/features/backup/backup-schema'
+import { encodeWallpaperWithinBudget } from '@/features/backup/wallpaper-encode'
 import {
   COMPANION_KEY,
   defaultCompanion,
@@ -23,7 +25,19 @@ import { defaultLinks, LINKS_KEY, normalizeLinks } from '@/features/links/links-
 import { NOTES_KEY, normalizeNotes } from '@/features/notes/notes-store'
 import { FEEDS_KEY, normalizeFeeds } from '@/features/reading/feeds-store'
 import { defaultSettings, normalizeSettings, SETTINGS_KEY } from '@/features/settings/settings'
+import { getStoredWallpaper } from '@/lib/idb'
 import { readRaw, writeStored } from '@/lib/storage'
+
+vi.mock('@/lib/idb', () => ({
+  clearWallpaperDb: vi.fn(async () => undefined),
+  deleteStoredWallpaper: vi.fn(async () => undefined),
+  getStoredWallpaper: vi.fn(async () => null),
+  putStoredWallpaper: vi.fn(async () => undefined),
+}))
+
+vi.mock('@/features/backup/wallpaper-encode', () => ({
+  encodeWallpaperWithinBudget: vi.fn(async () => null),
+}))
 
 const TODAY = '2026-12-26'
 
@@ -218,7 +232,7 @@ describe('backup IO in preview storage', () => {
       todos: [{ id: 't1', text: 'Buy milk', done: true }],
     })
 
-    const backup = await createBackup(new Date('2026-12-26T10:00:00Z'))
+    const { file: backup } = await createBackup(new Date('2026-12-26T10:00:00Z'))
     expect(backup.app).toBe('raha')
     expect(backup.data.settings.userName).toBe('سارا')
     expect(backup.data.links.items).toHaveLength(1)
@@ -256,5 +270,58 @@ describe('backup IO in preview storage', () => {
     expect(await readRaw(SETTINGS_KEY)).toBeUndefined()
     expect(await readRaw('raha.cache.weather')).toBeUndefined()
     expect(localStorage.length).toBe(0)
+  })
+})
+
+describe('backup wallpaper budget', () => {
+  beforeEach(() => {
+    localStorage.clear()
+    vi.mocked(getStoredWallpaper).mockReset()
+    vi.mocked(getStoredWallpaper).mockResolvedValue(null)
+    vi.mocked(encodeWallpaperWithinBudget).mockReset()
+    vi.mocked(encodeWallpaperWithinBudget).mockResolvedValue(null)
+  })
+
+  it('embeds a stored wallpaper within the cap without re-encoding', async () => {
+    const blob = new Blob([new Uint8Array(2048)], { type: 'image/png' })
+    vi.mocked(getStoredWallpaper).mockResolvedValue({ blob, width: 1280, height: 720 })
+    const outcome = await createBackup(new Date('2026-12-26T10:00:00Z'))
+    expect(outcome.wallpaperOmitted).toBe(false)
+    expect(outcome.file.data.wallpaper?.mime).toBe('image/png')
+    expect(outcome.file.data.wallpaper?.width).toBe(1280)
+    expect(outcome.file.data.wallpaper?.height).toBe(720)
+    expect(outcome.file.data.wallpaper?.dataBase64).toBe(bytesToBase64(new Uint8Array(2048)))
+    expect(encodeWallpaperWithinBudget).not.toHaveBeenCalled()
+  })
+
+  it('re-encodes an oversized wallpaper and embeds the smaller result', async () => {
+    const big = new Blob([new Uint8Array(MAX_BACKUP_WALLPAPER_BYTES + 1)], { type: 'image/webp' })
+    vi.mocked(getStoredWallpaper).mockResolvedValue({ blob: big, width: 2560, height: 1440 })
+    vi.mocked(encodeWallpaperWithinBudget).mockResolvedValue({
+      blob: new Blob([new Uint8Array(512)], { type: 'image/webp' }),
+      width: 2048,
+      height: 1152,
+    })
+    const outcome = await createBackup(new Date('2026-12-26T10:00:00Z'))
+    expect(encodeWallpaperWithinBudget).toHaveBeenCalledWith(big, MAX_BACKUP_WALLPAPER_BYTES)
+    expect(outcome.wallpaperOmitted).toBe(false)
+    expect(outcome.file.data.wallpaper?.width).toBe(2048)
+    expect(outcome.file.data.wallpaper?.height).toBe(1152)
+    expect(outcome.file.data.wallpaper?.dataBase64).toBe(bytesToBase64(new Uint8Array(512)))
+  })
+
+  it('omits an oversized wallpaper, downgrades the copy and flags the outcome', async () => {
+    const big = new Blob([new Uint8Array(MAX_BACKUP_WALLPAPER_BYTES + 1)], { type: 'image/webp' })
+    vi.mocked(getStoredWallpaper).mockResolvedValue({ blob: big, width: 2560, height: 1440 })
+    const base = defaultSettings('en')
+    await writeStored(SETTINGS_KEY, {
+      ...base,
+      appearance: { ...base.appearance, wallpaperId: 'custom' as const },
+    })
+    const outcome = await createBackup(new Date('2026-12-26T10:00:00Z'))
+    expect(encodeWallpaperWithinBudget).toHaveBeenCalledWith(big, MAX_BACKUP_WALLPAPER_BYTES)
+    expect(outcome.wallpaperOmitted).toBe(true)
+    expect(outcome.file.data.wallpaper).toBeNull()
+    expect(outcome.file.data.settings.appearance.wallpaperId).toBe('ambient')
   })
 })

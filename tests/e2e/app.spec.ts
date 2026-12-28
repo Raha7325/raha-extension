@@ -825,3 +825,51 @@ test('backup export, import and reset round-trip', async ({ page }) => {
   await expect(page.locator('.pill-badge-text')).not.toContainText('Imported')
   await expect(page.locator('dialog[open] .settings-dialog')).toHaveCount(0)
 })
+
+test('backup export omits a wallpaper that cannot be shrunk and says so', async ({ page }) => {
+  await page.goto('/newtab.html')
+  await openSettings(page)
+  await page.locator('.settings-tab').nth(1).click()
+  await page.locator('#wallpaper-file').setInputFiles('public/icon/128.png')
+  await expect(page.locator('.scene-custom .wp-thumb-custom')).toBeVisible()
+
+  // Swap the stored wallpaper for an oversized undecodable blob so the real
+  // re-encode ladder in the page has to give up.
+  await page.evaluate(async () => {
+    const oversized = new Blob([new Uint8Array(5 * 1024 * 1024)], { type: 'image/webp' })
+    const db = await new Promise<IDBDatabase>((resolve, reject) => {
+      const request = indexedDB.open('raha', 1)
+      request.onupgradeneeded = () => {
+        request.result.createObjectStore('wallpapers')
+      }
+      request.onsuccess = () => resolve(request.result)
+      request.onerror = () => reject(request.error ?? new Error('indexedDB open failed'))
+    })
+    await new Promise<void>((resolve, reject) => {
+      const tx = db.transaction('wallpapers', 'readwrite')
+      tx.objectStore('wallpapers').put({ blob: oversized, width: 2560, height: 1440 }, 'custom')
+      tx.oncomplete = () => resolve()
+      tx.onerror = () => reject(tx.error ?? new Error('indexedDB put failed'))
+    })
+    db.close()
+  })
+
+  await page.locator('.settings-tab').nth(4).click()
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: 'Download backup' }).click(),
+  ])
+  const backupPath = await download.path()
+  if (!backupPath) throw new Error('download missing')
+  const backup = JSON.parse(await readFile(backupPath, 'utf8')) as {
+    data: {
+      settings: { appearance: { wallpaperId: string } }
+      wallpaper: { dataBase64: string } | null
+    }
+  }
+  expect(backup.data.wallpaper).toBeNull()
+  expect(backup.data.settings.appearance.wallpaperId).toBe('ambient')
+  await expect(page.locator('.dialog-success')).toContainText(
+    'Backup file created without the custom wallpaper',
+  )
+})
