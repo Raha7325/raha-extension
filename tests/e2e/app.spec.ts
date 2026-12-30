@@ -210,7 +210,7 @@ test('layout edit mode moves, resizes, hides and persists', async ({ page }) => 
     page.evaluate(() => JSON.parse(localStorage.getItem('raha.preview.raha.layout') ?? 'null'))
   expect(await readLayout()).toBeNull()
 
-  await page.locator('.top-ctrl').first().click()
+  await page.locator('.top-ctrl:not(.top-ctrl-focus)').first().click()
   await expect(page.locator('.edit-helper')).toBeVisible()
   await expect(page.locator('.widget-shell.is-editing')).toHaveCount(9)
 
@@ -323,7 +323,7 @@ test('layout drag and resize mirror in RTL', async ({ page }) => {
   await page.selectOption('#settings-language', 'fa')
   await closeSettings(page)
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
-  await page.locator('.top-ctrl').first().click()
+  await page.locator('.top-ctrl:not(.top-ctrl-focus)').first().click()
 
   const gridBox = await page.locator('.bento-grid').boundingBox()
   if (!gridBox) throw new Error('grid missing')
@@ -361,7 +361,7 @@ test('layout drag and resize mirror in RTL', async ({ page }) => {
 
 test('movement that would pass the 24-row cap is rejected', async ({ page }) => {
   await page.goto('/newtab.html')
-  await page.locator('.top-ctrl').first().click()
+  await page.locator('.top-ctrl:not(.top-ctrl-focus)').first().click()
   const reading = page.locator('[data-widget="reading"]')
   await reading.focus()
   // Reading pushes companion and notes down column 8-11 until notes reaches row 24.

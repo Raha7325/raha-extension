@@ -4,7 +4,7 @@ Raha's visual language is **Ruznameh**: a modern Persian poster almanac. The new
 
 This supersedes the earlier Lapis Dusk and Sahar Almanac passes. The original boards remain in [`../design/boards/`](../design/boards/) as history. `docs/design.md` Revision 3 records the change.
 
-**Source of truth:** `src/styles/theme.css` for colour and plate tokens, `src/features/appearance/palettes.ts` for palette and scene metadata, `src/features/appearance/scenes.tsx` + `src/styles/wallpaper.css` for wallpapers, `src/features/weather/WeatherArt.tsx` for weather glyphs, and the component CSS files listed below. If a value here disagrees with `theme.css`, the CSS wins and this doc should be updated.
+**Source of truth:** `src/styles/theme.css` for colour and plate tokens, `src/features/appearance/palettes.ts` for palette and scene metadata, `src/features/appearance/scenes.tsx` + `src/styles/wallpaper.css` for wallpapers, `src/features/weather/WeatherArt.tsx` for weather glyphs, `src/features/focus/SoundArt.tsx` + `src/styles/focus.css` for Focus Mode and sound artwork, and the component CSS files listed below. If a value here disagrees with `theme.css`, the CSS wins and this doc should be updated.
 
 ## 0. Direction, dials and reasons
 
@@ -42,6 +42,7 @@ One-line reasons for the major decisions (R-31):
 @import "./layout.css";
 @import "./widgets.css";
 @import "./dialogs.css";
+@import "./focus.css";
 ```
 
 | File | Owns |
@@ -53,6 +54,7 @@ One-line reasons for the major decisions (R-31):
 | `layout.css` | `.page`, `.page-inner`, masthead/top grid (`.top-area`, `.masthead`, `.page-controls`/`.top-ctrl`), paper search ticket (`.search-*`, `.engine-*`, `.bang-*`, `.custom-engine`), edit helper, `.bento-wrap`/`.bento-grid` variables and grid, `.widget-shell` container, `.grid-guide`, edit overlays, `.glass-card` base (legacy class name for the paper folio surface), `.widget-card`, crash screen. |
 | `widgets.css` | Shared widget internals, the plate system (ink, accent, paper, wash overrides scoped to card children), all widget-specific styles + container queries + mobile controls. |
 | `dialogs.css` | Dialog content styles (time zone list, city list, link edit rows, quote rows, feed rows), settings layout/nav/tabs/panels, palette/scene cards, widget toggles, privacy table, import errors. |
+| `focus.css` | Focus Mode overlay shell, token-driven poster backdrop, paper tickets/header/tablist, Focus/Sounds/Stats plate layouts, circular dial, task picker, sound dock/mixer, sound cards and SVG art token palettes, mix cards/save form, stats cards/weekly chart, notes focus badge, Focus settings dialog spacing and mobile 44 px / single-column rules. |
 
 Tailwind v4 is used mainly as reset/preflight; nearly all styling is hand-written semantic CSS. There is no `tailwind.config`, no CSS-in-JS and no inline theme colours in JSX except palette preview swatches and generated wallpaper/pet SVG illustration colours.
 
@@ -98,6 +100,9 @@ Accent plates use each palette's `--accent` fill with `--on-accent` text. The co
 | `weather`, `network` | Accent plate (`--accent` fill, `--on-accent` text) | on-accent text, 32% on-accent lines, 13% on-accent inputs, primary button inverted, focus ring on-accent |
 | `calendar`, `links`, `markets` | Paper plate (`--paper`) | paper ink, lines, inputs, semantics, accent-strong = `--accent-ink`, focus ring paper-ink |
 | `companion` | Wash plate (`14%` accent in paper) | paper ink, lines, inputs, semantics, accent-strong = `--accent-ink`, muted/faint both paper-ink-muted for contrast on any accent tint |
+| Focus Mode timer, active mixer, today stat | Ink plate | ink text/lines/inputs/semantics, accent-strong = 58% accent mixed into ink text, focus ring ink text |
+| Focus Mode paper plates (sound dock, library, mixes, week, task stats, goal) | Paper plate | paper ink/lines/inputs/semantics, accent-strong = `--accent-ink`, focus ring paper ink |
+| Focus Mode sessions stat | Accent plate (`--accent`) | on-accent text and 32%/13% translucent lines/inputs; progress bar and buttons use accent/paper tokens on the surrounding plates |
 
 To keep dialogs on the theme surface, plate tokens are declared on each card's direct non-dialog children (`.clock-card > :not(dialog)`, etc.) and never on the card element itself; `.glass-card` paints the base paper plate. Dialogs rendered inside cards inherit only the global theme tokens.
 
@@ -118,7 +123,7 @@ Each palette block exists for dark and light in `theme.css`; `PALETTES` in `pale
 
 Scene tokens per palette × theme: `--wp-sky-a`, `--wp-sky-b`, `--wp-glow-1`, `--wp-glow-2`, `--wp-far`, `--wp-mid`, `--wp-near`, `--wp-pattern`, `--wp-disc`.
 
-`tests/unit/theme-contrast.test.ts` parses `theme.css` directly inside the current 148 tests: structural text/muted/faint/positive/negative on `--surface-solid`; `paper-ink`/muted/faint/positive/negative on `--paper`; `plate-ink-text`/muted/faint/positive/negative on `--plate-ink`; and per palette `accent`/`on-accent`, `accent-strong`/surface and `accent-ink`/paper must all reach ≥4.5:1. Current worst cases: day `--text-faint` at 4.98:1, paper faint at 4.85:1, palette accent-ink on paper at 5.26:1 (emerald), crimson accent/on-accent at 4.70:1. If you change tokens, keep these passing rather than loosening them.
+`tests/unit/theme-contrast.test.ts` parses `theme.css` directly inside the current 176 tests: structural text/muted/faint/positive/negative on `--surface-solid`; `paper-ink`/muted/faint/positive/negative on `--paper`; `plate-ink-text`/muted/faint/positive/negative on `--plate-ink`; and per palette `accent`/`on-accent`, `accent-strong`/surface and `accent-ink`/paper must all reach ≥4.5:1. Current worst cases: day `--text-faint` at 4.98:1, paper faint at 4.85:1, palette accent-ink on paper at 5.26:1 (emerald), crimson accent/on-accent at 4.70:1. If you change tokens, keep these passing rather than loosening them.
 
 ### 2.4 Wallpaper scenes
 
@@ -194,7 +199,16 @@ All scenes live in `src/features/appearance/scenes.tsx` (pure SVG/CSS, no images
 | Notes | `max-width: 330px` | header wraps (title + tabs), delete button stays 26 px |
 | Notes | touch targets | ≤899 px: tabs, task rows, input, add and delete buttons at 44 px |
 
-Rules when editing: use `cqw`/`cqh` only on descendants of `.widget-shell`; never put `container-type` on `.glass-card`; never use `transition: all` on a `cq`-sized element; always check min w×h and wide/tall extremes. Mobile 44 px rules live in media queries at the end of `base.css`, `layout.css`, `widgets.css` and `dialogs.css`, after container queries.
+Rules when editing: use `cqw`/`cqh` only on descendants of `.widget-shell`; never put `container-type` on `.glass-card`; never use `transition: all` on a `cq`-sized element; always check min w×h and wide/tall extremes. Mobile 44 px rules live in media queries at the end of `base.css`, `layout.css`, `widgets.css`, `dialogs.css` and `focus.css`, after container queries.
+
+### Focus Mode layout
+
+- **Shell:** `.focus-shell` is a full-screen flex column, max-width 1340 px, padding `18px clamp(16px,4vw,48px) 40px`, over a fixed `.focus-backdrop` poster scene built from `--wp-*` tokens (sun `--wp-disc`, pattern ring, arch `--wp-far`, layered hills `--wp-far/mid/near`, cypress silhouettes) plus `--veil-soft` and the shared `.wp-grain`. No new raw colours: palette switches paint the whole atmosphere.
+- **Header & tabs:** paper ticket back button and settings icon, centered paper Focus brand with `BrandMark` (30 px) and Instrument Serif/Lalezar heading, hard accent offset shadow (mirrored in RTL). Tablist uses paper folio tabs; active tab is flat accent fill with `--on-accent` text and ink offset shadow.
+- **Focus view:** two-column grid `minmax(0,1.5fr) minmax(290px,0.85fr)` (single column ≤980 px). Timer plate is an ink plate with phase segmented control, circular 320 viewBox dial (ring 10 px, accent or positive-ink progress, accent sun marker), countdown `clamp(44px,10.5vw,88px)` display serif, cycle dots, 46 px round controls, accent primary button, and task select. Sound dock is a paper plate with now-playing folio chips, master transport, master volume, compact per-sound rows and quick-mix chips plus a full-width Open sound library button.
+- **Sounds view:** library/mixes column plus sticky 280–330 px ink active-mixer panel (single column ≤1040 px with the mixer ordered first). Sound cards are paper-raised folio cards with 16:10 SVG poster art, serif name, muted description, heart favorite, folio play button, range volume, mute button and a static “Playing” dot label. Card art gets category palettes via CSS tokens (`--art-bg/ink/accent/soft`): Nature uses `--wp-mid` wash/positive accent, Cozy uses accent wash/accent-ink, Ambient switches to an ink plate with accent, Study uses a `--wp-far` wash.
+- **Stats view:** three stat plates (ink today, accent sessions, paper goal with accent progress bar), then paper seven-day bar chart (goal line, today bar in `--accent-ink`, bars in mixed accent-ink) and task-focus paper plate.
+- **Breakpoints:** ≤1040 px sounds becomes one column with mixer first; ≤980 px timer becomes one column; ≤900 px stats become 2 columns then 1 at ≤720 px; ≤720 px tightens padding/dial (286 px)/cards (1 column); ≤420 px back button becomes icon-only 44 px and tab labels share the row; ≤330 px compact mixer rows wrap their range. ≤899 px raises all interactive controls to ≥44 px.
 
 ## 5. Materials and components
 
@@ -211,6 +225,7 @@ Rules when editing: use `cqw`/`cqh` only on descendants of `.widget-shell`; neve
 - **Clock ornament:** four concentric SVG circles anchored at the card's inline-end bottom corner, with the smallest filled as a sun disc, in the scoped bright accent at 55% opacity; hidden in short clock cards. It is the single decorative focal accent on the cards.
 - **Weather art:** custom bold SVG glyphs (`WeatherArt.tsx`: filled sun disc and rays, crescent moon, chunky cloud, fog, drizzle, rain, snow, thunder) drawn in `currentColor` with 3.4 px strokes inside a neutral-tinted medallion on the accent plate. Lucide remains for functional controls and small icons.
 - **Companion:** cat/dog/cockatiel inline art on a raised paper medallion, paper sticker bubble, leaf-cut mood buttons with accent fill for the active mood, and a seven-day strip of vertical ticks. Hearts use `--heart`.
+- **Focus Mode pieces:** paper folio tickets for back/settings/tabs/transport and chips; ink timer/mixer/today plates with scoped ink tokens and accent primary/segmented states; paper sound cards with unique 160×100 inline SVG art (`SoundArt`, 26 scenes built from flat token-coloured shapes, no images or gradients), folio play/favorite/mute controls, range inputs using `accent-color: var(--accent)`; mix cards with active accent-ink border and hard offset accent shadow; stat plates with display serif values and accessible progress bars; no glass, blur or glow. Countdown ring and goal bars transition with state; the playing flag is a static dot + text (no looping animation).
 - **Scrollbars:** `.scroll-thin` (6 px, token-coloured thumb, transparent track) on lists, dialog bodies, settings content and timezone lists.
 
 ## 6. Motion
@@ -228,7 +243,7 @@ Rules when editing: use `cqw`/`cqh` only on descendants of `.widget-shell`; neve
 - Focus: `:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px }`; each plate and paper surface scopes `--focus-ring` to a high-contrast ink/cream/on-accent colour for that surface. Never remove focus outlines without a replacement.
 - Native semantics preserved: `<section>` cards, `<button>` controls, `<a>` links, `<nav>` settings tabs, `<dialog>` modals, `<fieldset>` segmented groups; documented BentoGrid drag surface keeps `role="group"`, `tabIndex`, keyboard and ARIA labels. Masthead and settings brand are a decorative `BrandMark` plus plain text (brand name and tagline), not a fake link.
 - Decorative scenes, clock rings, weather glyphs and pet art are `aria-hidden`; standalone icon buttons have `aria-label` + `title`; warnings have `role="img"` + label; dialogs use titles and status/alert roles.
-- Touch targets at ≤899 px: at least 44 × 44 px for masthead controls, search engine chip, icon buttons, chips, calendar controls, mood faces, inputs, segmented options, dialog options and switches. Verified at 390 × 844 in English light and Persian dark, 390 px settings and clock dialog, and 820 × 1000: no horizontal overflow.
+- Touch targets at ≤899 px: at least 44 × 44 px for masthead controls, search engine chip, icon buttons, chips, calendar controls, mood faces, inputs, segmented options, dialog options and switches. Focus Mode adds 44 px minimums for back/settings/tab/transport/chip controls, sound play/favorite/mute buttons, mix mute/remove/delete controls, task/search inputs and primary buttons. Verified at 390 × 844 in English light and Persian dark, 390 px settings and clock dialog, Focus Mode focus/sounds/stats views, and 820 × 1000: no horizontal overflow.
 - Keyboard: Search (`/`, `Ctrl/Cmd+K`, Escape clear/blur); edit mode drag/resize/nudge/hide; dialogs close on Escape and restore focus; switches/segmented/mood expose state. Calendar cells are buttons (roving tabindex remains a roadmap item).
 - Contrast: `theme-contrast.test.ts` checks structural, paper, ink-plate and palette accent pairs including `accent-ink` on paper; all pass ≥4.5:1. Accent plates use only full on-accent text; companion scopes faint text to paper-ink-muted, which stays ≥5.53:1 on every 14% accent wash.
 
@@ -246,5 +261,5 @@ Rules when editing: use `cqw`/`cqh` only on descendants of `.widget-shell`; neve
 - **Screenshot policy:** `docs/screenshots/` is a curated reference snapshot, not a per-change artifact. Do not regenerate it for routine UI tweaks; use temporary preview captures for visual checks and leave committed screenshots untouched unless the user explicitly asks to refresh them.
 - `pnpm screenshots` refreshes the 24 files in `docs/screenshots/` only when explicitly requested (needs the preview server, see `DEVELOPMENT.md`). It seeds demo data and captures first-run light/dark, Lapis dark, Dusk dark, Porcelain light, Golestan dark/light Persian, Sakura dark, Emerald light, Ultraviolet dark Persian, Crimson light, edit mode, five settings tabs, six dialogs and a 1280×800 view. The committed 24 images predate the Notes & tasks widget (refresh is opt-in); the Notes widget was verified with temporary preview captures at 1440×900 and 390×844, light/dark, English/Persian, at min/default/max sizes with zero console/page errors.
 - Additional narrow checks: 390×844 first run in English light and Persian dark, 820×1000 tablet, plus settings and clock dialog at 390 px, auditing `document.documentElement.scrollWidth <= innerWidth` and every enabled control at ≥44×44 px. The custom masthead tagline hides below 420 px; Notes tabs, task rows, input, add and delete buttons measure 44 px at 390×844.
-- Automated evidence: `pnpm check` (TypeScript, Biome zero diagnostics, 148 Vitest unit tests including paper/plate/accent contrast, production build) and `pnpm e2e` (17 Playwright tests including the unpacked extension, RTL layout drag/resize and notes/tasks persistence).
+- Automated evidence: `pnpm check` (TypeScript, Biome zero diagnostics, 176 Vitest unit tests including paper/plate/accent contrast, production build) and `pnpm e2e` (24 Playwright tests including the unpacked extension, RTL layout drag/resize, notes/tasks persistence and Focus Mode/sound/task/stats/RTL mobile flows). Focus Mode was verified with temporary preview captures at 1440×900 and 390×844 in English light/dark and Persian dark; committed `docs/screenshots/` were left untouched per policy and predate both Notes & tasks and Focus Mode.
 - When reviewing, check: 1440×900 and 1280×800; light and dark; English LTR and Persian RTL; all eight palettes (accent plates and wallpapers shift dramatically with each palette); every wallpaper scene and custom upload; edit mode at minimum sizes; 6-week calendar; stale/loading/error states; reduced motion; and that wallpapers remain visible around the plates with legible paper/ink contrast.

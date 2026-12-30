@@ -9,9 +9,9 @@ src/
   components/ui/        Shared primitives: Button/IconButton, Dialog, ConfirmDialog, Switch/SwitchRow, Segmented
   components/BrandMark.tsx  Daily Folio brand mark (paper leaf-cut tile, ink leaf-cut page, accent sun seal) for masthead and settings brand
   features/             One folder per product feature (see features/README.md)
-  lib/                  Cross-feature helpers: browser, storage, online, permissions, time, cache, idb, url, text,
+  lib/                  Cross-feature helpers: browser, storage, online, permissions, notifications, time, cache, idb, url, text,
                         hooks/useNow, i18n/*
-  styles/               CSS: fonts, theme tokens, base, wallpaper, layout, widgets, dialogs (see styles/README.md)
+  styles/               CSS: fonts, theme tokens, base, wallpaper, layout, widgets, dialogs, focus (see styles/README.md)
   assets/fonts/         Bundled woff2 fonts + OFL license texts
   vite-env.d.ts         Vite client types + *.css module declaration
 ```
@@ -39,7 +39,7 @@ src/
 
 ## Entrypoint bootstrap
 
-`entrypoints/newtab/index.html` only provides `<div id="root">` and loads `./main.tsx`. `main.tsx` imports `@/styles/index.css`, reads stored settings with `normalizeSettings`, calls `applyThemeToDocument(settings.appearance)` before rendering to avoid a theme flash, then renders `<StrictMode><App initialSettings={settings} /></StrictMode>`. `App` composes `ErrorBoundary → SettingsProvider → ThemeProvider → I18nProvider → Page`.
+`entrypoints/newtab/index.html` only provides `<div id="root">` and loads `./main.tsx`. `main.tsx` imports `@/styles/index.css`, reads stored settings with `normalizeSettings`, calls `applyThemeToDocument(settings.appearance)` before rendering to avoid a theme flash, then renders `<StrictMode><App initialSettings={settings} /></StrictMode>`. `App` composes `ErrorBoundary → SettingsProvider → ThemeProvider → I18nProvider → FocusProvider → SoundStudioProvider → Page`; the focus/sound providers stay above `Page` so timer and audio survive opening/closing the Focus overlay.
 
 ## Assets and fonts
 
