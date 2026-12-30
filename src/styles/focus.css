@@ -6,7 +6,6 @@
   --focus-ring: var(--on-accent);
 }
 
-.top-area:hover .top-ctrl-focus[data-state="running"],
 .top-ctrl-focus[data-state="running"]:hover,
 .top-ctrl-focus[data-state="running"]:focus-visible {
   background: color-mix(in srgb, var(--accent) 88%, var(--paper));

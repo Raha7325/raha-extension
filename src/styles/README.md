@@ -12,6 +12,7 @@ All styling lives here as plain CSS imported through `src/styles/index.css` (whi
 @import "./widgets.css";
 @import "./dialogs.css";
 @import "./focus.css";
+@import "./calm.css";
 ```
 
 | File | What belongs here |
@@ -23,6 +24,7 @@ All styling lives here as plain CSS imported through `src/styles/index.css` (whi
 | `layout.css` | Page shell and grid: `.page`, `.page-inner`, top area grid with `.masthead`, `.page-controls`/`.top-ctrl`, paper search ticket (`.search-*`, `.engine-*`, `.bang-*`, `.custom-engine`), `.edit-helper`, `.bento-wrap` / `.bento-grid` variables, `.widget-shell`, `.grid-guide`, edit overlay controls (`.edit-*`, `.resize-handle`), `.glass-card` legacy class for the base paper folio surface, `.widget-card`, empty state, crash screen, `pop-in` keyframes, responsive rules for ≤1120 px, ≤899 px and ≤420 px. |
 | `widgets.css` | Shared widget internals (`.widget-head/title/actions`, `.widget-empty*`, `.widget-loading`, `.empty-icon`, `.pill-badge`, `.data-flag`), the colour-plate overrides (ink including `.notes-card`, accent, paper, wash scoped to `> :not(dialog)`), and per-widget sections in this order: Clock, Weather, Calendar, Quick links, Network, Reading, Markets, Companion, Notes & tasks (including their `@container` queries, mobile touch rules and companion heart animation). |
 | `dialogs.css` | Dialog-body content patterns (timezone list, weather search/city list/selected chip, link edit rows, market quote rows, feed rows), then the Settings layout/sidebar/tabs/brand/content/sections, appearance palette & scene cards, widget toggle list, privacy table, import errors, and the ≤720 px / ≤640 px responsive rules. |
+| `calm.css` | Current calm editorial layer (loaded last): `--calm-*` usage, flat dot-grid canvas/scenes, neutral flat cards, Orbit/serif masthead, editorial typography, custom accent friendly tokens, main-page widget tweaks and the matching Focus Mode/timer/sounds/stats/settings dialog overrides. |
 | `focus.css` | Focus Mode overlay: `.top-ctrl-focus` timer state, poster backdrop/scene, paper header/tablist tickets, Focus/Sounds/Stats plates and token scoping (ink timer/mixer/today, paper library/dock/mixes, accent sessions), circular dial, controls, task picker, now-playing chips, active mix rows, chips, sound cards and art token palettes, mix cards/save form, stats cards/weekly chart, notes focus badge, Focus settings dialog spacing, ≤1040/980/900/720/420/330 px rules and mobile 44 px targets. |
 
 ## Non-negotiable styling rules

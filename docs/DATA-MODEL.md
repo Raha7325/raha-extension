@@ -55,6 +55,7 @@ interface Settings {
   appearance: {
     theme: 'auto' | 'light' | 'dark'           // default 'auto'
     palette: 'lapis' | 'dusk' | 'golestan' | 'porcelain' | 'sakura' | 'emerald' | 'violet' | 'crimson' // default 'lapis'
+    customColor: string | null                  // optional #rrggbb custom accent; overrides palette accent + scene tokens when set
     wallpaperId: 'ambient' | 'dusk' | 'golestan' | 'dawn' | 'minimal' | 'custom' // default 'ambient'
     dim: 'soft' | 'medium' | 'deep'            // default 'medium'
     pattern: boolean                           // default true; only has visible effect on scenes that support it
@@ -105,10 +106,11 @@ interface City {
 - `weekStart`: `'auto'` or an integer `0..6` (Sunday=0 through Saturday=6) is preserved; anything else falls back to `'auto'`. `resolveWeekStart(setting, lang)` returns the stored day, or Monday for `en` and Saturday for `fa` when set to `'auto'`; changing language makes `'auto'` follow the new language without changing an explicit day.
 - `weekendDays`: when missing/non-array → locale default (`[0,6]` for en, `[4,5]` Thu+Fri for fa); an explicit empty array is preserved (no weekend highlight); entries are filtered to integer `0..6` (Sunday=0), deduplicated and sorted; an array with no valid entries falls back to the locale default.
 - `companion.kind` accepts `'cat'`, `'dog'` or `'cockatiel'` (constants `COMPANION_KINDS`), default `'cat'`; invalid values fall back. `companion.name` stays independent of kind.
+- `appearance.customColor` accepts `#rgb` or `#rrggbb` (normalized to lowercase `#rrggbb`) or `null`/missing; invalid strings fall back to `null`. While set it overrides the active palette's `--accent*`, `--on-accent` and `--wp-*` scene tokens at runtime with contrast-derived tokens from `src/features/appearance/custom-color.ts` (not stored in CSS files). Selecting any built-in palette clears it to `null`.
 - `network.enabled` accepts only a boolean, default `false`. Actual fetching additionally requires the optional `https://api.ipmyp.ir/*` host permission; if that permission is missing while enabled, `NetworkCard` turns the flag back off.
 - Defaults use `settings.version = 1`; `version` is ignored when normalizing (no migration layer yet — see §10).
 
-`Theme`, palette, scene, font family and font size constants live in `src/features/appearance/palettes.ts`, `src/features/appearance/fonts.ts` (`FONT_FAMILY_IDS`, `FONT_SIZE_IDS`), `src/features/search/engines.ts` and `settings.ts` (`LANGUAGE_SETTINGS`, `CALENDAR_PRIMARY_MODES`, `WEATHER_UNITS`, `BUILTIN_CURRENCIES`). `applyThemeToDocument` writes `data-theme`, `data-palette`, `data-pattern`, `data-font` and `data-font-size` on `<html>`. When adding an enum value, update both the constant array and the matching type/normalizer; `SETTINGS` normalizers reject unknown values silently.
+`Theme`, palette, scene, font family and font size constants live in `src/features/appearance/palettes.ts`, `src/features/appearance/fonts.ts` (`FONT_FAMILY_IDS`, `FONT_SIZE_IDS`), `src/features/search/engines.ts` and `settings.ts` (`LANGUAGE_SETTINGS`, `CALENDAR_PRIMARY_MODES`, `WEATHER_UNITS`, `BUILTIN_CURRENCIES`). `applyThemeToDocument` writes `data-theme`, `data-palette`, `data-pattern`, `data-font` and `data-font-size` on `<html>`; when `customColor` is set it also writes the derived `--accent*`, `--on-accent` and `--wp-*` custom properties inline on `<html>` and clears them when unset. When adding an enum value, update both the constant array and the matching type/normalizer; `SETTINGS` normalizers reject unknown values silently.
 
 ## 4. Layout
 

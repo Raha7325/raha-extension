@@ -2,7 +2,7 @@
 
 Raha uses three layers of verification: fast pure-logic **unit tests** (Vitest), browser **E2E tests** (Playwright, including one that loads the real unpacked extension), and **generated screenshots** for visual review. This document maps what each test protects, how to write new ones, and what remains a manual check.
 
-At this snapshot: **176 unit tests in 17 files**, **24 Playwright tests in 3 spec files** (16 preview `app.spec.ts`, 7 preview `focus.spec.ts`, 1 real-extension `extension.spec.ts`), 24 committed screenshots (predating the Notes & tasks widget and Focus Mode; see §5).
+At this snapshot: **179 unit tests in 18 files**, **26 Playwright tests in 3 spec files** (18 preview `app.spec.ts`, 7 preview `focus.spec.ts`, 1 real-extension `extension.spec.ts`), 24 committed screenshots (predating the Notes & tasks widget and Focus Mode; see §5).
 
 ## 1. Commands
 
@@ -148,7 +148,7 @@ All preview tests run against `http://127.0.0.1:4173/newtab.html` in a fresh bro
 
 ### When changing tests
 
-- Update counts in `AGENTS.md`, `docs/CONTEXT.md` and this file (the README is intentionally a high-level overview). The docs currently say **176 unit / 24 E2E**.
+- Update counts in `AGENTS.md`, `docs/CONTEXT.md` and this file (the README is intentionally a high-level overview). The docs currently say **179 unit / 26 E2E**.
 - Keep `AGENTS.md` gotchas in sync if you discover a new pitfall (selectors, browser behaviour, timers, etc.).
 - The i18n scan test (`no Persian outside src/lib/i18n`) applies to everything under `src/`; data files with Persian literals must live in `src/lib/i18n/` or in tests/fixtures (tests are excluded from the scan). E2E demo data lives in `tests/e2e/visual.mjs` so it is fine.
 
